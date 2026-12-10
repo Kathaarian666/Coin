@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 3 Aralık (haftalık sınav §4.16c; BNB gerçek verilerle sınav §4.17; denetim, yeni test ölçütü, standart sınav; **yeni sohbete devir aşağıda**). Bu belge projenin tek özetidir: ne yapmak istiyoruz, plan, nerede
+Son güncelleme: 10 Aralık (haftalık sınav §4.16c; BNB gerçek verilerle sınav §4.17; denetim, yeni test ölçütü, standart sınav; **yeni sohbete devir aşağıda**). Bu belge projenin tek özetidir: ne yapmak istiyoruz, plan, nerede
 duruyoruz, ne biliyoruz, neyi bıraktık. Eski ayrıntılar ve silinen betikler git geçmişinde.
 
 ## Yeni sohbete devir (10 Kasım) — yeni oturum ÖNCE BUNU okusun
@@ -22,10 +22,11 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   haftada 248 seçim / +$5.500 → 21 seçim / +$1.200; 5-10 Kasım'da 5 seçim, hepsi zarar. İşlem başı kazanç düşmüyor, fırsat
   azalıyor. Kazanç Pons dışı coinlerden (işlem başı +$63 ↔ Pons +$7). "5x'te yarısı, kalanı 10 dk" kuralı daha kârlı
   görünüyor (birkaç coine bağlı).
-- **Haftalık sınav 3 Aralık (§4.16c, ana yöntem = Pons dışı + yan kural):** 26 Kas – 2 Ara haftası **+$471, KALDI** (12 seçim;
-  en iyi hariç +334, kötümser +449; eski yöntem +2.128 geçerdi). Son 4 hafta 0/4 ama yükseliyor (−401, +197, +163, +471);
-  tam haftalar ana 7/12 ↔ eski yöntem 10/12 (son üç hafta eski açık ara önde → ana yöntem seçimi yeniden konuşulmalı).
-  Veri sağlığı iyi (düşük gün yok). Geçmiş haftalar çalıştırmadan çalıştırmaya hâlâ değişiyor (19 Kas −44 → +163) — açık soru.
+- **Haftalık sınav 10 Aralık (§4.16c, ana yöntem = Pons dışı + yan kural):** 3 – 9 Ara haftası **−$404, KALDI** (7 seçim;
+  en iyi hariç −430, kötümser −427; eski yöntem de −407). Son 4 hafta 0/4 (+121, +76, +295, −404), geçen haftaki yükseliş
+  sürmedi; tam haftalar ana 7/13 ↔ eski yöntem 10/13 (12-26 Kas'ı eski geçiyor, ana geçemiyor → ana yöntem seçimi yeniden
+  konuşulmalı). Seçim haftada 6-13'e indi. Veri sağlığı iyi (düşük gün yok). Geçmiş haftalar çalıştırmadan çalıştırmaya hâlâ
+  değişiyor (26 Kas +471 → +295) — açık soru.
 - **Sunucu (10 Kasım, kullanıcı kurdu, `435a7a3`):** bot Fomo'nun yeni kontratını görüyor olmalı (B7), yan kural ve 4 Kasım
   modelleri kurulu; Solana toplayıcı kapatıldı, gece gönderimi sadece BNB + Robinhood. `/canli` kapalı.
 - **Routine'ler:** haftalık görev `trig_01FWthyECauW2xYUgpiRz1u5` (Perşembe 08:53 İstanbul) **11 Kasım'da yeni sınava çevrildi**:
@@ -1038,22 +1039,25 @@ kötümser +549, en iyi işlem hariç +445). İşlem başı: Pons dışı +$58,6
 
 | Hafta | Pons dışı seçim | **Ana: Pons dışı + yan** (en iyi hariç) | Ana kötümser | Eski yöntem (hepsi, 5x) | Sonuç (ana) |
 |---|---|---|---|---|---|
-| 15 Eki | 40 | +3.480 (+2.660) | +2.822 | +2.293 | geçti |
-| 22 Eki | 16 | +97 (−201) | +20 | −321 | kaldı |
-| 29 Eki | 16 | +1.466 (+852) | +1.218 | +845 | geçti |
-| 5 Kas | 8 | −401 (−534) | −425 | −407 | kaldı |
-| 12 Kas | 7 | +197 (+70) | +162 | +515 | kaldı |
-| 19 Kas | 10 | +163 (+36) | +119 | +1.139 | kaldı |
-| 26 Kas | 12 | **+471 (+334)** | +449 | +2.128 | **kaldı** |
-| 3 Ara (yarım) | — | veri 2 Aralık sonuna kadar → bu haftanın günü yok | | | — |
+| 15 Eki | 38 | +3.580 (+2.760) | +2.946 | +1.789 | geçti |
+| 22 Eki | 14 | −118 (−416) | −178 | +177 | kaldı |
+| 29 Eki | 15 | +1.536 (+921) | +1.286 | +907 | geçti |
+| 5 Kas | 9 | −211 (−418) | −322 | −302 | kaldı |
+| 12 Kas | 6 | +121 (−6) | +87 | +510 | kaldı |
+| 19 Kas | 9 | +76 (−51) | +56 | +967 | kaldı |
+| 26 Kas | 13 | +295 (+157) | +273 | +584 | kaldı |
+| 3 Ara | 7 | **−404 (−430)** | −427 | −407 | **kaldı** |
+| 10 Ara (yarım) | — | veri 9 Aralık sonuna kadar → bu haftanın günü yok | | | — |
 
-**3 Aralık çalıştırması (tablo bununla; 862 seçim, Pons dışı 351; veri 2 Aralık sonuna kadar, 26 Kas haftası tam):**
-26 Kas haftası 12 Pons dışı seçim, **+$471 → kaldı** (hedefe $29 kala; en iyi hariç +334, kötümser +449, kârlı işlem %75).
-Eski yöntem bu hafta +2.128 (geçerdi); tam haftalarda **eski 10/12 ↔ ana 7/12** — son üç haftada eski yöntem açık ara önde
-(+515/+1.139/+2.128 ↔ +197/+163/+471): kazanç Pons seçimlerinden ve 5x'te hepsini satmaktan geliyor. Ana yöntem **son 4 hafta
-0/4** (−401, +197, +163, +471) ama yükselişte; seçim sayısı 7 → 12. Geçmiş haftalar yine kaydı: 22 Eki −135 → +97, 12 Kas
-+249 → +197, 19 Kas −44 → +163 (seçim 9 → 10). Veri sağlığı: düşük gün yok (son 14 gün günde ~9-24 bin, 19 Kasım 39 bin).
-Not: 7 GB RAM + 10 GB swap ile `winner_study` geçti.
+**10 Aralık çalıştırması (tablo bununla; 851 seçim, Pons dışı 349; veri 9 Aralık sonuna kadar, 3 Ara haftası tam):**
+3 Ara haftası 7 Pons dışı seçim (bu hafta bütün seçimler Pons dışı), **−$404 → kaldı** (en iyi hariç −430, kötümser −427,
+kârlı işlem %29; eski yöntem de −407). Ana yöntem **son 4 hafta 0/4** (+121, +76, +295, −404) — geçen haftaki yükseliş
+sürmedi; tam haftalarda **ana 7/13 ↔ eski 10/13** (eski yöntem 12/19/26 Kas'ı geçiyor, ana hiçbirini). Geçmiş haftalar yine
+kaydı (toplam seçim 862 → 851; 26 Kas +471 → +295, 19 Kas +163 → +76, 12 Kas +197 → +121). Veri sağlığı: düşük gün yok
+(son 14 gün günde ~9-21 bin, 9 Aralık 20.529).
+
+3 Aralık notu: 862 seçim, Pons dışı 351; 26 Kas haftası 12 seçim +$471 (en iyi hariç +334, kötümser +449, eski +2.128);
+son 4 hafta 0/4 (−401, +197, +163, +471); 22 Eki −135 → +97, 19 Kas −44 → +163 kaymıştı. 7 GB RAM + 10 GB swap ile `winner_study` geçti.
 
 26 Kasım notu: o gün 846 seçim, Pons dışı 344; 19 Kas haftası 9 seçim −$44 (kötümser −99, eski +846); son 4 hafta 1/4
 (+1.566, −418, +249, −44); 22 Eki +246 → −135 kaymıştı.
