@@ -22,11 +22,11 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   haftada 248 seçim / +$5.500 → 21 seçim / +$1.200; 5-10 Kasım'da 5 seçim, hepsi zarar. İşlem başı kazanç düşmüyor, fırsat
   azalıyor. Kazanç Pons dışı coinlerden (işlem başı +$63 ↔ Pons +$7). "5x'te yarısı, kalanı 10 dk" kuralı daha kârlı
   görünüyor (birkaç coine bağlı).
-- **Haftalık sınav 17 Aralık (§4.16c, ana yöntem = Pons dışı + yan kural):** 10 – 16 Ara haftası **−$353, KALDI** (11 seçim;
-  en iyi hariç −440, kötümser −413; eski yöntem de −448). Son 4 hafta 0/4 (+76, +439, −467, −353), 5 Kasım'dan beri 6 haftanın
-  hiçbiri geçmedi; tam haftalar ana 7/14 ↔ eski yöntem 10/14 (12-26 Kas'ı eski geçiyor; son iki haftada ikisi de zararda →
-  ana yöntem seçimi yeniden konuşulmalı). Veri sağlığı iyi (düşük gün yok). Geçmiş haftalar çalıştırmadan çalıştırmaya hâlâ
-  değişiyor (26 Kas +295 → +439, 3 Ara −404 → −467) — açık soru.
+- **Haftalık sınav 17 Aralık (§4.16c, ana yöntem = Pons dışı + yan kural; düzeltilmiş ölçüm):** 10 – 16 Ara haftası **−$684,
+  KALDI** (11 seçim; en iyi hariç −770, kötümser −708; eski yöntem −773; düzeltmeden önceki karne −353'tü). Son 4 hafta 0/4
+  (+76, +439, −306, −684), 5 Kasım'dan beri 6 haftanın hiçbiri geçmedi; tam haftalar ana 7/14 ↔ eski yöntem 10/14. **Neden:**
+  §4.16e (5x'ler pazarla bitti + 3 Aralık'tan beri V2/V3 rug dalgası). Veri sağlığı iyi. Geçmiş haftalar çalıştırmadan
+  çalıştırmaya hâlâ biraz değişiyor — açık soru.
 - **Sunucu (10 Kasım, kullanıcı kurdu, `435a7a3`):** bot Fomo'nun yeni kontratını görüyor olmalı (B7), yan kural ve 4 Kasım
   modelleri kurulu; Solana toplayıcı kapatıldı, gece gönderimi sadece BNB + Robinhood. `/canli` kapalı.
 - **Routine'ler:** haftalık görev `trig_01FWthyECauW2xYUgpiRz1u5` (Perşembe 08:53 İstanbul) **11 Kasım'da yeni sınava çevrildi**:
@@ -68,8 +68,8 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
    düşerse "⚠️ Fomo işlemleri birden düştü" (26 Ekim'deki gibi eski kontratta az işlem kalınca; 20 Eyl – 10 Kas tam zincir
    verisinde bu oran hiç 0,24'ün altına inmedi, kör bot ~0,003). Durum değişince bir kez yazar, düzelince "✅".
    Haftalık karne de son 14 günün işlem sayısını gösteriyor.
-7. **Neden eksiye döndü (17 Aralık, §4.16e) — kullanıcı kararı bekliyor:** sınavın iki ölçüm hatası (yan havuz = sıfır, V2/V3 okunmuyor)
-   düzeltilsin mi; V2 rug dalgasına karşı "V2 havuzlu coin alma" kuralı denensin mi / bota eklensin mi; hedef bu pazarda gerçekçi mi.
+7. **Neden eksiye döndü (17 Aralık, §4.16e):** ~~sınavın iki ölçüm hatası~~ düzeltildi, karneye "V2'siz" aday satırı eklendi (kullanıcı
+   "ok"). Açık: V2'siz kuralı ileri haftalarda izle (bota eklemek ayrı karar) · +$500 hedefi bu pazarda gerçekçi mi, konuşulacak.
 6. Bekleyen küçük kararlar: depo herkese açık (IP, strateji içinde) → gizli yapılsın mı; B7 kontrolü yapıldı (11 Kasım: bot yeniden görüyor, §0 B7); `PROJE.md` sadeleştirme (1.100 satır).
 
 ### Araştırma ortamını kurmak (yeni oturum)
@@ -1041,19 +1041,19 @@ kötümser +549, en iyi işlem hariç +445). İşlem başı: Pons dışı +$58,6
 
 | Hafta | Pons dışı seçim | **Ana: Pons dışı + yan** (en iyi hariç) | Ana kötümser | Eski yöntem (hepsi, 5x) | Sonuç (ana) |
 |---|---|---|---|---|---|
-| 15 Eki | 39 | +3.531 (+2.711) | +2.875 | +2.542 | geçti |
-| 22 Eki | 14 | +199 (−99) | +130 | −493 | kaldı |
-| 29 Eki | 16 | +1.466 (+852) | +1.218 | +871 | geçti |
-| 5 Kas | 10 | −225 (−432) | −339 | −225 | kaldı |
+| 15 Eki | 39 | +4.278 (+3.458) | +3.551 | +3.598 | geçti |
+| 22 Eki | 14 | +468 (0) | +417 | +25 | kaldı |
+| 29 Eki | 16 | +1.552 (+938) | +1.304 | +1.096 | geçti |
+| 5 Kas | 10 | −443 (−650) | −540 | −441 | kaldı |
 | 12 Kas | 6 | +249 (+122) | +198 | +569 | kaldı |
 | 19 Kas | 9 | +76 (−51) | +56 | +967 | kaldı |
 | 26 Kas | 11 | +439 (+302) | +417 | +729 | kaldı |
-| 3 Ara | 9 | −467 (−498) | −518 | −467 | kaldı |
-| 10 Ara | 11 | **−353 (−440)** | −413 | −448 | **kaldı** |
+| 3 Ara | 9 | −306 (−393) | −323 | −306 | kaldı |
+| 10 Ara | 11 | **−684 (−770)** | −708 | −773 | **kaldı** |
 | 17 Ara (yarım) | — | veri 16 Aralık sonuna kadar → bu haftanın günü yok | | | — |
 
-**17 Aralık çalıştırması (tablo bununla; 862 seçim, Pons dışı 367; veri 16 Aralık sonuna kadar, 10 Ara haftası tam):**
-10 Ara haftası 11 Pons dışı seçim (toplam 12), **−$353 → kaldı** (en iyi hariç −440, kötümser −413, kârlı işlem %18, 5x yapan
+**Tablo 17 Aralık'ta düzeltilmiş ölçümle yeniden hesaplandı (§4.16e; aynı seçimler).** 17 Aralık sabah çalıştırması (düzeltmeden önce; 862 seçim, Pons dışı 367; veri 16 Aralık sonuna kadar, 10 Ara haftası tam):**
+10 Ara haftası 11 Pons dışı seçim (toplam 12), −$353 → kaldı (en iyi hariç −440, kötümser −413, kârlı işlem %18, 5x yapan
 yok; eski yöntem −448). Eğilim: ana yöntem **son 4 hafta 0/4** (+76, +439, −467, −353), üst üste ikinci zararlı hafta; son 3 haftanın 31 Pons dışı seçiminde hiç 5x yok; tam
 haftalarda **ana 7/14 ↔ eski 10/14**. Geçmiş haftalar yine kaydı (toplam seçim 851 → 862; 26 Kas +295 → +439, 3 Ara −404 → −467,
 eski yöntemde 22 Eki +177 → −493). Veri sağlığı: düşük gün yok (son 14 gün günde ~9-21 bin, 16 Aralık 9.826).
@@ -1093,7 +1093,7 @@ Eski yöntemle ilk tablo:
 ### 4.16e Sonuçlar neden eksiye döndü (17 Aralık, kullanıcı sordu)
 
 **Kısa cevap: kazancın kaynağı olan 5x'ler pazarla birlikte bitti; 3 Aralık'tan beri üstüne bir V2 rug dalgası bindi. Sınavda iki
-ölçüm hatası da bulundu, ama düzeltince hiçbir haftanın geçti/kaldı sonucu değişmiyor.** (Seçimler aynı; 10 Eyl – 16 Ara.)
+ölçüm hatası da bulunup düzeltildi; hiçbir haftanın geçti/kaldı sonucu değişmiyor.** (Seçimler aynı; 10 Eyl – 16 Ara.)
 
 1. **Pazar (ana neden).** Yeni coinlere (ilk 24 saat) Fomo alımı haftada $186M → $0,6M. 5. alıcıya ulaşan coin 5.848 → 259;
    3 saatte 5x yapan **551 → 6** (oran %9,4 → %2,3), 2x yapan %30 → %15. Yöntem kaybeden işlemde ort. −$25…−60, 5x'te ort.
@@ -1105,23 +1105,28 @@ Eski yöntemle ilk tablo:
    Model havuz türünü görmüyor; aday sayısının son haftalarda artmış görünmesi de bundan.
 3. **Model.** Sıralama gücü genel olarak duruyor (2x AUC 0,6-0,8; Pons dışı 3 Ara haftası 0,50), ama ihtimaller fazla iyimser:
    son iki haftada seçimlere ~%47-52 2x diyor, gerçekleşen %25-44. Eğitim verisi Eylül ağırlıklı.
-4. **Sınavdaki ölçüm hataları** (`exit_truth` sadece Pons + V4 okuyor):
-   a) `scorecard.time_exit`: coinin küçük yan havuzunda tek işlem varsa "mekan değişti" → pozisyon **sıfır** sayılıyor, ana havuz
-      yaşasa da (havuzu > $1.000 iken sıfır sayılan 12 seçim; 0xd9aa80 −100 → +28). b) V2/V3 havuzları okunmuyor (51 seçim):
-      derinlik tahmine düşüyor, V2 boşaltması da hiç görülmüyor (tersine iyimser).
+4. **Sınavdaki ölçüm hataları — düzeltildi (17 Aralık, kullanıcı "ok").**
+   a) Coinin küçük yan havuzunda tek işlem olunca "mekan değişti" denip pozisyon sıfır sayılıyordu (havuzu > $1.000 iken 12 seçim) →
+      değerleme artık **ana havuzdan** (`after5x.main_venue`: o ana kadar en çok işlem gören havuz); curve'den mezun olan Pons
+      coinde eski kural aynı.
+   b) Uniswap V2/V3 havuzları okunmuyordu (51 seçim; derinlik tahmin, boşaltma görünmez) → `exit_truth.find_v23` havuzu fabrikadan
+      bulur (WETH/USDG; V2 `0x8bceaa40…`, V3 `0x1f7d7550…`), fiyat + derinlik + çekilme okunur. Derinliği ölçülen seçim
+      806 → 855 (862'nin). Kalan: iki küçük V3 fabrikası (V3 coinlerinin ~%4'ü) ve coinin kendi transfer vergisi okunmuyor.
 
-| Hafta | Karne (ana) | İki hata düzeltilince | V2 coinler hiç alınmasa |
+| Hafta | Sabahki karne (ana) | **Düzeltilmiş** | V2 coinler hiç alınmasa |
 |---|---|---|---|
-| 5 Kas | −225 | −444 | −351 |
+| 5 Kas | −225 | −443 | −351 |
 | 12 / 19 / 26 Kas | +249 / +76 / +439 | aynı | aynı |
-| 3 Ara | −467 | −302 | −113 |
-| 10 Ara | −353 | −407 | **+64** |
+| 3 Ara | −467 | **−306** | −116 |
+| 10 Ara | −353 | **−684** | −221 |
 
-Diğer haftalarda fark en çok +$570 (15 Eki), geçti/kaldı aynı (7/14). "V2'siz" sütunu sonradan bakılarak bulundu, 7 seçime
-dayanıyor → kanıt değil aday kural; onunla bile hedef (+$500) tutmuyor. Betikler ve tablolar: `veri` dalı `arastirma/2026-12-17/`.
+Eski haftalar biraz yükseldi (en çok 15 Eki: +3.531 → +4.278), geçti/kaldı hiçbirinde değişmedi (ana 7/14, eski 10/14). 10 Ara
+haftasında V2/V3'teki 7 seçimin 7'si de boşaltıldı (5 V2 + 2 V3; iki V3 havuzu aynı kalıp: aynı miktar likidite, 30 ve 89 dk sonra
+hepsi çekilmiş). **"V2'siz" kuralı zararı azaltıyor, kâra çevirmiyor**; sonradan bakılarak bulundu, 9 seçime dayanıyor → aday: haftalık
+karnede ayrı bölüm (`scorecard.py --no-v2`), ileri haftalarda izlenecek. Betikler ve tablolar: `veri` dalı `arastirma/2026-12-17/`
+(oradaki `duzeltilmis_karne.py` ilk kaba hesaptır, V3 çekilmesini görmez; geçerli olan `arastirma/haftalik/karne_2026-12-17_duzeltilmis.txt`).
 
-**Öneri (kullanıcı kararı bekliyor):** (1) sınavın iki ölçüm hatasını düzelt, V2/V3'ü oku; (2) "V2 havuzlu coin alma" kuralını ileri
-haftalarda sına, bota da güvenlik elemesi olarak ekle; (3) yeni coin pazarı bu boyuttayken haftada +$500 gerçekçi mi, konuş.
+**Açık:** yeni coin pazarı bu boyuttayken haftada +$500 gerçekçi mi; V2 elemesi bota eklensin mi.
 
 ### 4.16d Aday yöntemler aynı sınavda (11 Kasım, devir iş 4)
 

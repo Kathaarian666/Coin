@@ -1,0 +1,73 @@
+"""V2 / V3 pools and the main-venue rule of the standard exam (PROJE.md §4.16e)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import exit_truth as et  # noqa: E402
+import pool_depth as pd_  # noqa: E402
+import scorecard  # noqa: E402
+from after5x import Venue, main_venue  # noqa: E402
+
+
+def log(b, li, topic, *words, topics=()):
+    return {"blockNumber": hex(b), "logIndex": hex(li), "topics": [topic, *topics],
+            "data": "0x" + "".join(f"{w % (1 << 256):064x}" for w in words)}
+
+
+def exit_case(**kw):
+    return dict(dict(eb=1000, last_fomo=500, p_fomo=2.0), **kw)
+
+
+def test_event_topics():
+    assert et.V2_SYNC.startswith("0x1c411e9a") and et.V2_SWAP.startswith("0xd78ad95f")
+    assert et.V3_SWAP.startswith("0xc42079f9") and et.V3_INIT.startswith("0x98636036")
+
+
+def test_v2_pull_is_seen_and_a_dump_is_not():
+    raw = [log(10, 0, et.V2_SYNC, 1000, 100), log(10, 1, et.V2_SWAP, 1, 0, 0, 1),
+           log(20, 0, et.V2_SYNC, 10000, 10), log(20, 1, et.V2_SWAP, 1, 0, 0, 1)]  # price / 100, same k
+    ev = et.v2_events(raw, True, 0)
+    assert [x[3] for x in ev] == ["trade", "trade"] and abs(ev[0][2] / ev[1][2] - 100) < 1e-9
+    ev = et.v2_events(raw + [log(30, 0, et.V2_SYNC, 10, 1)], True, 0)
+    assert ev[-1] == (30, 10**9, 0.0, "pull")
+    assert et.v2_events(raw[:2], False, 0)[0][2] == 10
+
+
+def test_v3_pull_needs_the_pools_birth():
+    pos = ("0x" + "0" * 64, "0x" + "0" * 64, "0x" + "0" * 64)
+    raw = [log(5, 1, et.V3_MINT, 0, 100, 1, 1, topics=pos), log(8, 0, et.V3_SWAP, 1, 1, 2 * 2**96, 100, 0),
+           log(9, 0, et.V3_BURN, 95, 1, 1, topics=pos)]
+    assert [x[3] for x in et.v3_events(raw, True, 0)] == ["trade"]
+    ev = et.v3_events([log(5, 0, et.V3_INIT, 2**96, 0)] + raw, True, 0)
+    assert [x[3] for x in ev] == ["trade", "pull"] and ev[0][2] == 4
+
+
+def test_side_pool_does_not_zero_the_position():
+    main = [(b, 0, "main", 1.0 + b / 1000, "trade") for b in range(100, 900, 100)]
+    for ev in (main + [(950, 0, "side", 9.0, "trade")], sorted(main + [(500, 5, "side", 9.0, "trade")])):
+        assert main_venue(ev) == "main"
+        assert abs(scorecard.time_exit(exit_case(), ev) - 2.0 * 1.8 / 1.5) < 1e-9
+        assert Venue(ev, 600).value(1000)[0] > 1
+    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "main", 0.0, "pull")]) == 0.0
+    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "side", 0.0, "pull")]) > 0
+
+
+def test_graduation_after_the_last_fomo_trade_stays_unknown():
+    ev = [(100, 0, "curve", 1.0, "trade"), (700, 0, "pool", 3.0, "trade")]
+    assert scorecard.time_exit(exit_case(), ev) == 0.0
+    assert scorecard.time_exit(exit_case(last_fomo=800), ev) == 2.0
+
+
+def test_depth_of_a_v2_pair_and_v3_pool():
+    raw = [log(10, 0, et.V2_SYNC, 1000, 100), log(10, 1, et.V2_SWAP, 1, 0, 0, 1), log(30, 0, et.V2_SYNC, 5, 1)]
+    ev = {"curve": [], "pools": {"v2:a": dict(token_is_0=True, sqrt_p=0, tick=0, fee=3000,
+                                              events=[pd_.v23_event(e) for e in raw])}}
+    res, _ = pd_.depths(ev, {"buy": 20, "exit": 40}, {"buy": 2.0, "exit": 2.0})
+    assert res["buy"] == ("v2:a", 2000.0, 0.003, 0.003) and res["exit"][1] == 10.0
+    pos = ("0x" + "0" * 64, "0x" + f"{-10 % (1 << 256):064x}", "0x" + f"{10:064x}")
+    raw = [log(8, 0, et.V3_SWAP, 1, 1, 2**96, 100, 0), log(9, 0, et.V3_BURN, 60, 1, 1, topics=pos)]
+    ev["pools"] = {"v3:b": dict(token_is_0=True, sqrt_p=0, tick=0, fee=10000, events=[pd_.v23_event(e) for e in raw])}
+    res, _ = pd_.depths(ev, {"buy": 8, "exit": 9}, {"buy": 1.0, "exit": 1.0})
+    assert np.isclose(res["buy"][1], 100) and np.isclose(res["exit"][1], 40)

@@ -10,7 +10,8 @@ exam, scripts/weekly_exam.sh: the walk-forward picks of past days do not change,
 depth = the venue's quote side in $ (what scorecard.net calls depth: a buy of x $ moves a constant-product price by
 (1 + x / depth)^2), at the blocks scorecard.py trades at: the buy (alert + delay), the 5x (Fomo's 5x buy), 10 min
 after the 5x (the "yan" rule's second half) and the 3 h exit when there is no 5x. Venue = where the last on-chain trade
-at or before the block happened (Pons curve or a V4 pool of the coin).
+at or before the block happened (Pons curve), or the pool with the most trades so far (after5x.main_venue).
+- Uniswap V2 pair (venue 'v2:<pair>'): the token reserve of the last Sync; V3 pool ('v3:<pool>'): as V4.
 - V4 pool: the in-range liquidity L and sqrtPriceX96 after the block (Initialize, then every Swap sets L / price /
   tick, a ModifyLiquidity whose range holds the current tick adds its delta) → the token's virtual reserve
   x = L * 2^96 / sqrtP (token = currency0) or L * sqrtP / 2^96; quote depth $ = x * the $ per raw token then.
@@ -39,6 +40,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scorecard  # noqa: E402
+from after5x import main_venue  # noqa: E402
 from scorecard import HOLD, LATER, arg, path_of  # noqa: E402
 
 Q96 = 2 ** 96
@@ -108,16 +110,21 @@ class Pool:
 
     def __init__(self, token_is_0, sqrt_p, tick):
         self.token_is_0, self.sqrt_p, self.tick, self.liq = token_is_0, sqrt_p, tick, 0
+        self.reserve = None  # V2: the pair's token reserve
 
     def apply(self, kind, w):
         if kind == "swap":
             self.sqrt_p, self.liq, self.tick = int(w[2], 16), int(w[3], 16), signed(w[4])
-        else:  # modify: tickLower, tickUpper, liquidityDelta
+        elif kind == "sync":
+            self.reserve = float(int(w[0 if self.token_is_0 else 1], 16))
+        elif kind == "modify":  # tickLower, tickUpper, liquidityDelta
             lo, hi, delta = signed(w[0]), signed(w[1]), signed(w[2])
             if lo <= self.tick < hi:
                 self.liq = max(0, self.liq + delta)
 
     def token_reserve(self):
+        if self.reserve is not None:
+            return self.reserve
         return v4_token_reserve(self.liq, self.sqrt_p, self.token_is_0)
 
 
@@ -136,6 +143,11 @@ def fetch(job):
             for e in et.logs(lo, hi, [[et.CURVE_BUY, et.CURVE_SELL]], curve):
                 out["curve"].append([int(e["blockNumber"], 16), int(e["logIndex"], 16),
                                      e["topics"][0] == et.CURVE_BUY, e["data"]])
+        for vid, (pool, is0, fee) in ({} if curve else et.find_v23(token)).items():
+            evs = sorted(x for x in map(v23_event, et.v23_logs(vid, pool, first_block, hi)) if x)
+            if evs:
+                out["pools"][vid] = {"token_is_0": is0, "born": evs[0][0], "sqrt_p": 0, "tick": 0,
+                                     "fee": int(fee * 1e6), "hooks": None, "events": evs}
         t = "0x" + "0" * 24 + token[2:].lower()
         inits = {}
         for topics in ([TOPIC_V4_INITIALIZE, None, t], [TOPIC_V4_INITIALIZE, None, None, t]):
@@ -154,6 +166,24 @@ def fetch(job):
         return token, out, None
     except Exception as exc:  # noqa: BLE001
         return token, None, str(exc)[:120]
+
+
+def v23_event(e):
+    """A V2 / V3 pool log as [block, log, kind, data] for Pool.apply. V3's Swap has V4's word order (price, liquidity,
+    tick = words 2-4); Mint / Burn become a V4-like modify (ticks from the topics). V2: Sync = the reserves, Swap = the
+    trade mark."""
+    import exit_truth as et
+    kind, data = e["topics"][0], e["data"]
+    at = [int(e["blockNumber"], 16), int(e["logIndex"], 16)]
+    if kind in (et.V2_SWAP, et.V2_SYNC):
+        return at + (["swap2", "0x"] if kind == et.V2_SWAP else ["sync", data])
+    if kind == et.V3_SWAP:
+        return at + ["swap", data]
+    if kind in (et.V3_MINT, et.V3_BURN):
+        delta = et.word(data, 1) if kind == et.V3_MINT else -et.word(data, 0)
+        lo, hi = (e["topics"][2], e["topics"][3])
+        return at + ["modify", "0x" + lo[2:] + hi[2:] + f"{delta % (1 << 256):064x}"]
+    return None  # Initialize: the first swap sets the state
 
 
 def pool_fee(pid, born):
@@ -205,14 +235,14 @@ def depths(ev, blocks, usd_per_raw):
     last_trade = [(r[0], r[1], "curve") for r in ct]
     pools = {pid: p for pid, p in ev["pools"].items()}
     for pid, p in pools.items():
-        last_trade += [(b, li, pid) for b, li, kind, _ in p["events"] if kind == "swap"]
+        last_trade += [(b, li, pid) for b, li, kind, _ in p["events"] if kind in ("swap", "swap2")]
     last_trade.sort()
     res = {}
     for m, blk in blocks.items():
         if blk is None:
             continue
         upto = [x for x in last_trade if x[0] <= blk]
-        venue = upto[-1][2] if upto else None
+        venue = main_venue(upto) if upto else None
         x = None
         if venue == "curve" and fit:
             y0, k, _ = fit

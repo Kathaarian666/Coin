@@ -40,6 +40,21 @@ RULES = [("hepsi", 1.0, None, None)] + [(f"yarı+{t}dk", 0.5, t * 60, None) for 
 DELAYS = (0, 30, 60)
 
 
+def main_venue(trades):
+    """The venue a position is valued on, from the trades [(.., .., venue, ..)] known so far (time order): the last
+    one if it is the Pons curve or the coin just left the curve for its only pool, else the pool with the most trades
+    (tie: the latest). Until 17 Dec it was simply the last one: a single swap in a coin's tiny side pool made the
+    exam think the coin had moved and value it at 0 (PROJE.md §4.16e)."""
+    if trades[-1][2] == "curve":
+        return "curve"
+    count = {}
+    for x in trades:
+        if x[2] != "curve":
+            count[x[2]] = count.get(x[2], 0) + 1
+    last = {x[2]: i for i, x in enumerate(trades)}
+    return max(count, key=lambda v: (count[v], last[v]))
+
+
 class Venue:
     """The on-chain price after the 5x, relative to the price at the 5x block."""
 
@@ -49,7 +64,8 @@ class Venue:
         self.ok = bool(at) and at[-1][3] > 0
         if not self.ok:
             return
-        self.v, self.p0, self.hb = at[-1][2], at[-1][3], hb
+        self.v, self.hb = main_venue(at), hb
+        self.p0 = [x for x in at if x[2] == self.v][-1][3]
         later = [x for x in ev if x[0] > hb or (x[0] == hb and x[4] == "pull")]
         self.path = [(x[0], x[3] / self.p0) for x in later if x[4] == "trade" and x[2] == self.v]
         pulls = [x[0] for x in later if x[4] == "pull" and x[2] == self.v]
@@ -58,7 +74,7 @@ class Venue:
         # trade; trades in another pool while the venue still trades are not a move
         last_v = self.path[-1][0] if self.path else hb
         moved = [x[0] for x in later if x[4] == "trade" and x[2] != self.v and x[0] > last_v]
-        self.moved = moved[0] if moved else np.inf
+        self.moved = moved[0] if moved and self.v == "curve" else np.inf  # a pool is left only by a pull
 
     def value(self, b):
         """(lo, hi) relative value at block b."""

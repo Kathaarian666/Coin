@@ -21,6 +21,7 @@ buy, the 5x, 10 min later and the 3 h exit instead (a moment it could not measur
 risky pick is sold at the 5x only if it comes within --risky-hold s (900 = 15 min), else at the on-chain value then; its
 early exit's depth is the buy's measured depth x sqrt(price ratio) (the 3 h depth is the wrong moment), its fee the buy
 venue's. --only-pons 0|1: keep only the non-Pons (0) / Pons (1) picks.
+--no-v2: leave out the picks that trade in a Uniswap V2 pool at the buy (needs --depth; the V2 rug wave, PROJE.md §4.16e).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -36,7 +37,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from after5x import Venue  # noqa: E402
+from after5x import Venue, main_venue  # noqa: E402
 
 CHAIN_BPS = {"robinhood": 9.93, "bnb": 2.22}  # blocks per s (BNB: 0.45 s blocks, from the Fomo trades of 3-25 Oct)
 BPS = CHAIN_BPS["robinhood"]  # set by --chain / --bps; every block window below uses it
@@ -116,14 +117,16 @@ def time_exit(p, ev):
         return None
     upto = [x for x in ev if x[0] <= p["eb"]]
     trades = [x for x in upto if x[4] == "trade"]
-    at = [x for x in trades if x[0] <= p["last_fomo"]]
     if not trades:
         return p["p_fomo"]
-    if not at or not at[-1][3] or trades[-1][2] != at[-1][2]:
-        return 0.0
-    last = [x for x in trades if x[2] == at[-1][2]][-1]
-    pulled = any(x[4] == "pull" and x[2] == at[-1][2] and x[:2] > last[:2] for x in upto)
-    return 0.0 if pulled else p["p_fomo"] * last[3] / at[-1][3]
+    at = [x for x in trades if x[0] <= p["last_fomo"]]
+    venue = main_venue(trades)
+    if (not at or at[-1][2] == "curve") and venue != "curve" and any(x[2] == "curve" for x in trades):
+        return 0.0  # graduated after Fomo's last trade: no price on the same venue to compare with
+    mine = [x for x in trades if x[2] == venue]
+    last, ref = mine[-1], ([x for x in mine if x[0] <= p["last_fomo"]] or mine[:1])[-1]
+    pulled = any(x[4] == "pull" and x[2] == venue and x[:2] > last[:2] for x in upto)
+    return 0.0 if pulled else p["p_fomo"] * last[3] / ref[3]
 
 
 def main():
@@ -161,6 +164,9 @@ def main():
     if "--depth" in sys.argv:
         dp = pd.read_parquet(sys.argv[sys.argv.index("--depth") + 1])
         real = {(c, t): r for c, t, r in zip(dp.coin, dp.ts, dp.to_dict("records"))}
+    if "--no-v2" in sys.argv:
+        v2 = {k for k, r in real.items() if str(r.get("venue_buy")).startswith("v2:")}
+        picks = picks[[k not in v2 for k in zip(picks.coin, picks.ts)]]
     fee_tab = {}
     if "--fees" in sys.argv:
         fp = pd.read_parquet(sys.argv[sys.argv.index("--fees") + 1])
