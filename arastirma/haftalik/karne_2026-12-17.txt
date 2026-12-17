@@ -1,0 +1,120 @@
+# Haftalık karne 2026-12-17 (scripts/weekly_exam.sh; ölçülen derinlik + havuz ücreti, PROJE.md §4.16b)
+## ANA YÖNTEM (kullanıcı, 11 Kasım): sadece Pons dışı seçimler + yan kural = aşağıda İKİNCİ blok
+
+en iyi %5 · tutar $100 · kasa $1000/hafta · alış gecikmesi 10 sn · hedef +$500/hafta · 367 seçim (zincir verisi olmayan 0 dışarıda), 3 sa'te 5x 95 · havuz derinliği zincirden: 314 seçim · havuz ücreti+vergisi çıkışta düşülü (ölçülemeyen 54 seçimde %2 varsayıldı)
+
+== kural: 5x olunca hepsini sat
+  10 Sep haftası: 72 seçim, işlem 72 (para yetmeyen 0) · net kâr $+3477 · en iyi işlem hariç $+3120 · kârlı işlem %36 · sınırsız kasayla $+3477 → GEÇTİ
+  17 Sep haftası: 65 seçim, işlem 65 (para yetmeyen 0) · net kâr $+5467 · en iyi işlem hariç $+5079 · kârlı işlem %37 · sınırsız kasayla $+5467 → GEÇTİ
+  24 Sep haftası: 38 seçim, işlem 38 (para yetmeyen 0) · net kâr $+1683 · en iyi işlem hariç $+1307 · kârlı işlem %47 · sınırsız kasayla $+1683 → GEÇTİ
+  01 Oct haftası: 35 seçim, işlem 35 (para yetmeyen 0) · net kâr $+2989 · en iyi işlem hariç $+2601 · kârlı işlem %57 · sınırsız kasayla $+2989 → GEÇTİ
+  08 Oct haftası: 32 seçim, işlem 32 (para yetmeyen 0) · net kâr $+3232 · en iyi işlem hariç $+2810 · kârlı işlem %69 · sınırsız kasayla $+3232 → GEÇTİ
+  15 Oct haftası: 39 seçim, işlem 39 (para yetmeyen 0) · net kâr $+2523 · en iyi işlem hariç $+2058 · kârlı işlem %54 · sınırsız kasayla $+2523 → GEÇTİ
+  22 Oct haftası: 14 seçim, işlem 14 (para yetmeyen 0) · net kâr $-88 · en iyi işlem hariç $-397 · kârlı işlem %36 · sınırsız kasayla $-88 → KALDI
+  29 Oct haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+1052 · en iyi işlem hariç $+701 · kârlı işlem %38 · sınırsız kasayla $+1052 → GEÇTİ
+  05 Nov haftası: 10 seçim, işlem 10 (para yetmeyen 0) · net kâr $-312 · en iyi işlem hariç $-444 · kârlı işlem %20 · sınırsız kasayla $-312 → KALDI
+  12 Nov haftası: 6 seçim, işlem 6 (para yetmeyen 0) · net kâr $+673 · en iyi işlem hariç $+330 · kârlı işlem %67 · sınırsız kasayla $+673 → GEÇTİ
+  19 Nov haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $+292 · en iyi işlem hariç $-51 · kârlı işlem %56 · sınırsız kasayla $+292 → KALDI
+  26 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+439 · en iyi işlem hariç $+302 · kârlı işlem %73 · sınırsız kasayla $+439 → KALDI
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-467 · en iyi işlem hariç $-498 · kârlı işlem %33 · sınırsız kasayla $-467 → KALDI
+  10 Dec haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $-353 · en iyi işlem hariç $-440 · kârlı işlem %18 · sınırsız kasayla $-353 → KALDI
+  tam haftalar: 8/14 hedefi geçti
+
+== kural: 5x olunca yarısı, kalanı 10 dk sonra
+  10 Sep haftası: 72 seçim, işlem 72 (para yetmeyen 0) · net kâr $+8635 · en iyi işlem hariç $+7230 · kârlı işlem %36 · sınırsız kasayla $+8635 → GEÇTİ
+  17 Sep haftası: 65 seçim, işlem 65 (para yetmeyen 0) · net kâr $+17562 · en iyi işlem hariç $+14730 · kârlı işlem %37 · sınırsız kasayla $+17562 → GEÇTİ
+  24 Sep haftası: 38 seçim, işlem 38 (para yetmeyen 0) · net kâr $+3012 · en iyi işlem hariç $+1789 · kârlı işlem %47 · sınırsız kasayla $+3012 → GEÇTİ
+  01 Oct haftası: 35 seçim, işlem 35 (para yetmeyen 0) · net kâr $+4050 · en iyi işlem hariç $+3360 · kârlı işlem %57 · sınırsız kasayla $+4050 → GEÇTİ
+  08 Oct haftası: 32 seçim, işlem 32 (para yetmeyen 0) · net kâr $+4297 · en iyi işlem hariç $+3739 · kârlı işlem %69 · sınırsız kasayla $+4297 → GEÇTİ
+  15 Oct haftası: 39 seçim, işlem 39 (para yetmeyen 0) · net kâr $+3531 · en iyi işlem hariç $+2711 · kârlı işlem %54 · sınırsız kasayla $+3531 → GEÇTİ
+  22 Oct haftası: 14 seçim, işlem 14 (para yetmeyen 0) · net kâr $+199 · en iyi işlem hariç $-99 · kârlı işlem %43 · sınırsız kasayla $+199 → KALDI
+  29 Oct haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+1466 · en iyi işlem hariç $+852 · kârlı işlem %38 · sınırsız kasayla $+1466 → GEÇTİ
+  05 Nov haftası: 10 seçim, işlem 10 (para yetmeyen 0) · net kâr $-225 · en iyi işlem hariç $-432 · kârlı işlem %20 · sınırsız kasayla $-225 → KALDI
+  12 Nov haftası: 6 seçim, işlem 6 (para yetmeyen 0) · net kâr $+249 · en iyi işlem hariç $+122 · kârlı işlem %67 · sınırsız kasayla $+249 → KALDI
+  19 Nov haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $+76 · en iyi işlem hariç $-51 · kârlı işlem %56 · sınırsız kasayla $+76 → KALDI
+  26 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+439 · en iyi işlem hariç $+302 · kârlı işlem %73 · sınırsız kasayla $+439 → KALDI
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-467 · en iyi işlem hariç $-498 · kârlı işlem %33 · sınırsız kasayla $-467 → KALDI
+  10 Dec haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $-353 · en iyi işlem hariç $-440 · kârlı işlem %18 · sınırsız kasayla $-353 → KALDI
+  tam haftalar: 7/14 hedefi geçti
+
+işlem başı net $ (5x kuralı): Pons dışı 367 işlem, ort $+56.2, 5x %26
+
+## Ana yöntem kötümser: derinlik x0,5, alış 30 sn (ikinci blok)
+
+en iyi %5 · tutar $100 · kasa $1000/hafta · alış gecikmesi 30 sn · hedef +$500/hafta · 367 seçim (zincir verisi olmayan 0 dışarıda), 3 sa'te 5x 95 · havuz derinliği zincirden: 314 seçim · havuz ücreti+vergisi çıkışta düşülü (ölçülemeyen 54 seçimde %2 varsayıldı)
+
+== kural: 5x olunca hepsini sat
+  10 Sep haftası: 72 seçim, işlem 72 (para yetmeyen 0) · net kâr $+2721 · en iyi işlem hariç $+2274 · kârlı işlem %36 · sınırsız kasayla $+2721 → GEÇTİ
+  17 Sep haftası: 65 seçim, işlem 65 (para yetmeyen 0) · net kâr $+4290 · en iyi işlem hariç $+3877 · kârlı işlem %37 · sınırsız kasayla $+4290 → GEÇTİ
+  24 Sep haftası: 38 seçim, işlem 38 (para yetmeyen 0) · net kâr $+1380 · en iyi işlem hariç $+1005 · kârlı işlem %47 · sınırsız kasayla $+1380 → GEÇTİ
+  01 Oct haftası: 35 seçim, işlem 35 (para yetmeyen 0) · net kâr $+2480 · en iyi işlem hariç $+2066 · kârlı işlem %54 · sınırsız kasayla $+2480 → GEÇTİ
+  08 Oct haftası: 32 seçim, işlem 32 (para yetmeyen 0) · net kâr $+2893 · en iyi işlem hariç $+2476 · kârlı işlem %69 · sınırsız kasayla $+2893 → GEÇTİ
+  15 Oct haftası: 39 seçim, işlem 39 (para yetmeyen 0) · net kâr $+1934 · en iyi işlem hariç $+1551 · kârlı işlem %51 · sınırsız kasayla $+1934 → GEÇTİ
+  22 Oct haftası: 14 seçim, işlem 14 (para yetmeyen 0) · net kâr $-159 · en iyi işlem hariç $-462 · kârlı işlem %29 · sınırsız kasayla $-159 → KALDI
+  29 Oct haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+818 · en iyi işlem hariç $+491 · kârlı işlem %38 · sınırsız kasayla $+818 → GEÇTİ
+  05 Nov haftası: 10 seçim, işlem 10 (para yetmeyen 0) · net kâr $-413 · en iyi işlem hariç $-526 · kârlı işlem %20 · sınırsız kasayla $-413 → KALDI
+  12 Nov haftası: 6 seçim, işlem 6 (para yetmeyen 0) · net kâr $+561 · en iyi işlem hariç $+279 · kârlı işlem %67 · sınırsız kasayla $+561 → GEÇTİ
+  19 Nov haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $+242 · en iyi işlem hariç $-49 · kârlı işlem %56 · sınırsız kasayla $+242 → KALDI
+  26 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+417 · en iyi işlem hariç $+289 · kârlı işlem %73 · sınırsız kasayla $+417 → KALDI
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-518 · en iyi işlem hariç $-543 · kârlı işlem %33 · sınırsız kasayla $-518 → KALDI
+  10 Dec haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $-413 · en iyi işlem hariç $-493 · kârlı işlem %18 · sınırsız kasayla $-413 → KALDI
+  tam haftalar: 8/14 hedefi geçti
+
+== kural: 5x olunca yarısı, kalanı 10 dk sonra
+  10 Sep haftası: 72 seçim, işlem 72 (para yetmeyen 0) · net kâr $+7380 · en iyi işlem hariç $+6099 · kârlı işlem %36 · sınırsız kasayla $+7380 → GEÇTİ
+  17 Sep haftası: 65 seçim, işlem 65 (para yetmeyen 0) · net kâr $+14860 · en iyi işlem hariç $+12380 · kârlı işlem %37 · sınırsız kasayla $+14860 → GEÇTİ
+  24 Sep haftası: 38 seçim, işlem 38 (para yetmeyen 0) · net kâr $+2570 · en iyi işlem hariç $+1552 · kârlı işlem %47 · sınırsız kasayla $+2570 → GEÇTİ
+  01 Oct haftası: 35 seçim, işlem 35 (para yetmeyen 0) · net kâr $+3494 · en iyi işlem hariç $+2815 · kârlı işlem %54 · sınırsız kasayla $+3494 → GEÇTİ
+  08 Oct haftası: 32 seçim, işlem 32 (para yetmeyen 0) · net kâr $+3873 · en iyi işlem hariç $+3365 · kârlı işlem %69 · sınırsız kasayla $+3873 → GEÇTİ
+  15 Oct haftası: 39 seçim, işlem 39 (para yetmeyen 0) · net kâr $+2875 · en iyi işlem hariç $+2182 · kârlı işlem %54 · sınırsız kasayla $+2875 → GEÇTİ
+  22 Oct haftası: 14 seçim, işlem 14 (para yetmeyen 0) · net kâr $+130 · en iyi işlem hariç $-163 · kârlı işlem %36 · sınırsız kasayla $+130 → KALDI
+  29 Oct haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+1218 · en iyi işlem hariç $+690 · kârlı işlem %38 · sınırsız kasayla $+1218 → GEÇTİ
+  05 Nov haftası: 10 seçim, işlem 10 (para yetmeyen 0) · net kâr $-339 · en iyi işlem hariç $-456 · kârlı işlem %20 · sınırsız kasayla $-339 → KALDI
+  12 Nov haftası: 6 seçim, işlem 6 (para yetmeyen 0) · net kâr $+198 · en iyi işlem hariç $+74 · kârlı işlem %67 · sınırsız kasayla $+198 → KALDI
+  19 Nov haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $+56 · en iyi işlem hariç $-49 · kârlı işlem %56 · sınırsız kasayla $+56 → KALDI
+  26 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+417 · en iyi işlem hariç $+289 · kârlı işlem %73 · sınırsız kasayla $+417 → KALDI
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-518 · en iyi işlem hariç $-543 · kârlı işlem %33 · sınırsız kasayla $-518 → KALDI
+  10 Dec haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $-413 · en iyi işlem hariç $-493 · kârlı işlem %18 · sınırsız kasayla $-413 → KALDI
+  tam haftalar: 7/14 hedefi geçti
+
+işlem başı net $ (5x kuralı): Pons dışı 367 işlem, ort $+44.2, 5x %26
+
+## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)
+
+en iyi %5 · tutar $100 · kasa $1000/hafta · alış gecikmesi 10 sn · hedef +$500/hafta · 862 seçim (zincir verisi olmayan 0 dışarıda), 3 sa'te 5x 184 · havuz derinliği zincirden: 806 seçim · havuz ücreti+vergisi çıkışta düşülü (ölçülemeyen 54 seçimde %2 varsayıldı)
+
+== kural: 5x olunca hepsini sat
+  10 Sep haftası: 245 seçim, işlem 245 (para yetmeyen 0) · net kâr $+8700 · en iyi işlem hariç $+8222 · kârlı işlem %32 · sınırsız kasayla $+8700 → GEÇTİ
+  17 Sep haftası: 178 seçim, işlem 178 (para yetmeyen 0) · net kâr $+5888 · en iyi işlem hariç $+5446 · kârlı işlem %30 · sınırsız kasayla $+5888 → GEÇTİ
+  24 Sep haftası: 129 seçim, işlem 129 (para yetmeyen 0) · net kâr $+3433 · en iyi işlem hariç $+2985 · kârlı işlem %36 · sınırsız kasayla $+3433 → GEÇTİ
+  01 Oct haftası: 80 seçim, işlem 80 (para yetmeyen 0) · net kâr $+5045 · en iyi işlem hariç $+4656 · kârlı işlem %51 · sınırsız kasayla $+5045 → GEÇTİ
+  08 Oct haftası: 51 seçim, işlem 51 (para yetmeyen 0) · net kâr $+2892 · en iyi işlem hariç $+2471 · kârlı işlem %53 · sınırsız kasayla $+2892 → GEÇTİ
+  15 Oct haftası: 57 seçim, işlem 57 (para yetmeyen 0) · net kâr $+2542 · en iyi işlem hariç $+2077 · kârlı işlem %42 · sınırsız kasayla $+2542 → GEÇTİ
+  22 Oct haftası: 22 seçim, işlem 22 (para yetmeyen 0) · net kâr $-493 · en iyi işlem hariç $-803 · kârlı işlem %27 · sınırsız kasayla $-493 → KALDI
+  29 Oct haftası: 19 seçim, işlem 19 (para yetmeyen 0) · net kâr $+871 · en iyi işlem hariç $+520 · kârlı işlem %32 · sınırsız kasayla $+871 → GEÇTİ
+  05 Nov haftası: 18 seçim, işlem 18 (para yetmeyen 0) · net kâr $-225 · en iyi işlem hariç $-357 · kârlı işlem %33 · sınırsız kasayla $-225 → KALDI
+  12 Nov haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+569 · en iyi işlem hariç $+227 · kârlı işlem %44 · sınırsız kasayla $+569 → GEÇTİ
+  19 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+967 · en iyi işlem hariç $+274 · kârlı işlem %55 · sınırsız kasayla $+967 → GEÇTİ
+  26 Nov haftası: 15 seçim, işlem 15 (para yetmeyen 0) · net kâr $+729 · en iyi işlem hariç $+372 · kârlı işlem %67 · sınırsız kasayla $+729 → GEÇTİ
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-467 · en iyi işlem hariç $-498 · kârlı işlem %33 · sınırsız kasayla $-467 → KALDI
+  10 Dec haftası: 12 seçim, işlem 12 (para yetmeyen 0) · net kâr $-448 · en iyi işlem hariç $-534 · kârlı işlem %17 · sınırsız kasayla $-448 → KALDI
+  tam haftalar: 10/14 hedefi geçti
+
+== kural: 5x olunca yarısı, kalanı 10 dk sonra
+  10 Sep haftası: 245 seçim, işlem 245 (para yetmeyen 0) · net kâr $+14079 · en iyi işlem hariç $+12674 · kârlı işlem %32 · sınırsız kasayla $+14079 → GEÇTİ
+  17 Sep haftası: 178 seçim, işlem 178 (para yetmeyen 0) · net kâr $+16300 · en iyi işlem hariç $+13468 · kârlı işlem %30 · sınırsız kasayla $+16300 → GEÇTİ
+  24 Sep haftası: 129 seçim, işlem 129 (para yetmeyen 0) · net kâr $+5560 · en iyi işlem hariç $+4205 · kârlı işlem %36 · sınırsız kasayla $+5560 → GEÇTİ
+  01 Oct haftası: 80 seçim, işlem 80 (para yetmeyen 0) · net kâr $+5561 · en iyi işlem hariç $+4872 · kârlı işlem %51 · sınırsız kasayla $+5561 → GEÇTİ
+  08 Oct haftası: 51 seçim, işlem 51 (para yetmeyen 0) · net kâr $+3936 · en iyi işlem hariç $+3377 · kârlı işlem %53 · sınırsız kasayla $+3936 → GEÇTİ
+  15 Oct haftası: 57 seçim, işlem 57 (para yetmeyen 0) · net kâr $+3337 · en iyi işlem hariç $+2517 · kârlı işlem %42 · sınırsız kasayla $+3337 → GEÇTİ
+  22 Oct haftası: 22 seçim, işlem 22 (para yetmeyen 0) · net kâr $-206 · en iyi işlem hariç $-504 · kârlı işlem %32 · sınırsız kasayla $-206 → KALDI
+  29 Oct haftası: 19 seçim, işlem 19 (para yetmeyen 0) · net kâr $+1286 · en iyi işlem hariç $+671 · kârlı işlem %32 · sınırsız kasayla $+1286 → GEÇTİ
+  05 Nov haftası: 18 seçim, işlem 18 (para yetmeyen 0) · net kâr $-138 · en iyi işlem hariç $-345 · kârlı işlem %33 · sınırsız kasayla $-138 → KALDI
+  12 Nov haftası: 16 seçim, işlem 16 (para yetmeyen 0) · net kâr $+145 · en iyi işlem hariç $+18 · kârlı işlem %44 · sınırsız kasayla $+145 → KALDI
+  19 Nov haftası: 11 seçim, işlem 11 (para yetmeyen 0) · net kâr $+608 · en iyi işlem hariç $+58 · kârlı işlem %55 · sınırsız kasayla $+608 → GEÇTİ
+  26 Nov haftası: 15 seçim, işlem 15 (para yetmeyen 0) · net kâr $+736 · en iyi işlem hariç $+372 · kârlı işlem %67 · sınırsız kasayla $+736 → GEÇTİ
+  03 Dec haftası: 9 seçim, işlem 9 (para yetmeyen 0) · net kâr $-467 · en iyi işlem hariç $-498 · kârlı işlem %33 · sınırsız kasayla $-467 → KALDI
+  10 Dec haftası: 12 seçim, işlem 12 (para yetmeyen 0) · net kâr $-448 · en iyi işlem hariç $-534 · kârlı işlem %17 · sınırsız kasayla $-448 → KALDI
+  tam haftalar: 9/14 hedefi geçti
+
+işlem başı net $ (5x kuralı): Pons dışı 367 işlem, ort $+56.1, 5x %26 · Pons 495 işlem, ort $+19.0, 5x %18
