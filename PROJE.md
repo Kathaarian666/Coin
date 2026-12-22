@@ -55,7 +55,6 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 |---|---|
 | Haftada +$500 hedefi bu küçülen pazarda gerçekçi mi (§4.16e) | **kullanıcıyla konuşulacak** |
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
-| Seçim modelini zaman sırasıyla yeniden eğit, adayla yan yana ölç (§4.16f, kullanıcı 22 Aralık) | **sırada** |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar | izleniyor (haftalık karnede) |
 | Geçmiş haftaların sonucu çalıştırmadan çalıştırmaya biraz değişiyor (§4.16c) | açık soru, incelenmedi |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
@@ -209,6 +208,12 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   --only-v4`, `picks_top15.parquet`, `pool_depth_top15.parquet`); **bota alma ölçütü: 24 Aralık'tan 4 ileri hafta, kötümser dahil
   hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz. (b) Seçim modeli zaman sırasıyla (her hafta sadece önceki
   veriyle) yeniden eğitilip aynı ileri haftalarda yan yana ölçülecek; ihtimal uyumuna bakılacak.
+- **Yeniden eğitim (22 Aralık, sonuç):** sınavın modeli zaten her gün önceki bütün günlerle eğitiliyor; denenen: son 28 gün penceresi,
+  yarı ömrü 14 gün ağırlık, 5x etiketi (3 saatte 5x) + ağırlık, sadece Pons dışıyla eğitim (her gün yalnız o günden ≥ 6 saat önce
+  bilinen etiketlerle). Aynı sınavda (V4 + %15, 5 Kas | 12 Kas – 10 Ara): taban −535 | +247 +444 +228 +126 +156 · ağırlıklı −741 |
+  +185 +194 +629 −646 +230 · 5x etiketi −586 | −255 +176 −139 −916 +745 (kötümserde de aynı sıra). İhtimal uyumu (Pons dışı %15,
+  12 Kas – 16 Ara): taban tahmin %48 ↔ gerçek 2x %42, ağırlıklı %51 ↔ %44, 28 gün %60 ↔ %41, 5x etiketi %10 ↔ %9. **Ağırlık uyumu
+  biraz düzeltiyor ama seçimi iyileştirmiyor → model değiştirilmedi, karneye eklenmedi; aday tabanın modeliyle izleniyor.**
 
 ## 5. Denenip bırakılanlar (neden)
 
