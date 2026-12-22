@@ -64,7 +64,7 @@ if [ ! -f picks_top5.parquet ]; then
   cp /tmp/claude-0/data/profit_k5_2x_0.05.parquet picks_top5.parquet
 fi
 if [ ! -f picks_top15.parquet ]; then  # aday (PROJE.md §4.16f): en iyi %15, sadece Pons dışı (zincir işi az olsun)
-  "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_2x_0.15.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_top15.parquet')"
+  "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_2x_0.15.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_top15.parquet')" || true
 fi
 
 log "zincir olayları (önceki haftaların dosyası veri dalından, eksikler indirilir)"
@@ -74,7 +74,7 @@ if [ ! -f events_top5.jsonl.gz ]; then
   done
 fi
 "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz --fetch > /dev/null
-"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz --top 0.15 --fetch > /dev/null
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz --top 0.15 --fetch > /dev/null || true
 
 log "havuz derinliği (önceki haftaların ölçümü veri dalından, sadece yeni seçimler ölçülür)"
 R=""
