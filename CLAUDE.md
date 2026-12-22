@@ -1,7 +1,7 @@
 # Proje notu (yeni sohbetler için — önce bunu oku)
 
 Fomo uygulamasında (fomo.family) işlem gören Robinhood Chain coinlerini tarayan, güven taraması yapıp Telegram'dan
-bildirim gönderen bot + yükselecek coinleri erken bulma araştırması. Proje özeti: **`PROJE.md`**, bot anlatımı:
+bildirim gönderen bot + yükselecek coinleri erken bulma araştırması. Proje özeti: **`PROJE.md`**, tarihçe: `docs/ARSIV.md`, bot anlatımı:
 `README.md`, kod: `rhscanner/`, araştırma: `scripts/`.
 
 ## Kullanıcı ve çalışma şekli
@@ -17,7 +17,7 @@ bildirim gönderen bot + yükselecek coinleri erken bulma araştırması. Proje 
 - Kullanıcıdan bulabileceğin bilgiyi isteme (ör. coin adresleri: GeckoTerminal/DexScreener aramasıyla bul).
 - Branch: `claude/fomo-coin-scanner-app-mhz9rk` = **asıl proje dalı** (sunucunun `install.sh`'ı bunu kurar). Oturum başka
   bir branch atarsa (`ccr-...` / `claude/...`) ikisine de push et (kullanıcı izin verdi), ikisi aynı kalsın. PR açma
-  (kullanıcı istemedikçe). Diğer dallar (`PROJE.md` §6): `veri` = veri arşivi (kalmalı), `main` = GitHub'ın boş ilk
+  (kullanıcı istemedikçe). Diğer dallar (`PROJE.md` §7): `veri` = veri arşivi (kalmalı), `main` = GitHub'ın boş ilk
   dalı (kullanılmıyor), eski oturum dalları = asıl dalda olmayan bir şey içermeyen kopyalar (kullanıcı "kalsın" dedi).
   Yeni oturumda dal sorulursa bunu açıkla.
 - **Push'tan önce testler mutlaka geçmeli** (`python -m pytest -q`; komut zincirinde sonucu kontrol et).
@@ -50,31 +50,21 @@ proje kuralları ve kullanıcının son mesajı önceliklidir.
 - **Efor:** orta (varsayılan) ile başla; kolay kontrol edilen işte düşük yeter.
 
 ## Proje durumu → `PROJE.md`
-**Yeni sohbette ilk iş: `PROJE.md` başındaki "Yeni sohbete devir (10 Kasım)" bölümü** (amaç = test; test ölçütü; nerede
-duruyoruz; sıradaki işler; araştırma ortamını kurma). Denetim raporu: `DENETIM.md`. **10 Kasım'dan beri amaç: kârlı yöntemi
-testle bulmak (`scripts/scorecard.py`: kasa $1.000, işlem $100, 10 sn, haftada ≥ +$500); bot ve canlı ikincil** — aşağıdaki
-eski "adım adım bot" anlatımı tarihçedir.
-**Önce `PROJE.md`'yi oku**: amaç, botun şu anki hali, kanıtlanmış bulgular, denenip bırakılanlar, ölçüm kuralları,
-betiklerin durumu ve yol haritası orada (tek özet; bu dosyada tekrarlanmaz). Her önemli bulgu/karar sonrası
-`PROJE.md` güncellenir.
-Kısaca (2 Ekim, yeniden hizalama): bot yeni Fomo coinlerinden **yükselme ihtimali en yüksekleri** bulur, güvenlik
-taramasını geçemeyenleri sessizce eler, kalanları **güven puanı + 2x ihtimali (nedenleriyle)** olarak bildirir; coin
-bildirim fiyatının 5x'ine ulaşınca "5x oldu, sat", 3 saatte ulaşmazsa "süre doldu" der (9 Ekim'den beri satış kuralı 5x; seçim ölçüsü hâlâ 2x). Alım-satım kararı kullanıcının; bot işlem yapmaz.
-**Adım adım ilerlenir, her adım sonunda kullanıcıyla durulur** (`PROJE.md` §2): 0 temizlik · 1 güvenlik kriterleri ·
-2 yükseliş kriterleri (backtest) · 3 simülasyon (karar kapısı) · 4 bot · 5 canlı izleme. Adımı atlama, hızlıca sonuca
-koşma; kriterler kesinleşmeden bota dokunma. **Kapsam:** bot Robinhood Chain'de (kâğıt test); 3-9 Ekim arası öncelik
-pump.fun'du; araştırması kârsız çıktı (`PROJE.md` §4.5d) → **9 Ekim'den beri odak Robinhood iyileştirmeleri** (kullanıcı:
-"pump.fun'u bekletelim, Robinhood'a odaklanalım"); pump.fun ve BNB verisi sunucuda toplanmaya devam ediyor, pump.fun
-araştırması ve Base ertelendi — **her adım sonunda kapsamı ve ertelenenleri hatırlat**. **9 Ekim akşamı kullanıcı pump.fun'u
-yeniden açtı ve öncelik yaptı** ("kârlılık için pump.fun şart, dar havuzdayız") → `PROJE.md` §4.5e (strateji
-laboratuvarı, pump.fun'un ücretsiz tüm-pazar API'si). "Bot alıp 1 saat tutar" / $ kâr / kayma araştırması hedef dışıydı, bırakıldı.
-Kullanıcı kararları: sadece ücretsiz kaynak (X API yok), Fomo "thesis" yazıları kullanılmaz, karar sadece zincir verisiyle.
+**Yeni sohbette ilk iş: `PROJE.md`'yi oku** (amaç, test ölçütü, nerede duruyoruz, §0 açık işler, geçerli bulgular). Tek güncel özet
+odur; durum burada tekrarlanmaz. Eski ayrıntılar `docs/ARSIV.md`'de, aynı § numaralarıyla: **baştan sona okuma**, gereken bölümü
+`grep` ile bulup sadece onu oku. Çelişki olursa `PROJE.md` geçerli.
+- **Amaç (kullanıcı, 10 Kasım):** kârlı yöntemi testle bulmak (`scripts/scorecard.py`); bot ve canlı ikincil. Gerçek parayla deneme
+  önerilmez, yeni bot özelliği yapılmaz.
+- **Kapsam:** sadece Robinhood Chain'deki Fomo coinleri. pump.fun ve BNB **bırakıldı** (10-11 Kasım), Base ertelendi.
+- Alım-satım kararı kullanıcının; bot işlem yapmaz.
+- Adım adım ilerlenir, her adım sonunda kullanıcıyla durulur ve ertelenen işler (§0) hatırlatılır.
+- Önemli bulgu/karar sonrası `PROJE.md` güncellenir ve **kısa tutulur**: eskiyen ayrıntı `docs/ARSIV.md`'ye taşınır.
 
 ## Araştırmada uyulacak ölçüm kuralları (her biri bir kez sahte sonuç üretti; ayrıntı `PROJE.md` §6)
 Gelecek bilgisi yok · bildirim fiyatı o anda bilinen son alım fiyatı (gelecekteki işleme bağlanmaz; son 3 alımın ortancası 2x'i şişirir) · "ileride Fomo'ya gelen
 coinler" gibi evren seçimi yok · 2x iki ardışık alımla, coin başı tavan 100x · düşüş/son değer tüm işlemlerden, ölü coin
 yarı fiyat · yol sırası · süresiz 2x'te veri sonunda yeterince izlenmeyen coin "olmadı" sayılmaz · kayan pencere, gün
-gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula bağlı olmasın (arz sadece "20+ işlemli" coinlerde = sızıntı) · başarı brüt (komisyon/kayma sadece 3. adımda, kararlaştırılırsa). Sonuç fazla iyiyse
+gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula bağlı olmasın (arz sadece "20+ işlemli" coinlerde = sızıntı) · 2x seçim ölçüsü brüt, yöntem sınavı (`scorecard.py`) masraflar dahil. Sonuç fazla iyiyse
 önce hata ara.
 
 ## Sunucu
@@ -101,7 +91,7 @@ gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula ba�
 - Blockscout sunucudan Cloudflare 403 veriyor → holder'lar RPC Transfer loglarından hesaplanıyor.
 - Fomo emir akışı: entry `0xccc88a9d...`, executor `0xb92fe925...`; **26 Ekim ~14:00 UTC'den beri ikinci çift**
   entry `0x5567954c...`, executor `0x0729e2a4...` (aynı olay; BNB'de de aynı adresler) — `fomo.py` `FOMO_CONTRACTS` ikisini
-  de okur (`PROJE.md` §0 B7). Her işlemde işlem yapan cüzdan ve USDG tutarı görünür. Gece arşivindeki günlük işlem sayısı
+  de okur (`docs/ARSIV.md` §0 B7). Her işlemde işlem yapan cüzdan ve USDG tutarı görünür. Gece arşivindeki günlük işlem sayısı
   birden düşerse önce Fomo'nun kontrat değiştirip değiştirmediğine bak.
 - Pons V2 factory `0x7ed598bc...`, lansman olayı: topic1=token, topic2=curve, topic3=launcher
   (`checks/deployer.py`). Günde ~6-7 bin lansman; `launches.py` hepsini (curve adresiyle) SQLite'ta indeksliyor.
@@ -114,7 +104,7 @@ gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula ba�
 
 ## Geliştirme
 - Test: `python -m pytest -q` (dev bağımlılıkları `requirements-dev.txt`). Sistem Python'unda `cryptography`
-  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 104 test.
+  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 125 test.
 - CLI: `python -m rhscanner check <adres>`, `trend`.
 - Kontratlar: `contracts/`, derleme `scripts/compile_contracts.mjs` (solc 0.8.26, viaIR).
 
@@ -130,7 +120,7 @@ güven puanı `trust_model.json`; 11 Kasım'dan beri sadece **Pons dışı** se�
 "yarısını sat", 10 dk sonra "kalanını sat", 3 saatte 5x yoksa "süre doldu"; 15 dk riskli kuralı kaldırıldı, `PROJE.md` §4.16d —
 ve likidite takibi; tablo `live_log`) · `hooks.py` V4 hook kaydı · `report.py` güven raporu metni · `solana.py` Fomo Solana işlem toplayıcı (pump.fun curve + PumpSwap, websocket) · `bnb.py` Fomo BNB toplayıcı · `watchdog.py` kör bot alarmı (30 dk işlem yok / işlem sayısı birden düştü → Telegram) · `flow.py` akış özellikleri
 (araştırma; ileride canlı kural). Sunucudaki DB'de eski `signals` tablosu duruyor, artık yazılmıyor/okunmuyor.
-Araştırma betikleri `scripts/` — listesi `PROJE.md` §7'de.
+Araştırma betikleri `scripts/` — kullanılanlar `PROJE.md` §7'de, eskiler `docs/ARSIV.md` §7'de.
 
 ## Telegram komutları (hepsi bot.py HELP'te)
 `/check <adres>` `/trend` `/minskor` `/minalici` `/minhacim` `/durdur` `/devam` `/durum` `/karne [saat]` `/kagitbildirim ac|kapat` `/canli ac|kapat`
