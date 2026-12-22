@@ -201,6 +201,14 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   işlem başı +$91. 22 Eki – 16 Ara (kural bunlara bakılarak seçildi): 8 hafta toplam +2.737, işlem başı +$17 (kötümser +$12);
   **her hafta en iyi 3 işlemi çıkınca zararda**; hafta sınırı 6 saatlik adımlarla 28 kez kaydırılınca her seferinde 1-3 zarar
   haftası çıkıyor (kötümserde de). → Bugün: çok az kârlı, birkaç işleme bağlı, +$500 ve "hiç zarar haftası" hedefi tutmuyor.
+- **Zararlı işlemlerin anatomisi + kurallar (22 Aralık, kullanıcı):** aday kural, A = 10 Eyl – 4 Kas (kural kurma), B = 5 Kas –
+  16 Ara (dokunulmadı). Zarar payı A / B: havuz bir anda boşaltıldı %41 / **%65** (B'de alıştan medyan 10,5 dk sonra; boşaltmadan
+  önce %30+ düşen sadece %4 → stop çalışmaz), yavaş eridi %45 / %16, yerinde saydı (ücret + kayma) %14 / %17.
+  **Stop-loss** (%20-70, tetikten 10 sn sonra o anki zincir değeri, derinlik √fiyat, havuz ücreti; arada boşaltılırsa 0): A'da hepsi
+  kârı düşürüyor (ör. %30: kurtardığı +5.566, kestiği −8.352), B'de ±$100 → yok. **Alış öncesi tek kriterli eleme:** A'da 276 kural
+  denendi, en iyi 5'i B'de zararı azaltmıyor. **Rug modeli** (A'daki boşaltılanlarla eğitildi): AUC A 0,70 (çapraz) / B 0,80, ama A'da
+  hiçbir eşik kâr getirmiyor (rug'lar ve 5x'ler aynı coinler); A'da seçilen eşik (0,80) B'de +665 → +1.219 yapıyor, 5 Kas yine −235.
+  Denenen toplam ~294 kural. Likiditenin kısmen çekilmesine bağlı çıkış ölçülemedi (olay verisi sadece %80+ çekilmeyi işaretliyor).
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
