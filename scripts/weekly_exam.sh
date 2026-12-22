@@ -101,6 +101,12 @@ fi
 [ -f lp_control_onceki.parquet ] && RC="--reuse lp_control_onceki.parquet"
 "$PY" "$REPO/scripts/lp_control.py" fomo.db picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet --top 0.15 $RC || true
 
+log "zincir geneli rug oranı (bütün V4 havuzları; 21 Aralık'a kadar veri dalında, sonrası zincirden; PROJE.md §4.16f)"
+git -C "$VERI" sparse-checkout add '/arastirma/zincir/havuz_*' 2>/dev/null || true
+"$PY" "$REPO/scripts/v4_chain.py" fetch fomo.db zincir 2026-12-22 "$(date -u -d yesterday +%F)" | tail -n 3 || true
+"$PY" "$REPO/scripts/v4_chain.py" pools fomo.db zincir 2026-12-22 havuz_yeni.parquet || true
+MR="$VERI/arastirma/zincir/havuz_*.parquet,havuz_yeni.parquet"
+
 log "karne"
 K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
 {
@@ -125,6 +131,10 @@ K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 + pazar freni kötümser (ikinci blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  echo; echo "## Aday kural 2 + iki fren (22 Aralık, §4.16f): pazar freni + zincir geneli fren (son 24 saatte likidite alan V4 havuzlarının %40'ı 3 saatte boşaltıldıysa yeni alış yok) (ikinci blok; ölçüt aynı)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  echo; echo "## Aday kural 2 + iki fren kötümser (ikinci blok)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 (22 Aralık, §4.16f): aday, likiditeyi coin kontratının kendisi eklediyse alınmaz (ikinci blok; ölçüt aynı)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 kötümser (ikinci blok)"

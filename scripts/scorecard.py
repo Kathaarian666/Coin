@@ -29,6 +29,9 @@ file's first pick (the main karne's weeks; a week's result moves with its bounda
 the alert (scripts/lp_control.py); 0 = not traded; other classes / unread picks keep --stake (PROJE.md §4.16f).
 --brake 20,0.4: market brake — no new buy while at least 40 % of the last 20 picks already sold (by their sale time,
 skipped picks included: their result is public on chain) lost >= 80 % of their stake (PROJE.md §4.16f).
+--market-rug "<havuz_*.parquet>[,<more globs>]" --market-rug-max 0.4: chain-wide brake — no new buy while >= 40 % of the
+V4 pools that got liquidity in the last 24 h (and are 3 h old, or drained already) were drained within 3 h of their first
+liquidity (scripts/v4_chain.py; at least 20 such pools, else no brake).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -108,6 +111,20 @@ def braked(closed, t, n, share):
     return len(last) == n and np.mean([r <= -0.8 for r in last]) >= share
 
 
+def market_rug(pools):
+    """Pools (v4_chain.py havuz_*) → (time each pool's 3 h outcome is known, drained within 3 h) sorted by first add."""
+    p = pools[pools.first_add_ts.notna() & (pools.l_peak > 0)]
+    rug = (p.drain_ts - p.first_add_ts <= 3 * 3600).to_numpy()
+    known = np.where(rug, p.drain_ts, p.first_add_ts + 3 * 3600)
+    return pd.DataFrame({"add": p.first_add_ts.to_numpy(), "known": known, "rug": rug}).sort_values("add")
+
+
+def market_rug_rate(m, t, window=86400, min_n=20):
+    """Share drained among the pools whose first liquidity came in the 24 h before their 3 h outcome could be known."""
+    x = m[(m["add"] > t - window - 3 * 3600) & (m["known"] <= t)]
+    return x.rug.mean() if len(x) >= min_n else np.nan
+
+
 def is_v4(venue):
     """A V4 pool id (0x + 64 hex) as pool_depth.py writes venue_buy; V2 / V3 are "v2:" / "v3:", Pons "curve"."""
     return isinstance(venue, str) and venue.startswith("0x") and len(venue) == 66
@@ -157,7 +174,8 @@ def main():
     global BPS
     flags = {"--top", "--delay", "--stake", "--bank", "--target", "--depth-scale", "--depth", "--bps", "--chain",
              "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from", "--ctrl",
-             "--ctrl-stake", "--brake"}
+             "--ctrl-stake", "--brake", "--market-rug",
+             "--market-rug-max"}
     BPS = arg("--bps", CHAIN_BPS[arg("--chain", "robinhood")])
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
@@ -287,6 +305,15 @@ def main():
              if "--fees" in sys.argv else "")
           + (f" · riskli {sum(x['risky'] for x in rows)} seçimde 5x süresi {risky_hold / 60:g} dk" if risky else ""))
     brake = [float(v) for v in sys.argv[sys.argv.index("--brake") + 1].split(",")] if "--brake" in sys.argv else None
+    mkt_skip = set()
+    if "--market-rug" in sys.argv:
+        import glob
+        files = [f for g in sys.argv[sys.argv.index("--market-rug") + 1].split(",") for f in sorted(glob.glob(g))]
+        m = market_rug(pd.concat([pd.read_parquet(f, columns=["first_add_ts", "drain_ts", "l_peak"]) for f in files]))
+        top_rug = arg("--market-rug-max", 0.4)
+        mkt_skip = {id(x) for x in rows if market_rug_rate(m, x["t_in"]) >= top_rug}
+        print(f"\nzincir geneli rug freni: {len(files)} dosya, {len(m)} havuz · rug oranı >= %{100 * top_rug:g} iken "
+              f"{len(mkt_skip)} seçimde alış yok")
     for rule in ("5x", "yan"):
         print(f"\n== kural: {'5x olunca hepsini sat' if rule == '5x' else '5x olunca yarısı, kalanı 10 dk sonra'}")
         passed = total = 0
@@ -302,7 +329,7 @@ def main():
                 for o in [o for o in open_ if o[0] <= x["t_in"]]:
                     cash += o[1]
                     open_.remove(o)
-                if brake and braked(closed, x["t_in"], int(brake[0]), brake[1]):
+                if (brake and braked(closed, x["t_in"], int(brake[0]), brake[1])) or id(x) in mkt_skip:
                     braked_n += 1
                     continue
                 if cash < x["stake"]:
@@ -321,7 +348,7 @@ def main():
             passed += full and profit >= target
             a = pd.Timestamp(first + wk * 7 * 86400, unit="s")
             print(f"  {a:%d %b} haftası{'' if full else f' (yarım, {days:.0f} gün)'}: {len(al)} seçim, işlem {len(done)} "
-                  f"(para yetmeyen {skipped}{f', frende {braked_n}' if brake else ''}) · net kâr ${profit:+.0f} · en iyi işlem hariç ${best_out:+.0f} · "
+                  f"(para yetmeyen {skipped}{f', frende {braked_n}' if brake or mkt_skip else ''}) · net kâr ${profit:+.0f} · en iyi işlem hariç ${best_out:+.0f} · "
                   f"kârlı işlem %{100 * np.mean([d > 0 for d in done]) if done else 0:.0f} · sınırsız kasayla ${sum(allp):+.0f} "
                   f"→ {'GEÇTİ' if profit >= target else 'KALDI'}")
         print(f"  tam haftalar: {passed}/{total} hedefi geçti")

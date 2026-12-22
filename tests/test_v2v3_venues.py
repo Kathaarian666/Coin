@@ -103,3 +103,34 @@ def test_market_brake():
     assert not scorecard.braked(closed, 2, 4, 0.5)      # fewer than 4 sold yet
     assert not scorecard.braked(closed, 9, 2, 0.5)      # the sale at t=10 is not known at t=9
     assert scorecard.braked(closed, 10, 2, 0.5)
+
+
+def test_v4_chain_decode_and_summary():
+    """scripts/v4_chain.py: log decoding and the per-pool drain (PROJE.md §4.16f)."""
+    import pandas as pd
+    import v4_chain as vc
+    w = lambda v: format(v % (1 << 256), "064x")  # noqa: E731
+    e = {"blockNumber": "0x10", "logIndex": "0x1", "transactionHash": "0xAB",
+         "topics": ["0x0", "0x" + "11" * 32, "0x" + "0" * 24 + "22" * 20],
+         "data": "0x" + w(-120) + w(120) + w(-5) + w(7)}
+    m = vc.decode_ml(e)
+    assert (m["block"], m["tl"], m["tu"], m["dl"], m["sender"]) == (16, -120, 120, -5.0, "0x" + "22" * 20)
+    init = pd.DataFrame({"pool": ["a", "b"], "block": [1, 1]})
+    ml = pd.DataFrame({"pool": ["a"] * 3 + ["b"], "block": [2, 3, 4, 2], "li": [0, 0, 0, 0],
+                       "sender": ["x", "x", "y", "z"], "dl": [100.0, 50.0, -140.0, 10.0]})
+    s = vc.summarize(init, ml, lambda b: b * 1.0).set_index("pool")
+    assert s.loc["a", "l_peak"] == 150 and s.loc["a", "drain_block"] == 4 and s.loc["a", "n_remove"] == 1
+    assert pd.isna(s.loc["b", "drain_block"])
+
+
+def test_market_rug_rate():
+    """--market-rug: share of pools drained within 3 h, only outcomes known by t (PROJE.md §4.16f)."""
+    import pandas as pd
+    h = 3600
+    pools = pd.DataFrame({"first_add_ts": [0, 0, 0, 0, None], "drain_ts": [h, 5 * h, None, 2 * h, None],
+                          "l_peak": [1.0, 1.0, 1.0, 0.0, 1.0]})
+    m = scorecard.market_rug(pools)  # no-liquidity and never-funded pools left out
+    assert len(m) == 3
+    assert scorecard.market_rug_rate(m, 2 * h, min_n=1) == 1.0          # only the pool drained at 1 h is known
+    assert abs(scorecard.market_rug_rate(m, 3 * h, min_n=1) - 1 / 3) < 1e-9
+    assert pd.isna(scorecard.market_rug_rate(m, 3 * h, min_n=20))
