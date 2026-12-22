@@ -78,3 +78,18 @@ def test_only_v4_venue():
     assert scorecard.is_v4("0x" + "ab" * 32)
     for v in ("v2:0x" + "1" * 40, "v3:0x" + "1" * 40, "curve", None, float("nan"), "0x" + "1" * 40):
         assert not scorecard.is_v4(v)
+
+
+def test_ctrl_stake_and_classes():
+    """--ctrl-stake parsing and lp_control.classify (PROJE.md §4.16f)."""
+    import lp_control as lc
+    assert scorecard.parse_ctrl_stake("self=25, pm_adder=0") == {"self": 25.0, "pm_adder": 0.0}
+    assert scorecard.parse_ctrl_stake("") == {}
+    coin, w1, w2 = "0x" + "a" * 40, "0x" + "1" * 40, "0x" + "2" * 40
+    assert lc.classify(coin.upper().replace("0X", "0x"), coin, w1, None) == "self"
+    assert lc.classify(coin, lc.POSITION_MANAGER, w1, w1) == "pm_adder"
+    assert lc.classify(coin, lc.POSITION_MANAGER, w1, w2) == "pm_other"
+    assert lc.classify(coin, lc.POSITION_MANAGER, w1, "0x" + "0" * 36 + "dead") == "pm_burned"
+    assert lc.classify(coin, lc.POSITION_MANAGER, w1, None) == "unknown"
+    assert lc.classify(coin, w2, w1, None) == "launchpad"
+    assert lc.classify(coin, None, None, None) == "unknown"

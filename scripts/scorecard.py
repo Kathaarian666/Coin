@@ -25,6 +25,8 @@ venue's. --only-pons 0|1: keep only the non-Pons (0) / Pons (1) picks.
 --only-v4: keep only the picks that trade in a Uniswap V4 pool at the buy (needs --depth; V2 / V3 / curve / unmeasured
 out; the candidate of PROJE.md §4.16f, run with the top 15 % picks). --anchor-from <picks.parquet>: weeks start at that
 file's first pick (the main karne's weeks; a week's result moves with its boundary, PROJE.md §4.16f).
+--ctrl <lp_control.parquet> --ctrl-stake self=25[,pm_adder=0,...]: the stake by who controls the pick's V4 liquidity at
+the alert (scripts/lp_control.py); 0 = not traded; other classes / unread picks keep --stake (PROJE.md §4.16f).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -92,6 +94,11 @@ def path_of(tr, t_alert, delay, hold=HOLD):
                 last_px=px[before][-5:], last_buy=side[before][-5:] == 1)
 
 
+def parse_ctrl_stake(text):
+    """"self=25,pm_adder=0" -> {"self": 25.0, "pm_adder": 0.0} (--ctrl-stake)."""
+    return {k.strip(): float(v) for k, v in (part.split("=") for part in text.split(",") if part.strip())}
+
+
 def is_v4(venue):
     """A V4 pool id (0x + 64 hex) as pool_depth.py writes venue_buy; V2 / V3 are "v2:" / "v3:", Pons "curve"."""
     return isinstance(venue, str) and venue.startswith("0x") and len(venue) == 66
@@ -140,7 +147,8 @@ def time_exit(p, ev):
 def main():
     global BPS
     flags = {"--top", "--delay", "--stake", "--bank", "--target", "--depth-scale", "--depth", "--bps", "--chain",
-             "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from"}
+             "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from", "--ctrl",
+             "--ctrl-stake"}
     BPS = arg("--bps", CHAIN_BPS[arg("--chain", "robinhood")])
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
@@ -189,6 +197,12 @@ def main():
                 fp.loc[v4, c] = np.fmax(fp.loc[v4, c].fillna(0.0), floor) if floor else fp.loc[v4, c]
         fee_tab = {(c, t): {m: (r.get(f"fb_{m}", np.nan), r.get(f"fs_{m}", np.nan)) for m in ("buy", "5x", "later", "exit")}
                    for c, t, r in zip(fp.coin, fp.ts, fp.to_dict("records"))}
+    stake_of = {}
+    if "--ctrl" in sys.argv:
+        rules = parse_ctrl_stake(arg("--ctrl-stake", ""))
+        cf = pd.read_parquet(sys.argv[sys.argv.index("--ctrl") + 1])
+        stake_of = {(c, t): rules[k] for c, t, k in zip(cf.coin, cf.ts, cf.ctrl) if k in rules}
+        picks = picks[[stake_of.get(k, stake) > 0 for k in zip(picks.coin, picks.ts)]]
     fee_guessed = 0
     paths, firsts = {}, {}
     for r in picks.itertuples():
@@ -218,6 +232,7 @@ def main():
     rows, missing, measured = [], 0, 0
     for r in picks.itertuples():
         p = paths[r.Index]
+        st = stake_of.get((r.coin, r.ts), stake)
         depth = r.depth_usd if "depth_usd" in picks and np.isfinite(r.depth_usd) and r.depth_usd > 0 else med_depth
         scale = arg("--depth-scale", 1.0)
         depth *= scale
@@ -244,17 +259,17 @@ def main():
             if p["risky"]:
                 d_exit = rd["buy"] * (px / p["p_in"]) ** 0.5 if px > 0 else np.nan
                 t_exit = r.ts + risky_hold
-            back = net(stake, depth, [(1.0, px, d_exit)], p["p_in"], p["pa"], rd["buy"])
+            back = net(st, depth, [(1.0, px, d_exit)], p["p_in"], p["pa"], rd["buy"])
             res = {"5x": (back, t_exit), "yan": (back, t_exit)}
         else:
             p5 = 5 * p["pa"]
             ven = Venue(e, p["hb"]) if e else None
             later = ven.value(p["hb"] + int(LATER * BPS))[0] if ven is not None and ven.ok else 1.0
-            res = {"5x": (net(stake, depth, [(1.0, p5 * ff["5x"], rd["5x"])], p["p_in"], p["pa"], rd["buy"]), p["t5"]),
-                   "yan": (net(stake, depth, [(0.5, p5 * ff["5x"], rd["5x"]), (0.5, p5 * later * ff["later"], rd["later"])],
+            res = {"5x": (net(st, depth, [(1.0, p5 * ff["5x"], rd["5x"])], p["p_in"], p["pa"], rd["buy"]), p["t5"]),
+                   "yan": (net(st, depth, [(0.5, p5 * ff["5x"], rd["5x"]), (0.5, p5 * later * ff["later"], rd["later"])],
                                p["p_in"], p["pa"], rd["buy"]), p["t5"] + LATER)}
         rows.append({"coin": r.coin, "ts": r.ts, "t_in": r.ts + delay, "hit": p["t5"] is not None, "risky": p["risky"],
-                     "pons": bool(getattr(r, "is_pons", False)), "res": res})
+                     "pons": bool(getattr(r, "is_pons", False)), "res": res, "stake": st})
     first = anchor
     print(f"\nen iyi %{100 * top:g} · tutar ${stake:g} · kasa ${bank0:g}/hafta · alış gecikmesi {delay} sn · hedef "
           f"+${target:g}/hafta · {len(rows)} seçim (zincir verisi olmayan {missing} dışarıda), 3 sa'te 5x {sum(x['hit'] for x in rows)}"
@@ -276,16 +291,16 @@ def main():
                 for o in [o for o in open_ if o[0] <= x["t_in"]]:
                     cash += o[1]
                     open_.remove(o)
-                if cash < stake:
+                if cash < x["stake"]:
                     skipped += 1
                     continue
-                cash -= stake
+                cash -= x["stake"]
                 back, t_out = x["res"][rule]
                 open_.append((t_out, back))
-                done.append(back - stake)
+                done.append(back - x["stake"])
             cash += sum(o[1] for o in open_)
             profit = cash - bank0
-            allp = [x["res"][rule][0] - stake for x in al]
+            allp = [x["res"][rule][0] - x["stake"] for x in al]
             best_out = profit - max(done) if done else 0.0
             full = days >= 6
             total += full
@@ -297,7 +312,8 @@ def main():
                   f"→ {'GEÇTİ' if profit >= target else 'KALDI'}")
         print(f"  tam haftalar: {passed}/{total} hedefi geçti")
     d = pd.DataFrame([{"coin": x["coin"], "ts": x["ts"], "pons": x["pons"], "hit": x["hit"],
-                       "pl": x["res"]["5x"][0] - stake, "pl_yan": x["res"]["yan"][0] - stake} for x in rows])
+                       "pl": x["res"]["5x"][0] - x["stake"], "pl_yan": x["res"]["yan"][0] - x["stake"],
+                       "stake": x["stake"]} for x in rows])
     if "--dump" in sys.argv:  # one row per traded pick (unlimited bankroll), for weekly tables
         d.to_parquet(sys.argv[sys.argv.index("--dump") + 1], index=False)
     print("\nişlem başı net $ (5x kuralı): " + " · ".join(
