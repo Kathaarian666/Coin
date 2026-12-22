@@ -121,13 +121,19 @@ def test_v4_chain_decode_and_summary():
     s = vc.summarize(init, ml, lambda b: b * 1.0).set_index("pool")
     assert s.loc["a", "l_peak"] == 150 and s.loc["a", "drain_block"] == 4 and s.loc["a", "n_remove"] == 1
     assert pd.isna(s.loc["b", "drain_block"])
+    assert s.loc["a", "drain3h_block"] == 4
+    # drained at 3, refilled bigger much later: the all-time drain moves, the 3 h one stays (no later information)
+    ml2 = pd.DataFrame({"pool": ["a"] * 4, "block": [2, 3, 10**9, 10**9 + 1], "li": [0] * 4, "sender": ["x"] * 4,
+                        "dl": [100.0, -95.0, 1000.0, -1000.0]})
+    s2 = vc.summarize(init[init.pool == "a"], ml2, lambda b: b * 1.0).set_index("pool")
+    assert s2.loc["a", "drain3h_block"] == 3 and s2.loc["a", "drain_block"] == 10**9 + 1
 
 
 def test_market_rug_rate():
     """--market-rug: share of pools drained within 3 h, only outcomes known by t (PROJE.md §4.16f)."""
     import pandas as pd
     h = 3600
-    pools = pd.DataFrame({"first_add_ts": [0, 0, 0, 0, None], "drain_ts": [h, 5 * h, None, 2 * h, None],
+    pools = pd.DataFrame({"first_add_ts": [0, 0, 0, 0, None], "drain3h_ts": [h, 5 * h, None, 2 * h, None],
                           "l_peak": [1.0, 1.0, 1.0, 0.0, 1.0]})
     m = scorecard.market_rug(pools)  # no-liquidity and never-funded pools left out
     assert len(m) == 3

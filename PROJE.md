@@ -242,7 +242,7 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   yoksa bir kez basınca açılmıyor (denendi). Karneye eklenmedi.
 - **Zincir geneli rug oranı (22 Aralık):** bütün V4 havuzları 1 Eyl–21 Ara indirildi (`scripts/v4_chain.py`, ~1 saat; veri dalı
   `arastirma/zincir/`: havuz özeti 74 MB + 5+ alıcılı Fomo coin havuzlarının ham olayları 196 MB). Fren: son 24 saatte likidite alan
-  havuzların ≥%40'ı 3 saatte boşaltıldıysa alış yok (`scorecard --market-rug ... --market-rug-max 0.4`). Tek başına fayda yok;
+  havuzların ≥%40'ı ilk 3 saatte (sadece o 3 saatin kayıtlarıyla) boşaltıldıysa alış yok (`scorecard --market-rug ... --market-rug-max 0.4`). Tek başına fayda yok;
   **bizim frenle birlikte** aday 2: 14 haftanın hiçbiri eksi değil, kötümser dahil (A +18.810 / kötümser +15.107, B +1.390 /
   +1.240); 1-8 Ekim ve 5-12 Kasım haftalarında hiç alış yok (0). %35 ve %45 de aynı; 12 saatlik hafta başı kaydırmada A'da
   zararsız başlangıç 4/14 → 10/14. 8 ayardan seçildi. Karneye 5. aday (sınav yeni günleri zincirden indirir, ~20 sn/gün).

@@ -114,8 +114,9 @@ def braked(closed, t, n, share):
 def market_rug(pools):
     """Pools (v4_chain.py havuz_*) → (time each pool's 3 h outcome is known, drained within 3 h) sorted by first add."""
     p = pools[pools.first_add_ts.notna() & (pools.l_peak > 0)]
-    rug = (p.drain_ts - p.first_add_ts <= 3 * 3600).to_numpy()
-    known = np.where(rug, p.drain_ts, p.first_add_ts + 3 * 3600)
+    drain = p.drain3h_ts  # judged on the first 3 h only (v4_chain.py): no later information
+    rug = (drain - p.first_add_ts <= 3 * 3600).to_numpy()
+    known = np.where(rug, drain, p.first_add_ts + 3 * 3600)
     return pd.DataFrame({"add": p.first_add_ts.to_numpy(), "known": known, "rug": rug}).sort_values("add")
 
 
@@ -309,7 +310,7 @@ def main():
     if "--market-rug" in sys.argv:
         import glob
         files = [f for g in sys.argv[sys.argv.index("--market-rug") + 1].split(",") for f in sorted(glob.glob(g))]
-        m = market_rug(pd.concat([pd.read_parquet(f, columns=["first_add_ts", "drain_ts", "l_peak"]) for f in files]))
+        m = market_rug(pd.concat([pd.read_parquet(f, columns=["first_add_ts", "drain3h_ts", "l_peak"]) for f in files]))
         top_rug = arg("--market-rug-max", 0.4)
         mkt_skip = {id(x) for x in rows if market_rug_rate(m, x["t_in"]) >= top_rug}
         print(f"\nzincir geneli rug freni: {len(files)} dosya, {len(m)} havuz · rug oranı >= %{100 * top_rug:g} iken "

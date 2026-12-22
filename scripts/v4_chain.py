@@ -8,7 +8,8 @@ fetch: the PoolManager's Initialize and ModifyLiquidity logs of each day → <wo
 (the day's blocks from the Fomo trades in <trades.db>). month: for the pools born that month
 - havuz_<YYYY-MM>.parquet: one row per pool — birth (block, ts, currency0/1, fee, tick spacing, hook, start price), who
   added the first liquidity, adds / removes, liquidity added, peak liquidity, drain = the first moment the pool's
-  liquidity falls to <= 10 % of its peak after the peak (NaN = not drained in the data), last event; liquidity in V4's L
+  liquidity falls to <= 10 % of its peak after the peak (NaN = not drained in the data), drain3h = the same judged only
+  on the first 3 h after the first add (what was known 3 h in: a later, bigger peak does not count), last event; liquidity in V4's L
   units (not $), all events in the downloaded days count.
 - fomo_ml_<YYYY-MM>_<part>.parquet: the raw ModifyLiquidity events (liquidity change != 0) of the pools whose coin is a Fomo coin
   (names table) that reached 5+ Fomo buyers, all downloaded days from that month on.
@@ -28,6 +29,7 @@ from rhscanner.hooks import TOPIC_V4_INITIALIZE  # noqa: E402
 from rhscanner.live import TOPIC_MODIFY_LIQUIDITY  # noqa: E402
 
 DRAIN = 0.10
+WINDOW_BLOCKS = 3 * 3600 * 10  # 3 h at ~10 blocks/s
 PART = 4_000_000  # rows per fomo_ml file (< 100 MB)
 
 
@@ -103,14 +105,23 @@ def summarize(init, ml, clock):
         peak = float(cum[peak_i]) if len(cum) else 0.0
         drained = np.flatnonzero(cum[peak_i:] <= DRAIN * peak) if peak > 0 else []
         adds = g[g.dl > 0]
-        rows[pool] = {"first_add_block": adds.block.iloc[0] if len(adds) else np.nan,
+        # the same drain judged only on the first 3 h after the first add (known by then; no later peak counts)
+        d3 = np.nan
+        if len(adds):
+            blk = g.block.to_numpy()
+            win = (blk >= adds.block.iloc[0]) & (blk <= adds.block.iloc[0] + WINDOW_BLOCKS)
+            c3 = np.where(win, cum, -np.inf)
+            p3 = int(np.argmax(c3))
+            dr3 = np.flatnonzero(win[p3:] & (cum[p3:] <= DRAIN * cum[p3])) if cum[p3] > 0 else []
+            d3 = blk[p3 + dr3[0]] if len(dr3) else np.nan
+        rows[pool] = {"drain3h_block": d3,"first_add_block": adds.block.iloc[0] if len(adds) else np.nan,
                       "first_sender": adds.sender.iloc[0] if len(adds) else None,
                       "n_add": len(adds), "n_remove": int((g.dl < 0).sum()), "n_senders": g.sender.nunique(),
                       "l_added": float(adds.dl.sum()), "l_peak": peak,
                       "drain_block": g.block.iloc[peak_i + drained[0]] if len(drained) else np.nan,
                       "last_block": g.block.iloc[-1]}
     s = init.merge(pd.DataFrame.from_dict(rows, orient="index").rename_axis("pool").reset_index(), on="pool", how="left")
-    for c in ("block", "first_add_block", "drain_block", "last_block"):
+    for c in ("block", "first_add_block", "drain_block", "drain3h_block", "last_block"):
         s[c.replace("block", "ts") if c != "block" else "ts"] = clock(s[c].to_numpy(dtype=float))
     return s
 
