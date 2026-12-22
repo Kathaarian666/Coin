@@ -93,3 +93,13 @@ def test_ctrl_stake_and_classes():
     assert lc.classify(coin, lc.POSITION_MANAGER, w1, None) == "unknown"
     assert lc.classify(coin, w2, w1, None) == "launchpad"
     assert lc.classify(coin, None, None, None) == "unknown"
+
+
+def test_market_brake():
+    """--brake: no buy while >= share of the last n sold picks lost >= 80 % (PROJE.md §4.16f)."""
+    closed = [(1, -1.0), (2, -0.9), (3, 0.5), (4, 2.0), (10, -1.0)]
+    assert scorecard.braked(closed, 4, 4, 0.5)          # 2 of the last 4 sold lost >= 80 %
+    assert not scorecard.braked(closed, 4, 4, 0.6)
+    assert not scorecard.braked(closed, 2, 4, 0.5)      # fewer than 4 sold yet
+    assert not scorecard.braked(closed, 9, 2, 0.5)      # the sale at t=10 is not known at t=9
+    assert scorecard.braked(closed, 10, 2, 0.5)

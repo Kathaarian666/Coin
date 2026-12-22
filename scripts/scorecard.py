@@ -27,6 +27,8 @@ out; the candidate of PROJE.md §4.16f, run with the top 15 % picks). --anchor-f
 file's first pick (the main karne's weeks; a week's result moves with its boundary, PROJE.md §4.16f).
 --ctrl <lp_control.parquet> --ctrl-stake self=25[,pm_adder=0,...]: the stake by who controls the pick's V4 liquidity at
 the alert (scripts/lp_control.py); 0 = not traded; other classes / unread picks keep --stake (PROJE.md §4.16f).
+--brake 20,0.4: market brake — no new buy while at least 40 % of the last 20 picks already sold (by their sale time,
+skipped picks included: their result is public on chain) lost >= 80 % of their stake (PROJE.md §4.16f).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -99,6 +101,13 @@ def parse_ctrl_stake(text):
     return {k.strip(): float(v) for k, v in (part.split("=") for part in text.split(",") if part.strip())}
 
 
+def braked(closed, t, n, share):
+    """Market brake (--brake): closed = [(sale time, net $ / stake)] sorted by time; True if at least `share` of the
+    last `n` sold before t lost >= 80 % (fewer than n sold yet = no brake)."""
+    last = [r for when, r in closed if when <= t][-n:]
+    return len(last) == n and np.mean([r <= -0.8 for r in last]) >= share
+
+
 def is_v4(venue):
     """A V4 pool id (0x + 64 hex) as pool_depth.py writes venue_buy; V2 / V3 are "v2:" / "v3:", Pons "curve"."""
     return isinstance(venue, str) and venue.startswith("0x") and len(venue) == 66
@@ -148,7 +157,7 @@ def main():
     global BPS
     flags = {"--top", "--delay", "--stake", "--bank", "--target", "--depth-scale", "--depth", "--bps", "--chain",
              "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from", "--ctrl",
-             "--ctrl-stake"}
+             "--ctrl-stake", "--brake"}
     BPS = arg("--bps", CHAIN_BPS[arg("--chain", "robinhood")])
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
@@ -277,20 +286,25 @@ def main():
           + (f" · havuz ücreti+vergisi çıkışta düşülü (ölçülemeyen {fee_guessed} seçimde %{100 * FEE_GUESS:g} varsayıldı)"
              if "--fees" in sys.argv else "")
           + (f" · riskli {sum(x['risky'] for x in rows)} seçimde 5x süresi {risky_hold / 60:g} dk" if risky else ""))
+    brake = [float(v) for v in sys.argv[sys.argv.index("--brake") + 1].split(",")] if "--brake" in sys.argv else None
     for rule in ("5x", "yan"):
         print(f"\n== kural: {'5x olunca hepsini sat' if rule == '5x' else '5x olunca yarısı, kalanı 10 dk sonra'}")
         passed = total = 0
+        closed = sorted((x["res"][rule][1], (x["res"][rule][0] - x["stake"]) / x["stake"]) for x in rows)
         for wk in range(int((max(x["ts"] for x in rows) - first) // (7 * 86400)) + 1):
             al = [x for x in rows if first + wk * 7 * 86400 <= x["ts"] < first + (wk + 1) * 7 * 86400]
             if not al:
                 continue
             # a week is full when the data covers it (not when its last pick is late: a thin filter would look half)
             days = (min(data_end - HOLD - LATER, first + (wk + 1) * 7 * 86400) - (first + wk * 7 * 86400)) / 86400
-            cash, open_, done, skipped = bank0, [], [], 0
+            cash, open_, done, skipped, braked_n = bank0, [], [], 0, 0
             for x in al:  # in time order
                 for o in [o for o in open_ if o[0] <= x["t_in"]]:
                     cash += o[1]
                     open_.remove(o)
+                if brake and braked(closed, x["t_in"], int(brake[0]), brake[1]):
+                    braked_n += 1
+                    continue
                 if cash < x["stake"]:
                     skipped += 1
                     continue
@@ -307,7 +321,7 @@ def main():
             passed += full and profit >= target
             a = pd.Timestamp(first + wk * 7 * 86400, unit="s")
             print(f"  {a:%d %b} haftası{'' if full else f' (yarım, {days:.0f} gün)'}: {len(al)} seçim, işlem {len(done)} "
-                  f"(para yetmeyen {skipped}) · net kâr ${profit:+.0f} · en iyi işlem hariç ${best_out:+.0f} · "
+                  f"(para yetmeyen {skipped}{f', frende {braked_n}' if brake else ''}) · net kâr ${profit:+.0f} · en iyi işlem hariç ${best_out:+.0f} · "
                   f"kârlı işlem %{100 * np.mean([d > 0 for d in done]) if done else 0:.0f} · sınırsız kasayla ${sum(allp):+.0f} "
                   f"→ {'GEÇTİ' if profit >= target else 'KALDI'}")
         print(f"  tam haftalar: {passed}/{total} hedefi geçti")
