@@ -196,6 +196,11 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   +156; kötümser koşulda da son 5 hafta artı. 3 Ara'nın artısı tek işleme bağlı (en iyi hariç −592). Hiçbir hafta +$500'e yakın değil.
   Haftalık sonuç hafta sınırına duyarlı: sınırı ~5 saat kaydırınca aynı işlemler +219 / +523 / +228 / +88 / +194 ve 5 Kas −587 veriyor
   → aday karne ana karnenin haftalarıyla (`--anchor-from picks_top5.parquet`).
+- **Tam backtest (22 Aralık, kullanıcı "kârlı mıyız"):** 10 Eyl – 21 Eki (kural seçiminde kullanılmadı): 6 haftanın 5'i geçti (+14.251,
+  −927, +4.405, +2.751, +5.116, +5.731; 17 Eyl'de kasa erken bitti: 140 seçimin 112'sine para yetmedi, sınırsız kasayla +19.611),
+  işlem başı +$91. 22 Eki – 16 Ara (kural bunlara bakılarak seçildi): 8 hafta toplam +2.737, işlem başı +$17 (kötümser +$12);
+  **her hafta en iyi 3 işlemi çıkınca zararda**; hafta sınırı 6 saatlik adımlarla 28 kez kaydırılınca her seferinde 1-3 zarar
+  haftası çıkıyor (kötümserde de). → Bugün: çok az kârlı, birkaç işleme bağlı, +$500 ve "hiç zarar haftası" hedefi tutmuyor.
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
