@@ -71,3 +71,10 @@ def test_depth_of_a_v2_pair_and_v3_pool():
     ev["pools"] = {"v3:b": dict(token_is_0=True, sqrt_p=0, tick=0, fee=10000, events=[pd_.v23_event(e) for e in raw])}
     res, _ = pd_.depths(ev, {"buy": 8, "exit": 9}, {"buy": 1.0, "exit": 1.0})
     assert np.isclose(res["buy"][1], 100) and np.isclose(res["exit"][1], 40)
+
+
+def test_only_v4_venue():
+    """--only-v4 (PROJE.md §4.16f) keeps V4 pool ids only: not V2 / V3 / the Pons curve / an unmeasured buy."""
+    assert scorecard.is_v4("0x" + "ab" * 32)
+    for v in ("v2:0x" + "1" * 40, "v3:0x" + "1" * 40, "curve", None, float("nan"), "0x" + "1" * 40):
+        assert not scorecard.is_v4(v)

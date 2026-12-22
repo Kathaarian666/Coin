@@ -6,7 +6,7 @@
 # Adımlar: araştırma venv'i → veri dalı (kısmi klon, /tmp/veri) → fomo.db (parquet arşivi + robinhood/ günleri, arz,
 # Pons lansmanları) → veri sağlığı (son 14 günün günlük işlem sayısı) → winner_study → profit_study (5. alıcı, 2x
 # modeli, walk-forward, en iyi %5) → scorecard --fetch (zincir olayları) → pool_depth (zincirden derinlik + ücret) →
-# karne (başlık, kötümser, --dump). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
+# karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, §4.16f). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
 # (her hafta üzerine yazılır: seçimler, zincir olayları, derinlik) ve arastirma/haftalik/karne_<gün>.txt.
 # Zincir RPC'si gerekir (rpc.mainnet.chain.robinhood.com / robinhood.drpc.org). veri dalına push en sonda, ayrı:
 #   PUSH=1 bash scripts/weekly_exam.sh
@@ -63,6 +63,9 @@ if [ ! -f picks_top5.parquet ]; then
   "$PY" "$REPO/scripts/profit_study.py" fomo.db winners.parquet 2026-09-10 5 | tee profit_study.txt
   cp /tmp/claude-0/data/profit_k5_2x_0.05.parquet picks_top5.parquet
 fi
+if [ ! -f picks_top15.parquet ]; then  # aday (PROJE.md §4.16f): en iyi %15, sadece Pons dışı (zincir işi az olsun)
+  "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_2x_0.15.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_top15.parquet')"
+fi
 
 log "zincir olayları (önceki haftaların dosyası veri dalından, eksikler indirilir)"
 if [ ! -f events_top5.jsonl.gz ]; then
@@ -71,6 +74,7 @@ if [ ! -f events_top5.jsonl.gz ]; then
   done
 fi
 "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz --fetch > /dev/null
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz --top 0.15 --fetch > /dev/null
 
 log "havuz derinliği (önceki haftaların ölçümü veri dalından, sadece yeni seçimler ölçülür)"
 R=""
@@ -80,6 +84,13 @@ elif [ -f "$VERI/arastirma/haftalik/pool_depth.parquet" ]; then
 fi
 [ -f pool_depth_onceki.parquet ] && R="--reuse pool_depth_onceki.parquet"
 "$PY" "$REPO/scripts/pool_depth.py" fomo.db picks_top5.parquet pool_depth.parquet $R | grep -v -E "^  [0-9]+/|^retry" || true
+R15=""
+if [ -f pool_depth_top15.parquet ]; then cp pool_depth_top15.parquet pool_depth_top15_onceki.parquet
+elif [ -f "$VERI/arastirma/haftalik/pool_depth_top15.parquet" ]; then
+  cp "$VERI/arastirma/haftalik/pool_depth_top15.parquet" pool_depth_top15_onceki.parquet
+fi
+[ -f pool_depth_top15_onceki.parquet ] && R15="--reuse pool_depth_top15_onceki.parquet"
+"$PY" "$REPO/scripts/pool_depth.py" fomo.db picks_top15.parquet pool_depth_top15.parquet --top 0.15 $R15 | grep -v -E "^  [0-9]+/|^retry" || true
 
 log "karne"
 K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
@@ -91,6 +102,11 @@ K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --depth-scale 0.5 --delay 30
   echo; echo "## Aday kural (17 Aralık, §4.16e): ana yöntem, Uniswap V2 havuzlu coin alınmaz (ikinci blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
+  K15="--depth pool_depth_top15.parquet --fees pool_depth_top15.parquet --v4-fee-floor 0.0148 --top 0.15 --only-pons 0 --only-v4"
+  echo; echo "## Aday kural (21 Aralık, §4.16f): Pons dışı, sadece Uniswap V4 havuzlu, en iyi %15 (ikinci blok; bota alma ölçütü: 4 ileri hafta, kötümser dahil hiç zarar haftası yok)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15
+  echo; echo "## Aday kural kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 --depth-scale 0.5 --delay 30
   echo; echo "## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K
 } | tee "karne_$TODAY.txt"
@@ -99,7 +115,7 @@ if [ "${PUSH:-0}" = 1 ]; then
   log "veri dalına kaydet (arastirma/haftalik/)"
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
-  cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
+  cp picks_top5.parquet picks_top15.parquet events_top5.jsonl.gz pool_depth.parquet pool_depth_top15.parquet "karne_$TODAY.txt" "$H/"
   git -C "$VERI" add -A arastirma/haftalik
   git -C "$VERI" commit -q -m "Haftalık karne $TODAY (scripts/weekly_exam.sh)"
   for i in 1 2 3 4; do git -C "$VERI" push origin HEAD:veri && break; sleep $((2 ** i)); done

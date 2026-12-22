@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 17 Aralık (haftalık sınav §4.16c; BNB gerçek verilerle sınav §4.17; denetim, yeni test ölçütü, standart sınav; **yeni sohbete devir aşağıda**). Bu belge projenin tek özetidir: ne yapmak istiyoruz, plan, nerede
+Son güncelleme: 22 Aralık (aday kural §4.16f; haftalık sınav §4.16c; BNB gerçek verilerle sınav §4.17; denetim, yeni test ölçütü, standart sınav; **yeni sohbete devir aşağıda**). Bu belge projenin tek özetidir: ne yapmak istiyoruz, plan, nerede
 duruyoruz, ne biliyoruz, neyi bıraktık. Eski ayrıntılar ve silinen betikler git geçmişinde.
 
 ## Yeni sohbete devir (10 Kasım) — yeni oturum ÖNCE BUNU okusun
@@ -70,6 +70,8 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
    Haftalık karne de son 14 günün işlem sayısını gösteriyor.
 7. **Neden eksiye döndü (17 Aralık, §4.16e):** ~~sınavın iki ölçüm hatası~~ düzeltildi, karneye "V2'siz" aday satırı eklendi (kullanıcı
    "ok"). Açık: V2'siz kuralı ileri haftalarda izle (bota eklemek ayrı karar) · +$500 hedefi bu pazarda gerçekçi mi, konuşulacak.
+8. **Zarara dönmeyen seçim (21-22 Aralık, §4.16f):** karneye aday "Pons dışı + sadece V4 + en iyi %15" eklendi (24 Aralık'tan
+   4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilecek). Sırada: modeli zaman sırasıyla yeniden eğitmek.
 6. Bekleyen küçük kararlar: depo herkese açık (IP, strateji içinde) → gizli yapılsın mı; B7 kontrolü yapıldı (11 Kasım: bot yeniden görüyor, §0 B7); `PROJE.md` sadeleştirme (1.100 satır).
 
 ### Araştırma ortamını kurmak (yeni oturum)
@@ -1089,6 +1091,28 @@ Eski yöntemle ilk tablo:
 | 22 Eki | 25 | +279 (−96) | +344 | +172 | kaldı |
 | 29 Eki | 20 | +796 (+445) | +1.211 | +549 | geçti |
 | 5 Kas (yarım) | 10 | −172 (−305) | −86 | −278 | — |
+
+### 4.16f Zarara dönmeyen seçim arayışı (21-22 Aralık, kullanıcı: "kâr azalabilir ama zarara dönmemeli")
+
+Aynı sınav (`scorecard.py`, ölçülen derinlik + ücret, yan kural), aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için zincir
+olayları + derinlik indirildi. Bütün kurallar **geriye bakarak** bulundu → ileri haftada sınanmadan bota girmez.
+
+- **Sadece V4 havuzlu coin** (V2 / V3 / ölçülemeyen dışarıda): en iyi %5'te toplam +44.371 → +46.236, son 5 hafta −225 → +627
+  (5 Kas −344, 3 Ara −116, 10 Ara −21). V3 Eylül-Ekim'de de zararlıydı (işlem başı −$35, %47'si sıfır).
+- **Sadece V4 + en iyi %15 (aday, karneye eklendi):** 22 Eki – 10 Ara: +490, +1.583, **−535 (5 Kas)**, +247, +444, +228, +126, +156;
+  kötümser koşulda da son 5 hafta artı. 3 Ara'nın artısı tek işleme bağlı (en iyi hariç −592). Hiçbir hafta +$500'e yakın değil.
+- İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
+- **Rug kalıpları (V4 havuzunu kuranın ModifyLiquidity'si, hook, ücret; zincirden):** (1) "kendi likiditesi": coin kontratı
+  likiditeyi kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni
+  cüzdan** → Eylül'ün asıl kazancı (seçimlerin %72'si 5x, +$37 bin) ama 22 Eki'den beri %70-75'i boşaltıldı; 5 Kas −535'in nedeni
+  (12 seçimin 5'i). (2) 29 Eki haftası: PositionManager, hook yok, ücret 1 (%0,0001) → 7/7 boşaltıldı. Cüzdan geçmişi işe yaramaz.
+  "Kalıbın son 14 gündeki rug oranı ≥ %50 ise alma" kuralı: 5 Kas'ı artıya çeviriyor ama kazananları da kesiyor — en iyi %5 toplam
+  46.236 → 41.250 (Aralık'ın iki zarar haftası kalıyor), en iyi %15 2.737 → 1.581 (zarar haftası 1 → 2). **Rug elemek hedefi
+  (hiç zarar haftası) sağlamıyor.** Kazandıran ve rug çeken coinler aynı grup.
+- **Karar (kullanıcı, 22 Aralık, "her ikisi"):** (a) karneye aday bölümü "Pons dışı + sadece V4 + en iyi %15" (`scorecard.py
+  --only-v4`, `picks_top15.parquet`, `pool_depth_top15.parquet`); **bota alma ölçütü: 4 ileri hafta (24 Aralık'tan), kötümser
+  dahil hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz. (b) Seçim modeli zaman sırasıyla (her hafta sadece
+  önceki veriyle) yeniden eğitilip aynı ileri haftalarda yan yana ölçülecek; ihtimal uyumuna bakılacak.
 
 ### 4.16e Sonuçlar neden eksiye döndü (17 Aralık, kullanıcı sordu)
 

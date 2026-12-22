@@ -22,6 +22,8 @@ risky pick is sold at the 5x only if it comes within --risky-hold s (900 = 15 mi
 early exit's depth is the buy's measured depth x sqrt(price ratio) (the 3 h depth is the wrong moment), its fee the buy
 venue's. --only-pons 0|1: keep only the non-Pons (0) / Pons (1) picks.
 --no-v2: leave out the picks that trade in a Uniswap V2 pool at the buy (needs --depth; the V2 rug wave, PROJE.md §4.16e).
+--only-v4: keep only the picks that trade in a Uniswap V4 pool at the buy (needs --depth; V2 / V3 / curve / unmeasured
+out; the candidate of PROJE.md §4.16f, run with the top 15 % picks).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -87,6 +89,11 @@ def path_of(tr, t_alert, delay, hold=HOLD):
     return dict(pa=pa, p_in=p_in, ab=ab, t5=None, last_fomo=int(blk[before][-1]),
                 p_fomo=float(np.median(px[before][-5:])), eb=eb,
                 last_px=px[before][-5:], last_buy=side[before][-5:] == 1)
+
+
+def is_v4(venue):
+    """A V4 pool id (0x + 64 hex) as pool_depth.py writes venue_buy; V2 / V3 are "v2:" / "v3:", Pons "curve"."""
+    return isinstance(venue, str) and venue.startswith("0x") and len(venue) == 66
 
 
 def fee_factors(p, f):
@@ -167,6 +174,8 @@ def main():
     if "--no-v2" in sys.argv:
         v2 = {k for k, r in real.items() if str(r.get("venue_buy")).startswith("v2:")}
         picks = picks[[k not in v2 for k in zip(picks.coin, picks.ts)]]
+    if "--only-v4" in sys.argv:
+        picks = picks[[is_v4(real.get(k, {}).get("venue_buy")) for k in zip(picks.coin, picks.ts)]]
     fee_tab = {}
     if "--fees" in sys.argv:
         fp = pd.read_parquet(sys.argv[sys.argv.index("--fees") + 1])
