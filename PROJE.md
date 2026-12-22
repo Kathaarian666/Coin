@@ -209,6 +209,14 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   denendi, en iyi 5'i B'de zararı azaltmıyor. **Rug modeli** (A'daki boşaltılanlarla eğitildi): AUC A 0,70 (çapraz) / B 0,80, ama A'da
   hiçbir eşik kâr getirmiyor (rug'lar ve 5x'ler aynı coinler); A'da seçilen eşik (0,80) B'de +665 → +1.219 yapıyor, 5 Kas yine −235.
   Denenen toplam ~294 kural. Likiditenin kısmen çekilmesine bağlı çıkış ölçülemedi (olay verisi sadece %80+ çekilmeyi işaretliyor).
+- **Rug'u en aza indirmek (22 Aralık, kullanıcı):** (B dönemi artık dokunulmamış sayılmaz; asıl sınav ileri haftalar.) 730 V4 seçiminde
+  likiditeyi kim ekliyor / kimde (ModifyLiquidity sender, PositionManager NFT sahibi alış anında; zincirden): **launchpad hook'u /
+  başka launchpad kontratı → rug A %0-3, B %0** (işlem başı +$29…+49); PM NFT'si başka adreste (kilit) rug %5 / %0; **kontratın
+  kendisi** rug A %33 (ama 5x %65, işlem başı +$402) / B **%82** (−$60); PM NFT'si ekleyen cüzdanda rug %44 / %18. Kontrat kodu
+  kümeleri ek bilgi vermiyor. Sadece kilitli likidite: rug ~0 ama kâr küçük, B'de 3 küçük zarar haftası (ücret/kayma). Geç giriş
+  (5-30 dk bekle, havuzu duranı al): A'da kârı yok ediyor (5x'ler erken), B'de azaltıyor. **Tutar küçültme:** "kontratın kendisi"
+  coinlerine $25: A +53.937 → +22.299 (zarar haftası 0), B +665 → +1.435, haftalar −160 +212 +648 +303 +201 +231 (yaklaşık, kâr
+  tutarla orantılı sayıldı). Bu turda 15 kural denendi.
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
