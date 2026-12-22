@@ -234,6 +234,12 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   dahil, sonuç zincirde açık) %40'ı stake'in %80+'ını kaybettiyse yeni alış yok. Aday 2 + fren: B 0 zarar haftası (+1.439;
   kötümser +1.235), düz %81 bahis +1.167 / −130; A +20.303 (taban +21.793) ama 1 Ekim −331 yeni zarar haftası. 12 ayardan
   seçildi (5'li pencere kötü, 15-20 / %40 iyi): geriye bakış. Karneye 4. aday olarak eklendi; 17-21 Aralık'ta fren devreye girmedi.
+- **Genel piyasa freni (22 Aralık, 8 + 6 ayar):** Fomo verisinden piyasa geneli rug oranı ölçülemiyor (havuz çekilince Fomo işlemi
+  sadece duruyor; Kas-Ara "çöküş" ~%0 görünürken bizim seçimler %82 rug). Yeni coin sayısı ve piyasa 2x oranı freni işe yaramadı,
+  ETH 7 gün ≤ −%10 zarar. ETH 24 sa ≤ −%5 (Binance saatlik): aday 2 + bizim fren ile B +1.439 → +1.583 (kötümser +1.235 → +1.387),
+  zarar haftası yine 0; −%3/−%7 benzer; sadece ~25 işlem atlıyor (şans payı). 1 Ekim −331'i hiçbiri önlemiyor (onu bizim fren
+  yapıyor); 5 Kasım'ı bizim fren zaten hafta başından durduruyor. Fren alınmayan seçimleri kâğıt üzerinde izlemeye devam etmeli,
+  yoksa bir kez basınca açılmıyor (denendi). Karneye eklenmedi.
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
