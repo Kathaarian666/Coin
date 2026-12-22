@@ -223,6 +223,11 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   (+21.793, tabanın %40'ı), B −160 +212 +648 +303 +201 +231; kötümser B −259 … +575; B'de hafta başı en iyi 3 hariç
   −370 −272 +37 −64 −656 +24. **Aday 3:** bu coinler hiç alınmaz — A'da 3 zarar haftası (−946, −933, −420), B −35 +200 +717 +328
   +226 +256. İkisi de bu dönemlere bakılarak seçildi; ölçüt aynı (24 Aralık'tan 4 ileri hafta, kötümser dahil zarar haftası yok).
+- **Sağlamlık (22 Aralık, kurallar sabit, B = 5 Kas–16 Ara, sınırsız kasa):** günleri yeniden örnekleyerek zarar haftası olasılığı /
+  4 haftayı zararsız geçme: mevcut aday %42 / %12, aday 2 %26 / %30, aday 3 %21 / %38 (kötümser: %46/%8, %31/%23, %25/%31).
+  28 hafta başlangıcından B'de hiç zararsız olan: 4, 5, 7. Eşik %15 yerine %12 veya %10 olunca üç adayda da 3 Aralık eksi
+  (%15 seçimi kırılgan). $10/$50 da benzer. Hiç bakılmamış 17–21 Aralık (yarım hafta, 13 işlem, "self" yok): üçü de −13,
+  kötümser −81. 1 Eylül öncesi veri yok.
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
