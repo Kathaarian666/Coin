@@ -195,6 +195,8 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   V3 Eylül-Ekim'de de zararlıydı (işlem başı −$35).
 - **Sadece V4 + en iyi %15 (aday, karnede):** 22 Eki – 10 Ara yan kuralla +490, +1.583, **−535 (5 Kas)**, +247, +444, +228, +126,
   +156; kötümser koşulda da son 5 hafta artı. 3 Ara'nın artısı tek işleme bağlı (en iyi hariç −592). Hiçbir hafta +$500'e yakın değil.
+  Haftalık sonuç hafta sınırına duyarlı: sınırı ~5 saat kaydırınca aynı işlemler +219 / +523 / +228 / +88 / +194 ve 5 Kas −587 veriyor
+  → aday karne ana karnenin haftalarıyla (`--anchor-from picks_top5.parquet`).
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →

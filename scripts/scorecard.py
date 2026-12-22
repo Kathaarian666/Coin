@@ -23,7 +23,8 @@ early exit's depth is the buy's measured depth x sqrt(price ratio) (the 3 h dept
 venue's. --only-pons 0|1: keep only the non-Pons (0) / Pons (1) picks.
 --no-v2: leave out the picks that trade in a Uniswap V2 pool at the buy (needs --depth; the V2 rug wave, PROJE.md §4.16e).
 --only-v4: keep only the picks that trade in a Uniswap V4 pool at the buy (needs --depth; V2 / V3 / curve / unmeasured
-out; the candidate of PROJE.md §4.16f, run with the top 15 % picks).
+out; the candidate of PROJE.md §4.16f, run with the top 15 % picks). --anchor-from <picks.parquet>: weeks start at that
+file's first pick (the main karne's weeks; a week's result moves with its boundary, PROJE.md §4.16f).
 Bankroll: every week starts with BANK; a pick is traded only if STAKE of free cash is there (money comes back when the
 position is sold); the week's profit = cash at its end - BANK. "sınırsız" = every pick traded (no cash limit).
 """
@@ -139,7 +140,7 @@ def time_exit(p, ev):
 def main():
     global BPS
     flags = {"--top", "--delay", "--stake", "--bank", "--target", "--depth-scale", "--depth", "--bps", "--chain",
-             "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons"}
+             "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from"}
     BPS = arg("--bps", CHAIN_BPS[arg("--chain", "robinhood")])
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
@@ -149,6 +150,8 @@ def main():
     picks["coin"] = picks.coin.str.lower()
     picks = picks[picks.pct >= 1 - top]
     anchor = picks.ts.min()  # weeks start here, also when a filter below drops the first pick (same weeks to compare)
+    if "--anchor-from" in sys.argv:  # the weeks of another karne (the main one: picks_top5's first pick), not this file's
+        anchor = float(pd.read_parquet(sys.argv[sys.argv.index("--anchor-from") + 1]).ts.min())
     if "--only-pons" in sys.argv:
         picks = picks[picks.is_pons.astype(bool) == bool(arg("--only-pons", 0))]
     risky, risky_hold = set(), arg("--risky-hold", 900.0)
