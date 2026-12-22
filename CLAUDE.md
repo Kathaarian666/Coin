@@ -28,6 +28,28 @@ bildirim gönderen bot + yükselecek coinleri erken bulma araştırması. Proje 
   listedeki işler bitmeden yeni işe geçilmez. Kullanıcı "şimdilik geç" derse "ertelendi" olarak kalır ve **her adım
   sonunda / uygun anda hatırlatılır**. Yeni oturumda önce §0'a bak. Kullanıcıyla her zaman Türkçe konuş.
 
+## Çalışma biçimi (Opus 5.6, 22 Aralık 2026)
+Kaynak: claude.dev "Getting the most out of Opus 5.6" (21 Aralık 2026), bu projeye uyarlandı. Çelişki olursa bu dosyadaki
+proje kuralları ve kullanıcının son mesajı önceliklidir.
+
+- **Başlarken:** planı bir iki cümleyle söyle. Sonra sadece büyük bir bölüme geçince, plan değişince ya da uzun süren bir
+  iş başlatınca kısa haber ver.
+- **Hedefi ölçütle al:** yöntem sınavında ölçüt `scripts/scorecard.py` (`PROJE.md`, "Test ölçütü"). Adımları kendin seç; ölçütü değiştirme.
+- **Kod testi:** çalışırken değiştirdiğin kısmın testini bir kez, push'tan önce tüm testleri bir kez çalıştır.
+  Geçen testi tekrar çalıştırma. Zor tekrarlanan hata, veri taşıma ya da emir/para hesabı gibi riskli işte gerektiği
+  kadar kontrol et.
+- **Araştırma ölçümü bu sınırın dışında:** strateji sınavı, eski ↔ yeni karşılaştırması ve sızıntı kontrolü kısaltılmaz.
+- **Sadece isteneni yap.** Başka iş görürsen sonda listele, dokunma. Konuşulan iş yine
+  `PROJE.md` §0'a yazılır.
+- **Değişiklik isteğinde** belirtilmeyen her şey aynı kalır; geçme listesi de değişmez.
+- **Bağımsız düşün:** başka ajanın ya da eski devir notunun dediğini kanıtla karşılaştır, körü körüne uyma. Kullanıcının
+  kararı ve buradaki kurallar bunun dışında: onlara uyulur.
+- **Araç çıktısını küçük tut:** dar ara, gereken satırları yazdır, bulamazsan genişlet. Önemli bulguyu son cevaba yaz;
+  kullanıcı ara çıktıları görmez.
+- **İkinci göz:** büyük bir bulguyu kesinleştirmeden önce hatasını arayan ayrı bir inceleme yap, en fazla iki tur. Sonda
+  hâlâ zayıf olanı söyle.
+- **Efor:** orta (varsayılan) ile başla; kolay kontrol edilen işte düşük yeter.
+
 ## Proje durumu → `PROJE.md`
 **Yeni sohbette ilk iş: `PROJE.md` başındaki "Yeni sohbete devir (10 Kasım)" bölümü** (amaç = test; test ölçütü; nerede
 duruyoruz; sıradaki işler; araştırma ortamını kurma). Denetim raporu: `DENETIM.md`. **10 Kasım'dan beri amaç: kârlı yöntemi
