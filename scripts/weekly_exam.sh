@@ -113,18 +113,18 @@ K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
   K15="--depth pool_depth_top15.parquet --fees pool_depth_top15.parquet --v4-fee-floor 0.0148 --top 0.15 --only-pons 0 --only-v4 --anchor-from picks_top5.parquet"
   echo; echo "## Aday kural (21 Aralık, §4.16f): Pons dışı, sadece Uniswap V4 havuzlu, en iyi %15 (ikinci blok; bota alma ölçütü: 4 ileri hafta, kötümser dahil hiç zarar haftası yok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 --depth-scale 0.5 --delay 30
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   KC="--ctrl lp_control_top15.parquet --ctrl-stake"
   echo; echo "## Aday kural 2 (22 Aralık, §4.16f): aday + likiditeyi coin kontratının kendisi eklediyse \$25 (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --depth-scale 0.5 --delay 30
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 (22 Aralık, §4.16f): aday, likiditeyi coin kontratının kendisi eklediyse alınmaz (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K
 } | tee "karne_$TODAY.txt"
