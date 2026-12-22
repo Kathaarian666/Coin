@@ -107,40 +107,54 @@ git -C "$VERI" sparse-checkout add '/arastirma/zincir/havuz_*' 2>/dev/null || tr
 "$PY" "$REPO/scripts/v4_chain.py" pools fomo.db zincir 2026-12-22 havuz_yeni.parquet || true
 MR="$VERI/arastirma/zincir/havuz_*.parquet,havuz_yeni.parquet"
 
+log "satış kontrolü (botun V4 satış simülasyonu, alışta ve satışta; önceki haftalar veri dalından; PROJE.md §4.16f)"
+SR=""
+if [ -f sellable_top15.parquet ]; then cp sellable_top15.parquet sellable_onceki.parquet
+elif [ -f "$VERI/arastirma/haftalik/sellable_top15.parquet" ]; then
+  cp "$VERI/arastirma/haftalik/sellable_top15.parquet" sellable_onceki.parquet
+fi
+[ -f sellable_onceki.parquet ] && SR="--reuse sellable_onceki.parquet"
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz --depth pool_depth_top15.parquet \
+  --fees pool_depth_top15.parquet --v4-fee-floor 0.0148 --top 0.15 --only-pons 0 --only-v4 \
+  --ctrl lp_control_top15.parquet --ctrl-stake self=25 --dump satis_dump.parquet > /dev/null || true
+"$PY" "$REPO/scripts/sell_check.py" fomo.db satis_dump.parquet pool_depth_top15.parquet "$MR" sellable_top15.parquet $SR || true
+SC=""
+[ -f sellable_top15.parquet ] && SC="--sellable sellable_top15.parquet"
+
 log "karne"
 K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
 {
   echo "# Haftalık karne $TODAY (scripts/weekly_exam.sh; ölçülen derinlik + havuz ücreti, PROJE.md §4.16b)"
   echo "## ANA YÖNTEM (kullanıcı, 11 Kasım): sadece Pons dışı seçimler + yan kural = aşağıda İKİNCİ blok"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --dump karne_dump.parquet
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --dump karne_dump.parquet
   echo; echo "## Ana yöntem kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --depth-scale 0.5 --delay 30
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --depth-scale 0.5 --delay 30
   echo; echo "## Aday kural (17 Aralık, §4.16e): ana yöntem, Uniswap V2 havuzlu coin alınmaz (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
   K15="--depth pool_depth_top15.parquet --fees pool_depth_top15.parquet --v4-fee-floor 0.0148 --top 0.15 --only-pons 0 --only-v4 --anchor-from picks_top5.parquet"
   echo; echo "## Aday kural (21 Aralık, §4.16f): Pons dışı, sadece Uniswap V4 havuzlu, en iyi %15 (ikinci blok; bota alma ölçütü: 4 ileri hafta, kötümser dahil hiç zarar haftası yok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   KC="--ctrl lp_control_top15.parquet --ctrl-stake"
   echo; echo "## Aday kural 2 (22 Aralık, §4.16f): aday + likiditeyi coin kontratının kendisi eklediyse \$25 (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 + pazar freni (22 Aralık, §4.16f): son satılan 20 seçimin %40'ı stake'in %80'inden fazlasını kaybettiyse yeni alış yok (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 + pazar freni kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 + iki fren (22 Aralık, §4.16f): pazar freni + zincir geneli fren (son 24 saatte likidite alan V4 havuzlarının %40'ı 3 saatte boşaltıldıysa yeni alış yok) (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 2 + iki fren kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=25 --brake 20,0.4 --market-rug "$MR" --market-rug-max 0.4 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 (22 Aralık, §4.16f): aday, likiditeyi coin kontratının kendisi eklediyse alınmaz (ikinci blok; ölçüt aynı)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 kötümser (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K
 } | tee "karne_$TODAY.txt"
 
 if [ "${PUSH:-0}" = 1 ]; then
@@ -148,7 +162,7 @@ if [ "${PUSH:-0}" = 1 ]; then
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
   cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
-  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
+  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
   git -C "$VERI" add -A arastirma/haftalik
   git -C "$VERI" commit -q -m "Haftalık karne $TODAY (scripts/weekly_exam.sh)"
   for i in 1 2 3 4; do git -C "$VERI" push origin HEAD:veri && break; sleep $((2 ** i)); done

@@ -41,7 +41,7 @@ Açık işlerin tek listesi §0'dadır.
   `pons_launches`, ~8 dk; ardından sınavın tamamı). `winner_study.py` ~7 GB RAM ister.
 - Karneyi yeniden üretmek: `python scripts/scorecard.py fomo.db picks_top5.parquet events_top5.jsonl.gz`
   (`--fetch` eksik olayları indirir; `--bank`, `--stake`, `--delay`, `--depth-scale`, `--top`).
-- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 130.
+- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 131.
 
 ### Çalışma kuralları
 `CLAUDE.md`'dedir. Ölçüm kuralları §6. Her yeni yöntem önce `scorecard.py` ile ölçülür, geçti/kaldı diye raporlanır.
@@ -246,6 +246,17 @@ Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için 
   **bizim frenle birlikte** aday 2: 14 haftanın hiçbiri eksi değil, kötümser dahil (A +18.810 / kötümser +15.107, B +1.390 /
   +1.240); 1-8 Ekim ve 5-12 Kasım haftalarında hiç alış yok (0). %35 ve %45 de aynı; 12 saatlik hafta başı kaydırmada A'da
   zararsız başlangıç 4/14 → 10/14. 8 ayardan seçildi. Karneye 5. aday (sınav yeni günleri zincirden indirir, ~20 sn/gün).
+- **DÜZELTME (22 Aralık akşam, bağımsız kontrol `/mnt/project-files/dogrulama/iki_fren_dogrulama.md`):** yukarıdaki aday
+  rakamları **şişikti**, iki ölçüm hatası yüzünden: (1) sınav satılamayan (honeypot) coinleri satılmış sayıyordu — botun kendi V4
+  satış simülasyonuyla (`scripts/sell_check.py`) 730 seçimin 160'ı alışta satılamaz (bot bildirmezdi), Kas-Ara'da "self" 17/17,
+  pm_adder'ın çoğu; (2) 3 saat çıkış fiyatı son Fomo fiyatlarının medyanından okunuyordu, son dakikada çöken coinde fazla yüksek
+  (ör. −%55 yazılan, gerçek −%98,6). Şimdi: alışta satılamayan alınmıyor, sonradan satılamayan kısım 0 (`scorecard --sellable`),
+  çıkış fiyatı havuzun alarmdan bu yana kendi hareketinden. Kontrolün işaretlediği 154 coinin 154'ünü biz de bulduk (+15).
+  Düzeltilmiş (aynı kurallar), normal hesap, A toplam | B haftalar (5 Kas…10 Ara) | 17-21 Ara:
+  aday 1 +16.080 (2 zarar hf) | −42 −193 +294 −81 +333 −35 | −241; aday 2 ve 3 B'de aday 1 ile aynı (self coinlerin hepsi alışta
+  satılamaz), A +10.877 / +9.234; aday 4 ve 5 (frenler) A +9.769 (3 zarar hf) | 0 0 +205 −81 +333 −35 | −241. Kötümser B: aday 1
+  +113, aday 4-5 +154. Ana yöntem B: +40 −48 +135 −232 −636. **Hiçbir adayda 14 hafta zararsız değil; Kas-Ara kârı ~$0-400.**
+  Karne 24 Aralık'tan itibaren satış kontrolüyle çıkar (`sellable_top15.parquet` veri dalında).
 - İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
 - **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
   kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →

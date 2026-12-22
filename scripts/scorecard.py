@@ -27,6 +27,8 @@ out; the candidate of PROJE.md §4.16f, run with the top 15 % picks). --anchor-f
 file's first pick (the main karne's weeks; a week's result moves with its boundary, PROJE.md §4.16f).
 --ctrl <lp_control.parquet> --ctrl-stake self=25[,pm_adder=0,...]: the stake by who controls the pick's V4 liquidity at
 the alert (scripts/lp_control.py); 0 = not traded; other classes / unread picks keep --stake (PROJE.md §4.16f).
+--sellable <sell_check.parquet> (scripts/sell_check.py, the bot's V4 sell simulation): a pick unsellable at the buy is not
+traded (the bot would not announce it); a part unsellable at its sale (the 5x half, the rest / the 3 h exit) is booked 0.
 --brake 20,0.4: market brake — no new buy while at least 40 % of the last 20 picks already sold (by their sale time,
 skipped picks included: their result is public on chain) lost >= 80 % of their stake (PROJE.md §4.16f).
 --market-rug "<havuz_*.parquet>[,<more globs>]" --market-rug-max 0.4: chain-wide brake — no new buy while >= 40 % of the
@@ -150,25 +152,33 @@ def fee_factors(p, f):
         return {"5x": (1 - s5) / (1 + b5), "later": (1 - sl) / (1 + b5)}, guessed
     b, s = bs("exit")
     mid = np.median(np.where(p["last_buy"], p["last_px"] / (1 + b), p["last_px"] / (1 - s)))
-    return {"exit": mid / p["p_fomo"] * (1 - s)}, guessed
+    return {"exit": mid / p["p_fomo"] * (1 - s), "exit_pool": (1 - s) / (1 + b)}, guessed
 
 
 def time_exit(p, ev):
-    """Price at the 3 h exit (None = no on-chain data)."""
+    """(price at the 3 h exit, read from the pool?) — None = no on-chain data. The pool's own last price before the exit
+    relative to its price at the alert, times the alert's Fomo price (PROJE.md §4.16f, 22 Dec: the old reading — the
+    last Fomo prices' median times the pool's move since Fomo's last trade — stayed high when the last trades had
+    already crashed); the old reading only when the pool has no trade at the alert."""
     if ev is None:
         return None
     upto = [x for x in ev if x[0] <= p["eb"]]
     trades = [x for x in upto if x[4] == "trade"]
     if not trades:
-        return p["p_fomo"]
+        return p["p_fomo"], False
     at = [x for x in trades if x[0] <= p["last_fomo"]]
     venue = main_venue(trades)
     if (not at or at[-1][2] == "curve") and venue != "curve" and any(x[2] == "curve" for x in trades):
-        return 0.0  # graduated after Fomo's last trade: no price on the same venue to compare with
+        return 0.0, False  # graduated after Fomo's last trade: no price on the same venue to compare with
     mine = [x for x in trades if x[2] == venue]
     last, ref = mine[-1], ([x for x in mine if x[0] <= p["last_fomo"]] or mine[:1])[-1]
     pulled = any(x[4] == "pull" and x[2] == venue and x[:2] > last[:2] for x in upto)
-    return 0.0 if pulled else p["p_fomo"] * last[3] / ref[3]
+    if pulled:
+        return 0.0, False
+    ra = [x for x in mine if x[0] <= p.get("ab", -1) and x[3] > 0]
+    if ra:
+        return p["pa"] * last[3] / ra[-1][3], True
+    return p["p_fomo"] * last[3] / ref[3], False
 
 
 def main():
@@ -176,7 +186,7 @@ def main():
     flags = {"--top", "--delay", "--stake", "--bank", "--target", "--depth-scale", "--depth", "--bps", "--chain",
              "--fees", "--dump", "--v4-fee-floor", "--risky", "--risky-hold", "--only-pons", "--anchor-from", "--ctrl",
              "--ctrl-stake", "--brake", "--market-rug",
-             "--market-rug-max"}
+             "--market-rug-max", "--sellable"}
     BPS = arg("--bps", CHAIN_BPS[arg("--chain", "robinhood")])
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
@@ -258,8 +268,18 @@ def main():
                 if n % 50 == 0:
                     print(f"  {n}/{len(todo)} · {time.time() - t0:.0f} sn", flush=True)
     rows, missing, measured = [], 0, 0
+    sell, no_buy, no_sale = {}, 0, 0
+    if "--sellable" in sys.argv:
+        sf = pd.read_parquet(sys.argv[sys.argv.index("--sellable") + 1])
+        sell = {(c, float(t)): (b, s5, s) for c, t, b, s5, s in zip(sf.coin, sf.ts, sf["buy"], sf.sale5, sf.sale)}
     for r in picks.itertuples():
         p = paths[r.Index]
+        buy_ok, s5_ok, sale_ok = sell.get((r.coin, float(r.ts)), ("yok", "yok", "yok"))
+        if buy_ok in ("honeypot", "vergi"):  # the bot's sell gate would not have announced it
+            no_buy += 1
+            continue
+        z5, zs = float(s5_ok != "honeypot"), float(sale_ok != "honeypot")  # unsellable then: that part is lost
+        no_sale += s5_ok == "honeypot" or sale_ok == "honeypot"
         st = stake_of.get((r.coin, r.ts), stake)
         depth = r.depth_usd if "depth_usd" in picks and np.isfinite(r.depth_usd) and r.depth_usd > 0 else med_depth
         scale = arg("--depth-scale", 1.0)
@@ -278,23 +298,25 @@ def main():
             ff.update(got)
             fee_guessed += guessed
         if p["t5"] is None:
-            px = time_exit(p, e)
-            if px is None:
+            got = time_exit(p, e)
+            if got is None:
                 missing += 1
                 continue
-            px *= ff["exit"]
+            px, from_pool = got
+            px *= ff["exit_pool" if from_pool and "exit_pool" in ff else "exit"]
             d_exit, t_exit = rd["exit"], r.ts + HOLD
             if p["risky"]:
                 d_exit = rd["buy"] * (px / p["p_in"]) ** 0.5 if px > 0 else np.nan
                 t_exit = r.ts + risky_hold
-            back = net(st, depth, [(1.0, px, d_exit)], p["p_in"], p["pa"], rd["buy"])
+            back = net(st, depth, [(1.0, px * zs, d_exit)], p["p_in"], p["pa"], rd["buy"])
             res = {"5x": (back, t_exit), "yan": (back, t_exit)}
         else:
             p5 = 5 * p["pa"]
             ven = Venue(e, p["hb"]) if e else None
             later = ven.value(p["hb"] + int(LATER * BPS))[0] if ven is not None and ven.ok else 1.0
-            res = {"5x": (net(st, depth, [(1.0, p5 * ff["5x"], rd["5x"])], p["p_in"], p["pa"], rd["buy"]), p["t5"]),
-                   "yan": (net(st, depth, [(0.5, p5 * ff["5x"], rd["5x"]), (0.5, p5 * later * ff["later"], rd["later"])],
+            res = {"5x": (net(st, depth, [(1.0, p5 * ff["5x"] * z5, rd["5x"])], p["p_in"], p["pa"], rd["buy"]), p["t5"]),
+                   "yan": (net(st, depth, [(0.5, p5 * ff["5x"] * z5, rd["5x"]),
+                                           (0.5, p5 * later * ff["later"] * zs, rd["later"])],
                                p["p_in"], p["pa"], rd["buy"]), p["t5"] + LATER)}
         rows.append({"coin": r.coin, "ts": r.ts, "t_in": r.ts + delay, "hit": p["t5"] is not None, "risky": p["risky"],
                      "pons": bool(getattr(r, "is_pons", False)), "res": res, "stake": st})
@@ -304,6 +326,8 @@ def main():
           + (f" · havuz derinliği zincirden: {measured} seçim" if real else " · havuz derinliği tahmin")
           + (f" · havuz ücreti+vergisi çıkışta düşülü (ölçülemeyen {fee_guessed} seçimde %{100 * FEE_GUESS:g} varsayıldı)"
              if "--fees" in sys.argv else "")
+          + (f" · satış kontrolü (botun simülasyonu): alışta satılamaz {no_buy} seçim alınmadı, sonradan satılamayan {no_sale}"
+             if sell else " · SATIŞ KONTROLÜ YOK (satılamayan coinler satılmış sayılıyor, sonuç şişik)")
           + (f" · riskli {sum(x['risky'] for x in rows)} seçimde 5x süresi {risky_hold / 60:g} dk" if risky else ""))
     brake = [float(v) for v in sys.argv[sys.argv.index("--brake") + 1].split(",")] if "--brake" in sys.argv else None
     mkt_skip = set()
@@ -355,7 +379,7 @@ def main():
         print(f"  tam haftalar: {passed}/{total} hedefi geçti")
     d = pd.DataFrame([{"coin": x["coin"], "ts": x["ts"], "pons": x["pons"], "hit": x["hit"],
                        "pl": x["res"]["5x"][0] - x["stake"], "pl_yan": x["res"]["yan"][0] - x["stake"],
-                       "stake": x["stake"]} for x in rows])
+                       "stake": x["stake"], "t_in": x["t_in"], "t_out": x["res"]["yan"][1]} for x in rows])
     if "--dump" in sys.argv:  # one row per traded pick (unlimited bankroll), for weekly tables
         d.to_parquet(sys.argv[sys.argv.index("--dump") + 1], index=False)
     print("\nişlem başı net $ (5x kuralı): " + " · ".join(

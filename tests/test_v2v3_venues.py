@@ -48,16 +48,24 @@ def test_side_pool_does_not_zero_the_position():
     main = [(b, 0, "main", 1.0 + b / 1000, "trade") for b in range(100, 900, 100)]
     for ev in (main + [(950, 0, "side", 9.0, "trade")], sorted(main + [(500, 5, "side", 9.0, "trade")])):
         assert main_venue(ev) == "main"
-        assert abs(scorecard.time_exit(exit_case(), ev) - 2.0 * 1.8 / 1.5) < 1e-9
+        assert abs(scorecard.time_exit(exit_case(), ev)[0] - 2.0 * 1.8 / 1.5) < 1e-9
         assert Venue(ev, 600).value(1000)[0] > 1
-    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "main", 0.0, "pull")]) == 0.0
-    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "side", 0.0, "pull")]) > 0
+    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "main", 0.0, "pull")])[0] == 0.0
+    assert scorecard.time_exit(exit_case(), main + [(960, 10**9, "side", 0.0, "pull")])[0] > 0
 
 
 def test_graduation_after_the_last_fomo_trade_stays_unknown():
     ev = [(100, 0, "curve", 1.0, "trade"), (700, 0, "pool", 3.0, "trade")]
-    assert scorecard.time_exit(exit_case(), ev) == 0.0
-    assert scorecard.time_exit(exit_case(last_fomo=800), ev) == 2.0
+    assert scorecard.time_exit(exit_case(), ev)[0] == 0.0
+    assert scorecard.time_exit(exit_case(last_fomo=800), ev)[0] == 2.0
+
+
+def test_time_exit_reads_the_pool_from_the_alert():
+    """A crash in the last trades: the pool's own move since the alert, not the stale Fomo median (§4.16f)."""
+    ev = [(90, 0, "main", 1.0, "trade"), (400, 0, "main", 1.2, "trade"), (900, 0, "main", 0.014, "trade")]
+    got = scorecard.time_exit(exit_case(ab=100, pa=1.0, last_fomo=950, p_fomo=0.9), ev)
+    assert got[1] and abs(got[0] - 0.014) < 1e-12
+    assert not scorecard.time_exit(exit_case(ab=50, pa=1.0), ev)[1]  # no pool trade at the alert: the old reading
 
 
 def test_depth_of_a_v2_pair_and_v3_pool():
