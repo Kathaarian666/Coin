@@ -133,7 +133,8 @@ if [ "${PUSH:-0}" = 1 ]; then
   log "veri dalına kaydet (arastirma/haftalik/)"
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
-  cp picks_top5.parquet picks_top15.parquet events_top5.jsonl.gz pool_depth.parquet pool_depth_top15.parquet lp_control_top15.parquet "karne_$TODAY.txt" "$H/"
+  cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
+  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
   git -C "$VERI" add -A arastirma/haftalik
   git -C "$VERI" commit -q -m "Haftalık karne $TODAY (scripts/weekly_exam.sh)"
   for i in 1 2 3 4; do git -C "$VERI" push origin HEAD:veri && break; sleep $((2 ** i)); done
