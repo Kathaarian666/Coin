@@ -44,8 +44,7 @@ proje kuralları ve kullanıcının son mesajı önceliklidir.
 - **Değişiklik isteğinde** belirtilmeyen her şey aynı kalır; geçme listesi de değişmez.
 - **Bağımsız düşün:** başka ajanın ya da eski devir notunun dediğini kanıtla karşılaştır, körü körüne uyma. Kullanıcının
   kararı ve buradaki kurallar bunun dışında: onlara uyulur.
-- **Araç çıktısını küçük tut:** dar ara, gereken satırları yazdır, bulamazsan genişlet. Önemli bulguyu son cevaba yaz;
-  kullanıcı ara çıktıları görmez.
+- **Önemli bulguyu son cevaba yaz;** kullanıcı ara çıktıları görmez.
 - **İkinci göz:** büyük bir bulguyu kesinleştirmeden önce hatasını arayan ayrı bir inceleme yap, en fazla iki tur. Sonda
   hâlâ zayıf olanı söyle.
 - **Efor:** orta (varsayılan) ile başla; kolay kontrol edilen işte düşük yeter.
