@@ -51,7 +51,7 @@ proje kuralları ve kullanıcının son mesajı önceliklidir.
 
 ## Proje durumu → `PROJE.md`
 **Yeni sohbette ilk iş: `PROJE.md`'yi oku** (amaç, test ölçütü, nerede duruyoruz, §0 açık işler, geçerli bulgular). Tek güncel özet
-odur; durum burada tekrarlanmaz. Eski ayrıntılar `docs/ARSIV.md`'de, aynı § numaralarıyla: **baştan sona okuma**, gereken bölümü
+odur; durum burada tekrarlanmaz. Geçmiş sonuçların hangisinin geçerli olduğu: **`DENETIM.md`** (23 Aralık geriye dönük denetim). Eski ayrıntılar `docs/ARSIV.md`'de, aynı § numaralarıyla: **baştan sona okuma**, gereken bölümü
 `grep` ile bulup sadece onu oku. Çelişki olursa `PROJE.md` geçerli.
 - **Amaç (kullanıcı, 10 Kasım):** kârlı yöntemi testle bulmak (`scripts/scorecard.py`); bot ve canlı ikincil. Gerçek parayla deneme
   önerilmez, yeni bot özelliği yapılmaz.
@@ -64,7 +64,7 @@ odur; durum burada tekrarlanmaz. Eski ayrıntılar `docs/ARSIV.md`'de, aynı § 
 Gelecek bilgisi yok · bildirim fiyatı o anda bilinen son alım fiyatı (gelecekteki işleme bağlanmaz; son 3 alımın ortancası 2x'i şişirir) · "ileride Fomo'ya gelen
 coinler" gibi evren seçimi yok · 2x iki ardışık alımla, coin başı tavan 100x · düşüş/son değer tüm işlemlerden, ölü coin
 yarı fiyat · yol sırası · süresiz 2x'te veri sonunda yeterince izlenmeyen coin "olmadı" sayılmaz · kayan pencere, gün
-gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula bağlı olmasın (arz sadece "20+ işlemli" coinlerde = sızıntı) · 2x seçim ölçüsü brüt, yöntem sınavı (`scorecard.py`) masraflar dahil. Sonuç fazla iyiyse
+gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula bağlı olmasın (arz sadece "20+ işlemli" coinlerde = sızıntı) · 2x seçim ölçüsü brüt, yöntem sınavı (`scorecard.py`) masraflar dahil · **satılabilirlik:** her seçim alışta ve satışta satış simülasyonundan geçer (`--sellable`); satılamayan coinin 2x/5x'i kâr değil, sınav botun elediğini eler (22 Aralık'a kadar bu yoktu, geçmiş kârın ~%80'i sahteydi, `DENETIM.md`) · çıkış fiyatı havuzun kendi fiyatından · büyük sonuç başka kodla bağımsız tekrar hesaplanmadan kesinleşmez. Sonuç fazla iyiyse
 önce hata ara.
 
 ## Sunucu
@@ -104,7 +104,7 @@ gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula ba�
 
 ## Geliştirme
 - Test: `python -m pytest -q` (dev bağımlılıkları `requirements-dev.txt`). Sistem Python'unda `cryptography`
-  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 125 test.
+  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 131 test.
 - CLI: `python -m rhscanner check <adres>`, `trend`.
 - Kontratlar: `contracts/`, derleme `scripts/compile_contracts.mjs` (solc 0.8.26, viaIR).
 

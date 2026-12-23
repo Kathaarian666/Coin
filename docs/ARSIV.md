@@ -4,6 +4,10 @@
 olursa `PROJE.md` geçerlidir. Buraya sadece eski bir bulgunun ayrıntısı gerekince bak:
 `grep -n "^### 4.5e" docs/ARSIV.md` → sadece o bölümü oku. Bölüm numaraları (§) aynıdır.
 
+**Uyarı (23 Aralık denetimi, `DENETIM.md`):** bu arşivdeki 22 Aralık öncesi bütün kâr, kasa çarpanı ve geçti/kaldı rakamları
+satılamayan (honeypot) coinler satılmış sayılarak ölçüldü ve **şişiktir** (ana yöntemde yayınlanan kârın ~%80'i). Düzeltilmiş
+haftalık tablo ve bulgu bulgu durum `DENETIM.md`'de.
+
 <!-- ARSIV: PROJE.md 22 Aralık 2026 (başlangıç) -->
 # Fomo Coin Tarayıcı — Proje Belgesi
 
@@ -1488,3 +1492,258 @@ araştırması ve Base ertelendi — **her adım sonunda kapsamı ve ertelenenle
 yeniden açtı ve öncelik yaptı** ("kârlılık için pump.fun şart, dar havuzdayız") → `PROJE.md` §4.5e (strateji
 laboratuvarı, pump.fun'un ücretsiz tüm-pazar API'si). "Bot alıp 1 saat tutar" / $ kâr / kayma araştırması hedef dışıydı, bırakıldı.
 Kullanıcı kararları: sadece ücretsiz kaynak (X API yok), Fomo "thesis" yazıları kullanılmaz, karar sadece zincir verisiyle.
+
+<!-- ARSIV: PROJE.md §4.16c ve §4.16f, 23 Aralık 2026 denetiminden önceki tam metin -->
+# `PROJE.md` §4.16c ve §4.16f (23 Aralık 2026'ya kadar; rakamlar satış kontrolü olmadan, §4.16f'nin DÜZELTME maddesi hariç)
+
+### 4.16c (23 Aralık öncesi) Haftalık sınav (11 Kasım, devir iş 3)
+
+Her Perşembe görev `PUSH=1 bash scripts/weekly_exam.sh` çalıştırır (~1 saat; zincir RPC'si gerekir): `veri` dalından fomo.db
+(parquet arşivi + `robinhood/` günleri) → son 14 günün günlük işlem sayısı (birden düşüş = bot kör) → `winner_study` (3 Eylül'den)
+→ `profit_study` (10 Eylül'den walk-forward, 5. alıcı, 2x modeli, en iyi %5) → `scorecard --fetch` → `pool_depth --reuse` →
+karne (başlık varyantı: ölçülen derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Kalıcı dosyalar
+`veri` dalında `arastirma/haftalik/` (seçimler, zincir olayları, derinlik; her hafta üzerine yazılır) + `karne_<gün>.txt`.
+Hafta sınırları ilk seçimden (10 Eylül, Perşembe) 7'şer gün. Model her gün kendinden önceki günlerle eğitildiği için
+(random_state=0) geçmiş haftaların seçimleri aynı veriyle değişmez; yeni hafta tabloya eklenir.
+**Düzeltme (12 Kasım):** geçmiş haftaların seçimleri pratikte biraz değişiyor; nedeni incelenmedi (§0).
+
+Ana yöntem tablosu (17 Aralık'ta düzeltilmiş ölçümle; haftalık eski notlar arşivde).
+Tablodan önceki 5 tam haftanın (10 Eylül – 14 Ekim) 5'i de geçti → toplam 7/14:
+
+| Hafta | Pons dışı seçim | **Ana: Pons dışı + yan** (en iyi hariç) | Ana kötümser | Eski yöntem (hepsi, 5x) | Sonuç (ana) |
+|---|---|---|---|---|---|
+| 15 Eki | 39 | +4.278 (+3.458) | +3.551 | +3.598 | geçti |
+| 22 Eki | 14 | +468 (0) | +417 | +25 | kaldı |
+| 29 Eki | 16 | +1.552 (+938) | +1.304 | +1.096 | geçti |
+| 5 Kas | 10 | −443 (−650) | −540 | −441 | kaldı |
+| 12 Kas | 6 | +249 (+122) | +198 | +569 | kaldı |
+| 19 Kas | 9 | +76 (−51) | +56 | +967 | kaldı |
+| 26 Kas | 11 | +439 (+302) | +417 | +729 | kaldı |
+| 3 Ara | 9 | −306 (−393) | −323 | −306 | kaldı |
+| 10 Ara | 11 | **−684 (−770)** | −708 | −773 | **kaldı** |
+| 17 Ara (yarım) | — | veri 16 Aralık sonuna kadar → bu haftanın günü yok | | | — |
+
+
+### 4.16f (23 Aralık öncesi) Zarara dönmeyen seçim arayışı (21-22 Aralık, kullanıcı: "kâr azalabilir ama zarara dönmemeli")
+
+Aynı sınav, aynı seçimler; ek seçimler (en iyi %5-%15, Pons dışı) için zincir olayları + derinlik indirildi. Bütün kurallar
+**geriye bakarak** bulundu → ileri haftada sınanmadan bota girmez.
+
+- **Sadece V4 havuzlu coin** (V2 / V3 / ölçülemeyen dışarıda): en iyi %5'te son 5 hafta −225 → +627 (3 Ara −116, 10 Ara −21).
+  V3 Eylül-Ekim'de de zararlıydı (işlem başı −$35).
+- **Sadece V4 + en iyi %15 (aday, karnede):** 22 Eki – 10 Ara yan kuralla +490, +1.583, **−535 (5 Kas)**, +247, +444, +228, +126,
+  +156; kötümser koşulda da son 5 hafta artı. 3 Ara'nın artısı tek işleme bağlı (en iyi hariç −592). Hiçbir hafta +$500'e yakın değil.
+  Haftalık sonuç hafta sınırına duyarlı: sınırı ~5 saat kaydırınca aynı işlemler +219 / +523 / +228 / +88 / +194 ve 5 Kas −587 veriyor
+  → aday karne ana karnenin haftalarıyla (`--anchor-from picks_top5.parquet`).
+- **Tam backtest (22 Aralık, kullanıcı "kârlı mıyız"):** 10 Eyl – 21 Eki (kural seçiminde kullanılmadı): 6 haftanın 5'i geçti (+14.251,
+  −927, +4.405, +2.751, +5.116, +5.731; 17 Eyl'de kasa erken bitti: 140 seçimin 112'sine para yetmedi, sınırsız kasayla +19.611),
+  işlem başı +$91. 22 Eki – 16 Ara (kural bunlara bakılarak seçildi): 8 hafta toplam +2.737, işlem başı +$17 (kötümser +$12);
+  **her hafta en iyi 3 işlemi çıkınca zararda**; hafta sınırı 6 saatlik adımlarla 28 kez kaydırılınca her seferinde 1-3 zarar
+  haftası çıkıyor (kötümserde de). → Bugün: çok az kârlı, birkaç işleme bağlı, +$500 ve "hiç zarar haftası" hedefi tutmuyor.
+- **Zararlı işlemlerin anatomisi + kurallar (22 Aralık, kullanıcı):** aday kural, A = 10 Eyl – 4 Kas (kural kurma), B = 5 Kas –
+  16 Ara (dokunulmadı). Zarar payı A / B: havuz bir anda boşaltıldı %41 / **%65** (B'de alıştan medyan 10,5 dk sonra; boşaltmadan
+  önce %30+ düşen sadece %4 → stop çalışmaz), yavaş eridi %45 / %16, yerinde saydı (ücret + kayma) %14 / %17.
+  **Stop-loss** (%20-70, tetikten 10 sn sonra o anki zincir değeri, derinlik √fiyat, havuz ücreti; arada boşaltılırsa 0): A'da hepsi
+  kârı düşürüyor (ör. %30: kurtardığı +5.566, kestiği −8.352), B'de ±$100 → yok. **Alış öncesi tek kriterli eleme:** A'da 276 kural
+  denendi, en iyi 5'i B'de zararı azaltmıyor. **Rug modeli** (A'daki boşaltılanlarla eğitildi): AUC A 0,70 (çapraz) / B 0,80, ama A'da
+  hiçbir eşik kâr getirmiyor (rug'lar ve 5x'ler aynı coinler); A'da seçilen eşik (0,80) B'de +665 → +1.219 yapıyor, 5 Kas yine −235.
+  Denenen toplam ~294 kural. Likiditenin kısmen çekilmesine bağlı çıkış ölçülemedi (olay verisi sadece %80+ çekilmeyi işaretliyor).
+- **Rug'u en aza indirmek (22 Aralık, kullanıcı):** (B dönemi artık dokunulmamış sayılmaz; asıl sınav ileri haftalar.) 730 V4 seçiminde
+  likiditeyi kim ekliyor / kimde (ModifyLiquidity sender, PositionManager NFT sahibi alış anında; zincirden): **launchpad hook'u /
+  başka launchpad kontratı → rug A %0-3, B %0** (işlem başı +$29…+49); PM NFT'si başka adreste (kilit) rug %5 / %0; **kontratın
+  kendisi** rug A %33 (ama 5x %65, işlem başı +$402) / B **%82** (−$60); PM NFT'si ekleyen cüzdanda rug %44 / %18. Kontrat kodu
+  kümeleri ek bilgi vermiyor. Sadece kilitli likidite: rug ~0 ama kâr küçük, B'de 3 küçük zarar haftası (ücret/kayma). Geç giriş
+  (5-30 dk bekle, havuzu duranı al): A'da kârı yok ediyor (5x'ler erken), B'de azaltıyor. **Tutar küçültme:** "kontratın kendisi"
+  coinlerine $25: A +53.937 → +22.299 (zarar haftası 0), B +665 → +1.435, haftalar −160 +212 +648 +303 +201 +231 (yaklaşık, kâr
+  tutarla orantılı sayıldı). Bu turda 15 kural denendi.
+- **Karneye iki aday daha (22 Aralık):** `scripts/lp_control.py` (likidite kimde, sadece alış anına kadarki olaylar) + `scorecard.py
+  --ctrl ... --ctrl-stake`. **Aday 2:** "kontratın kendisi" coinlerine $25 — kesin hesap (kasa kuralıyla): A 8 haftanın 8'i artı
+  (+21.793, tabanın %40'ı), B −160 +212 +648 +303 +201 +231; kötümser B −259 … +575; B'de hafta başı en iyi 3 hariç
+  −370 −272 +37 −64 −656 +24. **Aday 3:** bu coinler hiç alınmaz — A'da 3 zarar haftası (−946, −933, −420), B −35 +200 +717 +328
+  +226 +256. İkisi de bu dönemlere bakılarak seçildi; ölçüt aynı (24 Aralık'tan 4 ileri hafta, kötümser dahil zarar haftası yok).
+- **Sağlamlık (22 Aralık, kurallar sabit, B = 5 Kas–16 Ara, sınırsız kasa):** günleri yeniden örnekleyerek zarar haftası olasılığı /
+  4 haftayı zararsız geçme: mevcut aday %42 / %12, aday 2 %26 / %30, aday 3 %21 / %38 (kötümser: %46/%8, %31/%23, %25/%31).
+  28 hafta başlangıcından B'de hiç zararsız olan: 4, 5, 7. Eşik %15 yerine %12 veya %10 olunca üç adayda da 3 Aralık eksi
+  (%15 seçimi kırılgan). $10/$50 da benzer. Hiç bakılmamış 17–21 Aralık (yarım hafta, 13 işlem, "self" yok): üçü de −13,
+  kötümser −81. 1 Eylül öncesi veri yok.
+- **Zararı küçültme / para yönetimi (22 Aralık, seçim sabit):** hafta freni ($100-300), gün freni ($50-100), aynı anda en çok
+  3-5 pozisyon, 2x'te 1/3 veya yarısını satma: hiçbiri aynı yatırımla düz küçük bahisten iyi değil (2x satışı rug'dan önce
+  gelmiyor, kârı kesiyor). İşe yarayan tek şey **pazar freni** (`scorecard --brake 20,0.4`): son satılan 20 seçimin (alınmayanlar
+  dahil, sonuç zincirde açık) %40'ı stake'in %80+'ını kaybettiyse yeni alış yok. Aday 2 + fren: B 0 zarar haftası (+1.439;
+  kötümser +1.235), düz %81 bahis +1.167 / −130; A +20.303 (taban +21.793) ama 1 Ekim −331 yeni zarar haftası. 12 ayardan
+  seçildi (5'li pencere kötü, 15-20 / %40 iyi): geriye bakış. Karneye 4. aday olarak eklendi; 17-21 Aralık'ta fren devreye girmedi.
+- **Genel piyasa freni (22 Aralık, 8 + 6 ayar):** Fomo verisinden piyasa geneli rug oranı ölçülemiyor (havuz çekilince Fomo işlemi
+  sadece duruyor; Kas-Ara "çöküş" ~%0 görünürken bizim seçimler %82 rug). Yeni coin sayısı ve piyasa 2x oranı freni işe yaramadı,
+  ETH 7 gün ≤ −%10 zarar. ETH 24 sa ≤ −%5 (Binance saatlik): aday 2 + bizim fren ile B +1.439 → +1.583 (kötümser +1.235 → +1.387),
+  zarar haftası yine 0; −%3/−%7 benzer; sadece ~25 işlem atlıyor (şans payı). 1 Ekim −331'i hiçbiri önlemiyor (onu bizim fren
+  yapıyor); 5 Kasım'ı bizim fren zaten hafta başından durduruyor. Fren alınmayan seçimleri kâğıt üzerinde izlemeye devam etmeli,
+  yoksa bir kez basınca açılmıyor (denendi). Karneye eklenmedi.
+- **Zincir geneli rug oranı (22 Aralık):** bütün V4 havuzları 1 Eyl–21 Ara indirildi (`scripts/v4_chain.py`, ~1 saat; veri dalı
+  `arastirma/zincir/`: havuz özeti 74 MB + 5+ alıcılı Fomo coin havuzlarının ham olayları 196 MB). Fren: son 24 saatte likidite alan
+  havuzların ≥%40'ı ilk 3 saatte (sadece o 3 saatin kayıtlarıyla) boşaltıldıysa alış yok (`scorecard --market-rug ... --market-rug-max 0.4`). Tek başına fayda yok;
+  **bizim frenle birlikte** aday 2: 14 haftanın hiçbiri eksi değil, kötümser dahil (A +18.810 / kötümser +15.107, B +1.390 /
+  +1.240); 1-8 Ekim ve 5-12 Kasım haftalarında hiç alış yok (0). %35 ve %45 de aynı; 12 saatlik hafta başı kaydırmada A'da
+  zararsız başlangıç 4/14 → 10/14. 8 ayardan seçildi. Karneye 5. aday (sınav yeni günleri zincirden indirir, ~20 sn/gün).
+- **DÜZELTME (22 Aralık akşam, bağımsız kontrol `/mnt/project-files/dogrulama/iki_fren_dogrulama.md`):** yukarıdaki aday
+  rakamları **şişikti**, iki ölçüm hatası yüzünden: (1) sınav satılamayan (honeypot) coinleri satılmış sayıyordu — botun kendi V4
+  satış simülasyonuyla (`scripts/sell_check.py`) 730 seçimin 160'ı alışta satılamaz (bot bildirmezdi), Kas-Ara'da "self" 17/17,
+  pm_adder'ın çoğu; (2) 3 saat çıkış fiyatı son Fomo fiyatlarının medyanından okunuyordu, son dakikada çöken coinde fazla yüksek
+  (ör. −%55 yazılan, gerçek −%98,6). Şimdi: alışta satılamayan alınmıyor, sonradan satılamayan kısım 0 (`scorecard --sellable`),
+  çıkış fiyatı havuzun alarmdan bu yana kendi hareketinden. Kontrolün işaretlediği 154 coinin 154'ünü biz de bulduk (+15).
+  Düzeltilmiş (aynı kurallar), normal hesap, A toplam | B haftalar (5 Kas…10 Ara) | 17-21 Ara:
+  aday 1 +16.080 (2 zarar hf) | −42 −193 +294 −81 +333 −35 | −241; aday 2 ve 3 B'de aday 1 ile aynı (self coinlerin hepsi alışta
+  satılamaz), A +10.877 / +9.234; aday 4 ve 5 (frenler) A +9.769 (3 zarar hf) | 0 0 +205 −81 +333 −35 | −241. Kötümser B: aday 1
+  +113, aday 4-5 +154. Ana yöntem B: +40 −48 +135 −232 −636. **Hiçbir adayda 14 hafta zararsız değil; Kas-Ara kârı ~$0-400.**
+  Karne 24 Aralık'tan itibaren satış kontrolüyle çıkar (`sellable_top15.parquet` veri dalında).
+- İşe yaramayanlar: havuz derinliği eşiği (Eylül'ün büyük kazananları sığ havuzlardaydı); erken çıkış 15-120 dk (hepsi daha kötü).
+- **Rug kalıpları** (V4 havuzuna ilk likiditeyi ekleyen, hook, ücret; zincirden): (1) "kendi likiditesi": coin kontratı likiditeyi
+  kendisi ekliyor, ücret %0,25, hook yok, havuz ~$3-5 bin, bildirim havuz açılışından 1-2 dk sonra, her coinde **yeni cüzdan** →
+  Eylül'ün asıl kazancı (seçimlerin %72'si 5x) ama 22 Eki'den beri %70-75'i boşaltıldı; 5 Kas −535'in nedeni (12 seçimin 5'i).
+  (2) 29 Eki haftası: PositionManager, hook yok, ücret 1 → 7/7 boşaltıldı. Cüzdan geçmişi işe yaramaz. "Kalıbın son 14 gündeki
+  rug oranı ≥ %50 ise alma": 5 Kas'ı artıya çeviriyor ama kazananları da kesiyor — en iyi %5 toplam 46.236 → 41.250 (Aralık'ın iki
+  zarar haftası kalıyor), en iyi %15 2.737 → 1.581 (zarar haftası 1 → 2). **Rug elemek "hiç zarar haftası" hedefini sağlamıyor**;
+  kazandıran ve rug çeken coinler aynı grup.
+- **Karar (kullanıcı, 22 Aralık, "her ikisi"):** (a) karnede aday bölümü "Pons dışı + sadece V4 + en iyi %15" (`scorecard.py
+  --only-v4`, `picks_top15.parquet`, `pool_depth_top15.parquet`); **bota alma ölçütü: 24 Aralık'tan 4 ileri hafta, kötümser dahil
+  hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz. (b) Seçim modeli zaman sırasıyla (her hafta sadece önceki
+  veriyle) yeniden eğitilip aynı ileri haftalarda yan yana ölçülecek; ihtimal uyumuna bakılacak.
+- **Yeniden eğitim (22 Aralık, sonuç):** sınavın modeli zaten her gün önceki bütün günlerle eğitiliyor; denenen: son 28 gün penceresi,
+  yarı ömrü 14 gün ağırlık, 5x etiketi (3 saatte 5x) + ağırlık, sadece Pons dışıyla eğitim (her gün yalnız o günden ≥ 6 saat önce
+  bilinen etiketlerle). Aynı sınavda (V4 + %15, 5 Kas | 12 Kas – 10 Ara): taban −535 | +247 +444 +228 +126 +156 · ağırlıklı −741 |
+  +185 +194 +629 −646 +230 · 5x etiketi −586 | −255 +176 −139 −916 +745 (kötümserde de aynı sıra). İhtimal uyumu (Pons dışı %15,
+  12 Kas – 16 Ara): taban tahmin %48 ↔ gerçek 2x %42, ağırlıklı %51 ↔ %44, 28 gün %60 ↔ %41, 5x etiketi %10 ↔ %9. **Ağırlık uyumu
+  biraz düzeltiyor ama seçimi iyileştirmiyor → model değiştirilmedi, karneye eklenmedi; aday tabanın modeliyle izleniyor.**
+
+
+<!-- ARSIV: DENETIM.md 10 Kasım 2026 -->
+# Eski denetim: Proje denetimi (10 Kasım 2026)
+
+Kapsam: 24 Eylül'den bugüne bütün çalışma (248 commit, `PROJE.md`, haftalık sınavlar, sunucu durumu). Amaç: neyi yanlış
+yaptık, neyi atladık, daha kârlı bir yola nasıl döneriz. Sayılar `PROJE.md`'deki ölçümlerden ve bugün yapılan iki kısa
+kontrolden (§5) geliyor.
+
+### 1. Kısa hüküm
+
+- **Elimizde gerçek bir sinyal var ama gerçek para ile hiç sınanmadı.** Yedi haftadır bütün kâr rakamları simülasyon.
+- **Sinyal küçük ve küçülüyor.** Görülmemiş beş haftada kasa haftada 1,57 → 1,92 → 1,37 → 0,91 → 1,31x (ortalama ~1,4x);
+  bu, işlem başına $10-40 ile ve her hafta $1.000'dan yeniden başlayan bir hesap. Tutar büyüdükçe kâr eriyor (§2.2).
+- **En büyük kayıp araştırmada değil, işletmede oldu:** bot 15 gün kör kaldı, kimse fark etmedi.
+- **Hedef ("haftada kasayı 2x") gerçekçi değildi** ve bizi bir ay boyunca yan yollara (pump.fun, tüm-pazar) sürükledi.
+- Önerilen yön: önce küçük parayla **gerçeklik testi**, sonra dürüst bir hedefle devam / bırak kararı; havuzu büyütmek
+  için elimizde duran **BNB verisine** bakmak; işletmeyi alarm ile sağlamlaştırmak; projeyi sadeleştirmek (§6).
+
+### 2. Yanlış gidenler (önem sırasıyla)
+
+### 2.1 Hiç gerçek işlem yapılmadı
+`/canli` hiç açılmadı ("henüz istediğimiz seviyede değiliz"). Sonuç: şu üç şeyi hâlâ bilmiyoruz ve hepsi kârı belirliyor:
+- Bildirimden sonra gerçekte kaç saniyede alabiliyorsunuz (simülasyon 30 sn varsayıyor; 60 sn üstü zararlıydı).
+- Fomo'nun gerçek komisyonu ve kayması (simülasyon: %0,5, en az $0,95, kayma tahmini — gerçek işlemle doğrulanmadı).
+- Günün kaç bildirimine yetişebiliyorsunuz (bildirimler günün her saatinde geliyor; kazancın çoğu birkaç coinden).
+
+Kâğıt test "seviyeye gelince açarız" diye bekletildi; ama seviye, ancak gerçek işlemle ölçülebilecek şeylere bağlı.
+
+### 2.2 Hedef ve ölçü yanıltıcıydı
+- "Haftada kasa 2x" bileşik olarak imkânsız bir hedef (yılda 2⁵²). Ölçümüz de bileşik değil: her hafta $1.000'dan başlıyor,
+  işlem başına kasanın %1-4'ü ($10-40). Yani "1,31x" ≈ **o hafta ~$300 kâr**, katlanarak büyüyen bir şey değil.
+- **Kapasite sınırı hiç hesaba katılmadı.** Seçilen coinlerin havuz derinliği ortanca ~$3.000 (dörtte biri $1.200'ün
+  altında). Bugünkü hesap (§5): 5x yapan bir seçimde net çarpan $20-40 tutarda ~4,3-4,4x, $100'da 3,9x, $250'de 2,9x,
+  $500'de 1,9x, $1.000'da zarar. → Strateji işlem başına ~$100-250'den fazlasını taşımıyor; **gerçekçi tavan haftada
+  birkaç yüz dolar**, o da bildirimlere 7/24 yetişilirse.
+- Bu tavan baştan konuşulsaydı "seviyeye gelmedi" diye beklemek yerine ya küçük parayla başlanır ya da proje daha erken
+  yeniden yönlendirilirdi.
+
+### 2.3 Pazar küçülürken aynı gölde kaldık
+Fomo'da 5. alıcıya ulaşan yeni coin: Eylül 2. hafta günde ~1.000 → Eylül sonu ~310 → 5-11 Ekim ~150 → Ekim sonu ~60-70 →
+Kasım başı 26-75. 3 saatte 5x yapanların oranı da %11 → %6. Araştırmanın Eylül sonucu (haftada ~3,1x) ile Ekim
+sınavları (~1,4x) arasındaki farkın büyük kısmı bu. Model iyileştirmeleri bu düşüşü telafi edemez.
+
+### 2.4 Kâr dar ve kırılgan bir kaynaktan geliyor
+- Kazanç "riskli" (pompala-çek) coinlerden: son sınavlarda riskli seçim işlem başı 1,2-1,8x, normal seçim 0,44-1,07x
+  (son hafta normal seçimler net zararda).
+- Haftada 7-13 coin 5x yapıyor; sonuç bunlara bağlı. "En iyi işlem hariç" her hafta 0,15-0,3 düşüyor. Beş haftalık örnek
+  bir kuralı ya da modeli ötekinden ayırmaya yetmiyor (ana ↔ holder, 15 dk kuralı, yan kural kararlarının hepsi gürültü
+  düzeyinde farklara dayanıyor).
+
+### 2.5 İşletme: kör uçuş
+- **Bot 26 Ekim – 10 Kasım arası kördü** (Fomo kontrat değiştirdi). Sorun 3 gün sonra bulundu, düzeltme 29 Ekim'de
+  hazırdı ama 12 gün kurulmadı. Kâğıt testin en değerli haftaları kayboldu.
+- Solana gece gönderimi 27 Ekim'den beri bozuktu; 14 gün fark edilmedi.
+- pump.fun günlük görevi 20 Ekim'den sonra hiç yeni sonuç üretmedi ama üç hafta her gün çalıştı (boşa kullanım);
+  "17 Ekim'de kâr yoksa kapat" kuralı 24 gün gecikti.
+- Kök neden: **botta alarm yok** ve otomatik görevlerin raporları sizin görmediğiniz oturumlara yazılıyor. Kararlar
+  (ana/holder) dört hafta üst üste soruldu, cevapsız kaldı — soru size ulaşmadı ya da anlaşılır sorulmadı.
+
+### 2.6 Canlı kâğıt test (planın 5. adımı) fiilen yürümedi
+`/karne` en son 9 Ekim'de değerlendirildi. Haftalık "final sınavı" botun kendi canlı seçimleri değil, zincir verisiyle
+araştırmanın tekrarı. 9 Ekim'de karne sınavdan düşüktü (1,06x ↔ 1,20-1,27x); botla araştırma arasındaki bu fark bir daha
+ölçülmedi.
+
+### 2.7 Dağılma
+- pump.fun: 3 Ekim'de öncelik, 9 Ekim'de beklet, aynı akşam yeniden aç, 10 Kasım'da kapat. ~1 ay veri toplama, günlük
+  görev, çok sayıda deneme → sonuç 1,00x.
+- Tüm-pazar kriterleri (B5): yarım veriyle kapatıldı.
+- Bu sırada **BNB verisi 3 Ekim'den beri toplanıyor ve hiç incelenmedi** (o gün Fomo'nun BNB işlem hızı Robinhood'un ~2
+  katıydı). Base'in geçmişi ücretsiz indirilebiliyor, hiç indirilmedi.
+
+### 2.8 Aşırı uyum ve aceleyle bota giren kurallar
+- 3 Ekim gecesi onlarca varyant aynı 22 günde karşılaştırıldı (belgede uyarı var); Eylül rakamları iyimser çıktı.
+- "Riskli seçimde 15 dk" kuralı iki haftalık veriyle bota kondu; sonraki dört sınavın ikisinde zararlı, birinde nötr.
+  Raporlarda yazıldı ama karar alınmadı; kural hâlâ botta.
+
+### 2.9 Ölçülmeden süren maliyetler
+- Haftalık yeniden eğitimin fayda sağladığı hiç sınanmadı (dondurulmuş model ↔ yeniden eğitilen). Her hafta 1,5-2 saatlik
+  oturum; en pahalı kısmı holder modelinin transfer indirmesi (~75 dk).
+- Holder modeli beş haftada ana modele üstünlük göstermedi (kasa ~4,4 ↔ ~4,9), ama her hafta eğitiliyor ve soruluyor.
+
+### 2.10 Belge ve iletişim
+`PROJE.md` 1.040 satır; açık işler tablosundaki satırlar paragraflarca uzun. Yeni oturumlar için pahalı, sizin için
+okunmaz. Kararlar çoğu zaman teknik dille soruldu ("ana ↔ holder").
+
+### 2.11 Güvenlik notu
+GitHub deposu **herkese açık**. İçinde sunucu IP'si, kullanıcı adı, bütün strateji ve veri var. Şifre/anahtar yok (token
+sadece sunucuda), ama deponun gizli yapılması düşünülmeli (gizli olursa sunucunun güncelleme ve veri gönderimi için
+token ayarı gerekir).
+
+### 3. Doğru yapılanlar (korunmalı)
+- Gelecek sızıntısı avı ve ölçüm kuralları (§6): sahte sonuçların çoğu yakalandı.
+- Çıkış değerinin zincirdeki gerçek fiyattan ölçülmesi (likidite çekilmesi = 0): "şimdiki kural kârlı" yanılgısını bozdu.
+- Görülmemiş günlerde haftalık sınav: Eylül iyimserliğini düzelten şey bu.
+- Kanıt yokken `/canli`'yi büyük parayla açmamak; kârsız işleri (pump.fun, B5) sonunda kapatmak.
+
+### 4. Atlananlar (özet)
+1. Küçük parayla gerçek işlem testi. 2. Kapasite / dolar cinsinden hedef. 3. Bot alarmı. 4. BNB ve Base incelemesi.
+5. Botun canlı seçimleri ↔ araştırma karşılaştırması. 6. Yeniden eğitimin ve holder modelinin fayda testi.
+7. 15 dk kuralının yeniden kararı. 8. Sadece riskli seçimlerle işlem yapmanın sınanması (riskliyi elemek sınandı, tersi
+sınanmadı).
+
+### 5. Bugün yapılan iki kontrol
+(Veri 3 Eylül – 12 Ekim, 22.570 an; walk-forward, 10 Eylül'den.)
+- **Modeli doğrudan "3 saatte 5x" etiketiyle eğitmek işe yaramıyor:** en iyi %5'te 5x oranı 2x modeliyle %23 / %23
+  (Eylül / Ekim), 5x modeliyle %25 / %22. Yani "yanlış hedefi öğretiyoruz" bir kaldıraç değil.
+- **Kapasite:** §2.2'deki tablo. Not: derinlik bildirim öncesi Fomo işlemlerinin fiyat etkisinden tahmin (kaba); 5x anında
+  havuz bir miktar daha derin olabilir, ama büyüklük sırası değişmez.
+
+### 6. Önerilen yol
+
+**Adım 1 — Gerçeklik testi (1-2 hafta, önce bu).** `/canli` açılır; sabit küçük tutarla (ör. $20-25) yetişebildiğiniz her
+bildirimde işlem yaparsınız, satışta botun "5x oldu / süre doldu" mesajına uyarsınız. Cüzdanınızın **açık adresini**
+(gizli anahtar değil) verirseniz gerçek alış/satışlarınızı zincirden okuyup simülasyonla yan yana koyarım: tepki süresi,
+gerçek masraf, yetişilen bildirim oranı, gerçek kâr. Beklenen maliyet: en kötü durumda birkaç on dolar.
+
+**Adım 2 — Dürüst hedef ve karar kapısı.** "Haftada 2x" yerine dolar hedefi (ör. "işlem başı $50 ile haftada net +$X").
+Gerçeklik testi simülasyonun belirgin altındaysa ya da bildirimlere yetişmek pratik değilse Robinhood'da elle işlem
+stratejisi bırakılır; tutuyorsa tutar kademeli artırılır (tavan ~$100-250/işlem).
+
+**Adım 3 — Havuzu büyüt: BNB'ye ilk bakış.** Elimizdeki 3-26 Ekim BNB verisiyle (yeni indirme yok) Robinhood'daki ilk
+sorular: günde kaç yeni coin 5. alıcıya ulaşıyor, 2x / 5x oranı, havuz derinliği. Robinhood'dan büyük ve derinse aynı
+yöntem oraya taşınır; değilse BNB toplayıcı da kapatılır.
+
+**Adım 4 — İşletme.** Bota alarm: 30 dk Fomo işlemi görmezse Telegram'a "⚠️ veri gelmiyor". Haftalık görevin raporu
+kısa ve bildirimle (telefon / e-posta) size ulaşsın.
+
+**Adım 5 — Sadeleştir.** Holder modelini kaldır (haftalık eğitim ~yarıya iner); 15 dk kuralına karar ver (öneri: kaldır,
+herkes 3 saat); yeniden eğitimi iki haftada bire indir ya da dondurulmuş modelle bir kez karşılaştır; `PROJE.md`'yi
+kısalt (güncel durum + kararlar öne, tarihçe arşive).
+
+Sıra önerisi: 4 (yarım günlük iş, her şeyin sigortası) → 1 ile aynı anda 3 → 2 → 5.
+
