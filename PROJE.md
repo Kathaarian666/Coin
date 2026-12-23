@@ -24,6 +24,8 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   Gerçek kâr sadece **24 Eyl – 28 Eki**; 10-23 Eylül zararda; **29 Ekim'den beri 7 haftada −$910**. Tablo §4.16c.
 - **Neden (§4.16e, denetim):** pazar küçüldü (satılabilen 5x coin haftada 538 → 1-8); 3 Aralık'tan beri V2 rug dalgası; model
   satılamayan coinlere yöneliyor (etiket alımlarla ölçülüyor; Pons dışı seçimlerin %21-75'i alışta satılamaz).
+- **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
+  artmadı; Kas-Ara yine zararda) → model aynı.
 - **Adaylar (22 Aralık, §4.16f):** düzeltilmiş hesapta hiçbiri zararsız değil (Kas-Ara ~$0-400). 24 Aralık'tan itibaren karne satış
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
 - **Bot:** veri topluyor ve kâğıt test yapıyor; `/canli` kapalı. Kâğıt testin `/karne`'si satış kontrolü yapmıyor (şişik). Yeni bot
@@ -60,8 +62,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
-| Geçmiş haftaların sonucu çalıştırmadan çalıştırmaya değişiyor: ince haftalarda $60-400 (`DENETIM.md` §4) | açık soru, nedeni incelenmedi |
-| Model etiketi satılamayan coinleri kazanan sayıyor; "2x ve satılabilir" etiketiyle zaman sırasıyla yeniden eğitim (`DENETIM.md` §7; kullanıcı 23 Aralık "ok") | **sürüyor** |
+| Geçmiş haftaların sonucu çalıştırmadan çalıştırmaya değişiyor (ince haftalarda $60-400). Muhtemel neden bulundu (§4.16g): modelin erken durdurması doğrulama payını rastgele seçiyor, sadece tohum değişince seçimlerin %25'i değişiyor. Modeli kararlı yapmak (erken durdurma kapalı ya da birkaç tohumun ortalaması) karnenin modelini değiştirir | öneri, kullanıcıyla konuşulacak |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
@@ -233,7 +234,31 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 - **Karar (kullanıcı, 22 Aralık, "her ikisi"):** (a) adaylar karnede; **bota alma ölçütü: 24 Aralık'tan 4 ileri hafta, kötümser dahil
   hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz. (b) Model zaman sırasıyla yeniden eğitilip yan yana ölçüldü:
   28 gün penceresi, 14 gün yarı ömür, 5x etiketi, sadece Pons dışı — hiçbiri seçimi iyileştirmedi (şişik sınavla) → **model değiştirilmedi**.
-  Satılabilirliği hesaba katan etiket denenmedi (§0).
+  Satılabilirliği hesaba katan etiket 23 Aralık'ta denendi, iyileştirmedi (§4.16g).
+
+### 4.16g "2x ve satılabilir" etiketi (23 Aralık, kullanıcı "ok")
+- **Etiket:** 2x (iki ardışık alım) **ve** 2x anından sonra en az bir Fomo satışı; ikisi de eğitim günü başlamadan bilinen (sızıntı yok).
+  Aynı 20 kriter ve ayarlar, 10 Eylül'den walk-forward, en iyi %5. Betikler ve çıktılar `/mnt/project-files/denetim/etiket/`.
+- 2x'lerin %95'inde sonradan Fomo satışı var: etiket az değişiyor, seçim çok. Pons dışı seçim 387 → 230; alışta satılamayan
+  118 (%30) → 16 (%7).
+- **Düzeltilmiş sınav** (ölçülen derinlik + ücret + satış kontrolü, aynı hafta sınırları; sınırsız kasa, parantezde 29 Ekim'den):
+
+| | Eski etiket (bugünkü model) | Yeni etiket |
+|---|---|---|
+| Ana yöntem (Pons dışı + yan kural) | +9.526 (−820), geçen 5, zarar haftası 6 | +2.539 (−1.124), geçen 4, zarar 8 |
+| Ana yöntem kötümser | +7.471 (−1.017) | +1.268 (−1.221) |
+| Eski yöntem (hepsi, 5x) | +16.846 (−184), geçen 7/14 | +6.161 (−981), geçen 5/14 |
+| İşlem başı (5x kuralı) Pons dışı / Pons | +$25 / +$21 | +$6 / +$8 |
+
+- **Neden:** yeni model Pons dışında daha temiz ama daha az Pons dışı coin seçiyor (alınan Pons dışı seçimde 3 saatte 5x 50 → 27),
+  yerine daha zayıf Pons coinleri alıyor (490 → 622 işlem).
+- **İkinci göz:** (1) zincirsiz ölçü, 4 farklı tohum (3 saatte 5x ve sonrasında Fomo satışı): iki etiket aynı, ~%14 (Pons dışı %8-11 ↔
+  %11-13, Pons %17-18 ↔ %14-15). Yeni etiket daha iyi değil; sınavdaki farkın bir kısmı modelin kendi rastgeleliği olabilir.
+  (2) Rastgelelik: HistGradientBoosting 10 bin satırdan sonra erken durdurma açıyor ve %10 doğrulama payını rastgele seçiyor; sadece
+  tohum değişince seçimlerin %25'i değişiyor. Erken durdurma kapalıyken aynı veri aynı seçimi veriyor, ama satırların %0,2'si
+  çıkınca yine %19'u değişiyor (en iyi %5 sınırı hassas). Karneden karneye kaymanın muhtemel nedeni bu (§0). Tek çalıştırmalık
+  model karşılaştırmaları bu yüzden zayıf.
+- **Karar:** model değişmedi.
 
 ## 5. Denenip bırakılanlar (neden)
 
@@ -253,6 +278,7 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 | BNB (Ekim – Kasım) | Gerçek derinlikle sınavı geçemedi → bırakıldı, toplayıcı kapalı (§4.17) |
 | 15 dk riskli kuralı (Ekim – Kasım) | Sınavda 7/8 → 6/8 → kaldırıldı (§4.16d) |
 | Haftalık yeniden eğitim ve ana ↔ holder karşılaştırması | Faydası gösterilemedi → 11 Kasım'da bırakıldı |
+| "2x ve satılabilir" etiketi (23 Aralık) | Honeypot seçimi azaldı, satılabilir kazanan artmadı; düzeltilmiş sınavda daha kötü → model değişmedi (§4.16g) |
 
 ## 6. Ölçüm kuralları (her biri bir kez sahte sonuç üretti)
 

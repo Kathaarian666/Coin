@@ -150,10 +150,12 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 1. ~~Karne V2/V3/havuzu bilinmeyen seçimlerde satış kontrolü yapmıyor~~ **yapıldı (23 Aralık):** `sell_check.py` bu seçimlere
    transfer testi uyguluyor, karne 24 Aralık'tan ana yöntemin bütün Pons dışı seçimlerini kontrol ediyor (`sellable_top5.parquet`).
    Gerçek veride bu denetimin sonucuyla 367/367 aynı.
-2. **Model etiketi satılamayan coinleri kazanan sayıyor.** "2x ve satılabilir" etiketiyle (zaman sırasıyla) yeniden eğitim denenmedi.
+2. ~~Model etiketi satılamayan coinleri kazanan sayıyor~~ **denendi (23 Aralık, `PROJE.md` §4.16g):** "2x ve satılabilir" etiketi
+   honeypot seçimini azalttı ama satılabilir kazananı artırmadı; düzeltilmiş sınavda daha kötü, model değişmedi.
 3. Zincirde satılabilir görünüp Fomo'da kimsenin satmadığı coinler (§2): gerçekte satılabilir miydi.
 4. Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor → bottaki karne de şişik.
-5. Karneden karneye kayma (§4): nedeni incelenmedi.
+5. Karneden karneye kayma (§4): muhtemel neden modelin erken durdurmasındaki rastgele doğrulama payı (`PROJE.md` §4.16g);
+   düzeltmek karnenin modelini değiştirir, kullanıcı kararı.
 6. 22 Aralık öncesi §4.16f analizleri düzeltilmiş veriyle tekrarlanmadı.
 7. 17-21 Aralık ana yöntem: seçim dosyası 15 Aralık'ta bitiyor; 24 Aralık karnesinde çıkacak.
 
