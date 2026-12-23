@@ -20,6 +20,7 @@ import glob
 import json
 import sqlite3
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -128,12 +129,15 @@ def main():
     ids = {a.lower(): i for i, a in db.execute("SELECT id, addr FROM names WHERE kind = 'token'")}
     b = np.array(db.execute("SELECT block, ts FROM trades WHERE rowid % 997 = 0 ORDER BY block").fetchall())
 
+    db_lock = threading.Lock()
+
     def one(r):
         key, to, checked = target(r.venue_buy, bool(getattr(r, "pons", False)), keys)
         if not checked or r.coin not in ids:
             return {"coin": r.coin, "ts": r.ts, "buy": "yok", "sale5": "yok", "sale": "yok"}
-        tr = db.execute("SELECT t.block, t.usd, t.amount, n.addr FROM trades t JOIN names n ON n.id = t.trader "
-                        "WHERE t.token = ? AND t.side = 1 AND t.ts <= ? ORDER BY t.ts", (ids[r.coin], r.t_in)).fetchall()
+        with db_lock:  # one connection, 4 threads: unguarded use fails at random (sqlite "API misuse")
+            tr = db.execute("SELECT t.block, t.usd, t.amount, n.addr FROM trades t JOIN names n ON n.id = t.trader "
+                            "WHERE t.token = ? AND t.side = 1 AND t.ts <= ? ORDER BY t.ts", (ids[r.coin], r.t_in)).fetchall()
         holders = list(dict.fromkeys(w.lower() for _, _, _, w in reversed(tr)))[:5]
         p_in = [u / a for _, u, a, _ in tr if u and a][-1]
         ours = int(0.98 * r.stake / p_in)
