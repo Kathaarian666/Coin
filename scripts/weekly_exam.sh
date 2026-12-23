@@ -6,7 +6,7 @@
 # Adımlar: araştırma venv'i → veri dalı (kısmi klon, /tmp/veri) → fomo.db (parquet arşivi + robinhood/ günleri, arz,
 # Pons lansmanları) → veri sağlığı (son 14 günün günlük işlem sayısı) → winner_study → profit_study (5. alıcı, 2x
 # modeli, walk-forward, en iyi %5) → scorecard --fetch (zincir olayları) → pool_depth (zincirden derinlik + ücret) →
-# karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, likidite kimde, §4.16f). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
+# karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, likidite kimde, §4.16f; satış kontrolü: §6 kural 11). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
 # (her hafta üzerine yazılır: seçimler, zincir olayları, derinlik) ve arastirma/haftalik/karne_<gün>.txt.
 # Zincir RPC'si gerekir (rpc.mainnet.chain.robinhood.com / robinhood.drpc.org). veri dalına push en sonda, ayrı:
 #   PUSH=1 bash scripts/weekly_exam.sh
@@ -121,16 +121,28 @@ fi
 SC=""
 [ -f sellable_top15.parquet ] && SC="--sellable sellable_top15.parquet"
 
-log "karne"
+log "satış kontrolü, ana karnenin seçimleri (V4: yukarıdaki sonuç, yeni olanlar botun simülasyonuyla; V2/V3/havuzu bilinmeyen: transfer testi; DENETIM.md §7)"
 K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
+S5R="sellable_top15.parquet"
+if [ -f sellable_top5.parquet ]; then cp sellable_top5.parquet sellable5_onceki.parquet
+elif [ -f "$VERI/arastirma/haftalik/sellable_top5.parquet" ]; then
+  cp "$VERI/arastirma/haftalik/sellable_top5.parquet" sellable5_onceki.parquet
+fi
+[ -f sellable5_onceki.parquet ] && S5R="$S5R,sellable5_onceki.parquet"
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --dump satis_dump5.parquet > /dev/null || true
+"$PY" "$REPO/scripts/sell_check.py" fomo.db satis_dump5.parquet pool_depth.parquet "$MR" sellable_top5.parquet --reuse "$S5R" || true
+SC5="$SC"  # ana karne (bütün seçimler): yeni kontrol çalışmazsa eski dosya
+[ -f sellable_top5.parquet ] && SC5="--sellable sellable_top5.parquet"
+
+log "karne"
 {
   echo "# Haftalık karne $TODAY (scripts/weekly_exam.sh; ölçülen derinlik + havuz ücreti, PROJE.md §4.16b)"
   echo "## ANA YÖNTEM (kullanıcı, 11 Kasım): sadece Pons dışı seçimler + yan kural = aşağıda İKİNCİ blok"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --dump karne_dump.parquet
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC5 picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --dump karne_dump.parquet
   echo; echo "## Ana yöntem kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --depth-scale 0.5 --delay 30
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC5 picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --depth-scale 0.5 --delay 30
   echo; echo "## Aday kural (17 Aralık, §4.16e): ana yöntem, Uniswap V2 havuzlu coin alınmaz (ikinci blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC5 picks_top5.parquet events_top5.jsonl.gz $K --only-pons 0 --no-v2
   K15="--depth pool_depth_top15.parquet --fees pool_depth_top15.parquet --v4-fee-floor 0.0148 --top 0.15 --only-pons 0 --only-v4 --anchor-from picks_top5.parquet"
   echo; echo "## Aday kural (21 Aralık, §4.16f): Pons dışı, sadece Uniswap V4 havuzlu, en iyi %15 (ikinci blok; bota alma ölçütü: 4 ileri hafta, kötümser dahil hiç zarar haftası yok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
@@ -154,7 +166,7 @@ K="--depth pool_depth.parquet --fees pool_depth.parquet --v4-fee-floor 0.0148"
   echo; echo "## Aday kural 3 kötümser (ikinci blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)"
-  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top5.parquet events_top5.jsonl.gz $K
+  "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC5 picks_top5.parquet events_top5.jsonl.gz $K
 } | tee "karne_$TODAY.txt"
 
 if [ "${PUSH:-0}" = 1 ]; then
@@ -162,7 +174,7 @@ if [ "${PUSH:-0}" = 1 ]; then
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
   cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
-  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
+  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
   git -C "$VERI" add -A arastirma/haftalik
   git -C "$VERI" commit -q -m "Haftalık karne $TODAY (scripts/weekly_exam.sh)"
   for i in 1 2 3 4; do git -C "$VERI" push origin HEAD:veri && break; sleep $((2 ** i)); done

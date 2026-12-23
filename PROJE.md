@@ -61,8 +61,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
 | Geçmiş haftaların sonucu çalıştırmadan çalıştırmaya değişiyor: ince haftalarda $60-400 (`DENETIM.md` §4) | açık soru, nedeni incelenmedi |
-| Karne V2/V3/havuzu bilinmeyen seçimlerde satış kontrolü yapmıyor (`sell_check.py` sadece V4; geçmişte 63/63 satılabilirdi). Transfer testi hazır: `/mnt/project-files/denetim/betikler/sell_nonv4.py` (`DENETIM.md` §7) | öneri, kullanıcıyla konuşulacak |
-| Model etiketi satılamayan coinleri kazanan sayıyor; "2x ve satılabilir" etiketiyle zaman sırasıyla yeniden eğitim denenmedi (`DENETIM.md` §7) | öneri, kullanıcıyla konuşulacak |
+| Model etiketi satılamayan coinleri kazanan sayıyor; "2x ve satılabilir" etiketiyle zaman sırasıyla yeniden eğitim (`DENETIM.md` §7; kullanıcı 23 Aralık "ok") | **sürüyor** |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
@@ -133,7 +132,8 @@ rakamları); "geçerli" = bu hatadan etkilenmiyor ya da düzeltilmiş ölçümle
 Her Perşembe görev `PUSH=1 bash scripts/weekly_exam.sh` çalıştırır (~1 saat; zincir RPC'si gerekir): `veri` dalından fomo.db
 (parquet arşivi + `robinhood/` günleri) → son 14 günün günlük işlem sayısı (birden düşüş = bot kör) → `winner_study` (3 Eylül'den)
 → `profit_study` (10 Eylül'den walk-forward, 5. alıcı, 2x modeli, en iyi %5) → `scorecard --fetch` → `pool_depth --reuse` →
-`lp_control.py` → `v4_chain.py` → `sell_check.py` (satış kontrolü, sadece V4 seçimleri) → karne (başlık varyantı: ölçülen derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Kalıcı dosyalar
+`lp_control.py` → `v4_chain.py` → `sell_check.py` (satış kontrolü: aday seçimleri, sonra ana karnenin bütün Pons dışı seçimleri;
+V4 botun simülasyonuyla, V2/V3/havuzu bilinmeyen transfer testiyle, 24 Aralık'tan; Pons kontrol edilmez) → karne (başlık varyantı: ölçülen derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Kalıcı dosyalar
 `veri` dalında `arastirma/haftalik/` (seçimler, zincir olayları, derinlik; her hafta üzerine yazılır) + `karne_<gün>.txt`.
 Geçmiş haftaların seçimleri karneden karneye biraz değişiyor (ince haftalarda $60-400; nedeni incelenmedi, §0).
 
@@ -308,7 +308,7 @@ Ortamı kurma: yukarıda "Araştırma ortamını kurmak". Elle yeni gün: `fomo_
 | **Standart sınav** | `scorecard.py` | Kullanıcının test ölçütü: haftalık kasa, sabit tutar, alış gecikmesi, dolar hedefi; her yöntem bununla ölçülür (§4.16) |
 | **Standart sınav** | `pool_depth.py` | Seçimlerin havuz derinliği + ücreti zincirden (§4.16b); `--reuse` eski ölçümü kullanır, sadece yeni seçimler ölçülür |
 | **Standart sınav** | `risk_flags.py` | Botun rug bayrağı (son havuzun hook'u + bugünkü `owner()`) seçimler için → `scorecard.py --risky` (§4.16d) |
-| **Standart sınav** | `sell_check.py` | Satış kontrolü: botun V4 satış simülasyonu alış / 5x / satış bloğunda → `scorecard.py --sellable` (§6 kural 11). V2/V3 seçimlerini kapsamaz |
+| **Standart sınav** | `sell_check.py` | Satış kontrolü alış / 5x / satış bloğunda → `scorecard.py --sellable` (§6 kural 11): V4 botun satış simülasyonu, V2/V3/havuzu bilinmeyen Pons dışı seçimler transfer testi (Fomo executor'a ve havuza transfer; geçmişte 14/14 bot simülasyonuyla aynı, `DENETIM.md` §7) |
 | **Standart sınav** | `lp_control.py` | V4 likiditesi kimde (alış anına kadar) → `scorecard.py --ctrl` (§4.16f aday 2-3) |
 | **Standart sınav** | `v4_chain.py` | Bütün Robinhood V4 havuzlarının özeti zincirden → zincir geneli fren `--market-rug`; havuz anahtarları `sell_check.py`'ye |
 | **Haftalık görev** | `weekly_exam.sh` | Sınavın tamamı tek komutla (veri → seçimler → zincir olayları → derinlik → karne; `PUSH=1` `veri` dalına `arastirma/haftalik/`), §4.16c |

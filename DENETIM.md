@@ -147,8 +147,9 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 
 ## 7. Açık kalanlar
 
-1. **Karne V2/V3/havuzu bilinmeyen seçimlerde satış kontrolü yapmıyor** (`sell_check.py` sadece V4). Geçmişte 63/63 satılabilirdi,
-   ama yeni bir tuzak türü gelirse karne yine şişer. Transfer testi `/mnt/project-files/denetim/betikler/sell_nonv4.py`'de hazır.
+1. ~~Karne V2/V3/havuzu bilinmeyen seçimlerde satış kontrolü yapmıyor~~ **yapıldı (23 Aralık):** `sell_check.py` bu seçimlere
+   transfer testi uyguluyor, karne 24 Aralık'tan ana yöntemin bütün Pons dışı seçimlerini kontrol ediyor (`sellable_top5.parquet`).
+   Gerçek veride bu denetimin sonucuyla 367/367 aynı.
 2. **Model etiketi satılamayan coinleri kazanan sayıyor.** "2x ve satılabilir" etiketiyle (zaman sırasıyla) yeniden eğitim denenmedi.
 3. Zincirde satılabilir görünüp Fomo'da kimsenin satmadığı coinler (§2): gerçekte satılabilir miydi.
 4. Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor → bottaki karne de şişik.
