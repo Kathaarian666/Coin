@@ -55,6 +55,10 @@ EOF
 
 if [ ! -f winners.parquet ]; then
   log "winner_study (RAM ~7 GB)"
+  # 24 Aralık: 8 GB'lık oturumda bellek yetmedi (süreç öldürüldü); takas alanı yoksa aç (sonucu değiştirmez, ~5 dk yavaşlatır)
+  if [ "$(id -u)" = 0 ] && [ "$(awk '/^SwapTotal/ {print $2}' /proc/meminfo)" = 0 ]; then
+    { fallocate -l 12G "$W/swap" && chmod 600 "$W/swap" && mkswap "$W/swap" && swapon "$W/swap"; } > /dev/null || echo "  (takas alanı açılamadı)"
+  fi
   "$PY" "$REPO/scripts/winner_study.py" fomo.db winners.parquet 2026-09-03 "$TODAY"
 fi
 

@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 23 Aralık 2026 (geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti; son sınav 17 Aralık). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
+Son güncelleme: 24 Aralık 2026 (son sınav 24 Aralık; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
 sıradaki işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda okunması gerekmez.
 
 **Bu belgeyi kısa tut:** eskiyen durum ve haftalık notlar arşive taşınır, burada bir satırlık sonuç kalır. Biten iş §0'dan silinir.
@@ -21,7 +21,9 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   (5x'te yarısını sat, kalanını 10 dk sonra; 5x gelmezse 3 saatte hepsini). Eski yöntem (hepsi, 5x'te sat) sadece kıyas için.
 - **Denetim (23 Aralık, `DENETIM.md`):** 22 Aralık'a kadar sınav satılamayan (honeypot) coinleri satılmış sayıyordu. Düzeltilmiş
   sınavla ana yöntem 14 haftada **+$8.790** (yayınlanan +$44.370; kârın ~%80'i satılamayan coinlerden), tam haftalar **5/13**.
-  Gerçek kâr sadece **24 Eyl – 28 Eki**; 10-23 Eylül zararda; **29 Ekim'den beri 7 haftada −$910**. Tablo §4.16c.
+  Gerçek kâr sadece **24 Eyl – 28 Eki**; 10-23 Eylül zararda. Tablo §4.16c.
+- **Son sınav (24 Aralık, ilk satış kontrollü karne):** 17 Aralık haftası **+$341, KALDI** (en iyi işlem hariç −$130, kötümser +$218;
+  10 seçim, 5'i alışta satılamaz). Kârın hepsi tek 5x'ten. Tam haftalar **5/14**; 29 Ekim'den beri 8 haftada **−$569**, hiçbiri geçmedi.
 - **Neden (§4.16e, denetim):** pazar küçüldü (satılabilen 5x coin haftada 538 → 1-8); 3 Aralık'tan beri V2 rug dalgası; model
   satılamayan coinlere yöneliyor (etiket alımlarla ölçülüyor; Pons dışı seçimlerin %21-75'i alışta satılamaz).
 - **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
@@ -142,7 +144,8 @@ Hafta sınırları ilk seçimden (10 Eylül 00:17 UTC) 7'şer gün; haftalık es
 **24 Aralık'tan itibaren karne satış kontrollü** (`--sellable`, §4.16f): yeni haftalar doğrudan karnenin ana bloğundan yazılır.
 
 Ana yöntem tablosu (23 Aralık denetimi, `DENETIM.md` §2: 17 Aralık seçimleri, satış kontrolü + 3 saat çıkışı havuzdan; "yayınlanan" =
-satış kontrolü olmadan, şişik). Tam haftalar **ana 5/13 · eski yöntem 6/14** (yayınlanan 7/14 · 10/14; 12 Kas haftasında ana yöntemde işlem yok, sayılmadı):
+satış kontrolü olmadan, şişik; 17 Ara satırı 24 Aralık karnesinden). Tam haftalar **ana 5/14 · eski yöntem 6/15** (12 Kas haftasında ana yöntemde
+işlem yok, sayılmadı; yayınlanan 17 Aralık'a kadar 7/14 · 10/14):
 
 | Hafta | Pons dışı seçim (alışta satılamaz) | **Ana: Pons dışı + yan** (en iyi hariç) | Ana kötümser | Eski yöntem (hepsi, 5x) | Yayınlanan ana | Sonuç (ana) |
 |---|---|---|---|---|---|---|
@@ -160,7 +163,14 @@ satış kontrolü olmadan, şişik). Tam haftalar **ana 5/13 · eski yöntem 6/1
 | 26 Kas | 11 (9) | +135 (−47) | +123 | +438 | +439 | kaldı |
 | 3 Ara | 9 (6) | −232 (−190) | −239 | −232 | −306 | kaldı |
 | 10 Ara | 11 (2) | **−636 (−701)** | −659 | −730 | −684 | **kaldı** |
-| 17 Ara (yarım) | — | seçim dosyası 15 Aralık'ta bitiyor → 24 Aralık karnesinde | | | | — |
+| 17 Ara | 10 (5) | **+341 (−130)** | +218 | +255 | — | **kaldı** |
+
+**Eğilim (24 Aralık):** son 4 hafta +135 / −232 / −636 / +341 = toplam −$392, dördü de kaldı. 17 Ara haftası artıda, ama 5 işlemin 4'ü
+zararda; kâr tek coinden (`0x42e4c3f2…`, +$471; Fomo'da 276 cüzdan satmış, satılabilirliği gerçek). 24 Aralık'ta başlayan hafta 31 Aralık
+karnesinde. Aynı karnede eski haftalar yine biraz kaydı (10 Ara −697, 17 Eyl −132; ana yöntemde geçti/kaldı aynı, eski yöntemde 19 Kas
++553 ile geçer göründü; neden §4.16g).
+Adaylar, 17 Ara haftası (bota alma ölçütünün 4 haftası 24 Aralık'ta başlıyor, bu hafta sayılmaz): aday 1-5'in hepsi +29, kötümser −124
+(14 işlem, frenler hiç basmadı); V2'siz +341 (o hafta V2 seçimi yok).
 
 ¹ Kasa ilk günlerin kayıplarıyla bitiyor; sınırsız kasayla ana 10 Eyl −1.863, eski 17 Eyl −327. Zincirde satılabilir görünüp Fomo'da
 kimsenin satmadığı kazananlar da çıkarılırsa ana yöntem 14 hafta +$2.018 (`DENETIM.md` §2).
