@@ -192,8 +192,9 @@ def main():
     top, delay = arg("--top", 0.05), arg("--delay", 10)
     stake, bank0, target = arg("--stake", 100.0), arg("--bank", 1000.0), arg("--target", 500.0)
     db = sqlite3.connect(args[0])
-    picks = pd.read_parquet(args[1]).sort_values("ts")
+    picks = pd.read_parquet(args[1])
     picks["coin"] = picks.coin.str.lower()
+    picks = picks.sort_values(["ts", "coin"], kind="mergesort")  # stable: same input, same order
     picks = picks[picks.pct >= 1 - top]
     anchor = picks.ts.min()  # weeks start here, also when a filter below drops the first pick (same weeks to compare)
     if "--anchor-from" in sys.argv:  # the weeks of another karne (the main one: picks_top5's first pick), not this file's

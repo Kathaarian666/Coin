@@ -179,7 +179,9 @@ if [ "${PUSH:-0}" = 1 ]; then
   mkdir -p "$H"
   cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
   for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
-  git -C "$VERI" add -A arastirma/haftalik
+  # arz kalıcı (PROJE.md §4.16h): veri dalındaki değer hiç değişmez, sadece yeni coinler eklenir; sonraki karneler aynısını okur
+  "$PY" "$REPO/scripts/supply_keep.py" fomo.db "$VERI/supply.parquet" || true
+  git -C "$VERI" add -A arastirma/haftalik supply.parquet
   git -C "$VERI" commit -q -m "Haftalık karne $TODAY (scripts/weekly_exam.sh)"
   for i in 1 2 3 4; do git -C "$VERI" push origin HEAD:veri && break; sleep $((2 ** i)); done
 fi

@@ -2,7 +2,10 @@
 
   python scripts/pons_launches.py <trades.db> [<days before the first trade>=14] [--all]
 
-Table `launches(token, curve, launcher, block, ts)`; ts is interpolated from the trades' block times.
+Table `launches(token, curve, launcher, block, ts)`; ts is interpolated from the trades' block times. Launches before the
+first trade (the days before) are interpolated between real block times read once per STEP (eth_getBlockByNumber),
+not extrapolated from a line fitted to all trades: that line moved with every new day of data (~1 h for these
+launches between two weekly runs), so the same coin got another launch age (PROJE.md §4.16h).
 Continues after the last launch already in the table (new days); --all downloads the whole span again.
 """
 
@@ -43,6 +46,30 @@ def get_logs(lo, hi):
     raise RuntimeError(f"{lo}-{hi} failed")
 
 
+def block_time(block):
+    """The block's own timestamp (s); fixed forever, so every run gets the same value."""
+    body = {"jsonrpc": "2.0", "id": 1, "method": "eth_getBlockByNumber", "params": [hex(block), False]}
+    for attempt in range(8):
+        try:
+            req = urllib.request.Request(URL, json.dumps(body).encode(),
+                                         {"content-type": "application/json", "user-agent": "curl/8.0"})
+            res = json.load(urllib.request.urlopen(req, timeout=60))
+            return float(int(res["result"]["timestamp"], 16))
+        except Exception as exc:
+            print("retry", exc, flush=True)
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"block {block} time failed")
+
+
+def anchored(sample, lo, step, get=block_time):
+    """The trades' (block, ts) sample with real block times every `step` blocks from lo up to its first block in front."""
+    first = int(sample[0, 0])
+    if lo >= first:
+        return sample
+    pts = np.array([(b, get(b)) for b in range(lo, first, step)], float)
+    return np.vstack([pts, sample])
+
+
 def main():
     db = sqlite3.connect(sys.argv[1])
     args = [a for a in sys.argv[2:] if not a.startswith("--")]
@@ -54,6 +81,7 @@ def main():
     last = db.execute("SELECT MAX(block) FROM launches").fetchone()[0]
     if last and "--all" not in sys.argv:
         lo = max(lo, last - 1000)
+    sample = anchored(sample, lo, STEP)
     t0 = time.time()
     for start in range(lo, hi + 1, STEP):
         rows = []

@@ -3,6 +3,9 @@
   python scripts/fomo_supply.py <trades.db>
 
 FDV = price (USD per raw unit) x raw supply, whatever the decimals.
+totalSupply is read at the coin's first Fomo buy block (dRPC serves old state), not at "latest": the latest value moved
+between runs (mints / burns, ~0.5 % of coins in two days) and was a little future knowledge (PROJE.md §4.16h). The weekly
+exam keeps the table in the veri branch's supply.parquet, so every later run reuses the same values.
 """
 
 import json
@@ -16,12 +19,15 @@ URLS = ["https://robinhood.drpc.org", "https://rpc.mainnet.chain.robinhood.com"]
 TOTAL_SUPPLY = "0x18160ddd"
 
 
-def one(addr):
-    """totalSupply over dRPC (its free tier refuses batched eth_calls, the public node is busy with log downloads)."""
-    body = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": addr, "data": TOTAL_SUPPLY}, "latest"]}
+def one(call):
+    """totalSupply over dRPC (its free tier refuses batched eth_calls, the public node is busy with log downloads).
+    call = address (latest state) or (address, block); an old block only on dRPC (the public node has no old state)."""
+    addr, block = (call, None) if isinstance(call, str) else call
+    tag = "latest" if block is None else hex(int(block))
+    body = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": addr, "data": TOTAL_SUPPLY}, tag]}
     for attempt in range(6):
         try:
-            req = urllib.request.Request(URLS[attempt % 2], json.dumps(body).encode(),
+            req = urllib.request.Request(URLS[attempt % 2 if block is None else 0], json.dumps(body).encode(),
                                          {"content-type": "application/json", "user-agent": "curl/8.0"})
             res = json.load(urllib.request.urlopen(req, timeout=60))
             if "error" in res and "revert" not in str(res["error"]).lower():
@@ -44,14 +50,14 @@ def main():
     have = {a for (a,) in db.execute("SELECT addr FROM supply")}
     # every coin that reaches an alert moment (3 distinct buyers). Not "20 trades in total": whether a coin trades on
     # is future knowledge, and a missing FDV would then tell the model the coin dies (found 2 Oct)
-    todo = [a for (a,) in db.execute(
-        "SELECT n.addr FROM names n JOIN (SELECT token, COUNT(DISTINCT trader) c FROM trades WHERE side = 1 "
-        "GROUP BY token) t ON t.token = n.id WHERE n.kind = 'token' AND t.c >= 3") if a not in have]
+    todo = [(a, b) for a, b in db.execute(
+        "SELECT n.addr, t.b FROM names n JOIN (SELECT token, COUNT(DISTINCT trader) c, MIN(block) b FROM trades "
+        "WHERE side = 1 GROUP BY token) t ON t.token = n.id WHERE n.kind = 'token' AND t.c >= 3") if a not in have]
     for k in range(0, len(todo), 50):
         chunk = todo[k:k + 50]
         res = batch(chunk)
         rows = []
-        for i, addr in enumerate(chunk):
+        for i, (addr, _) in enumerate(chunk):
             if i not in res:
                 continue  # refused: not stored, asked again on the next run
             value = res[i]

@@ -88,7 +88,7 @@ def main():
     db = sqlite3.connect(sys.argv[1], timeout=300)
     cut = pd.Timestamp(sys.argv[3] if len(sys.argv) > 3 else "2026-09-10").value / 1e9
     k = int(sys.argv[4]) if len(sys.argv) > 4 else 3  # angle C: a later moment (5th / 10th buyer; 0 = second waves)
-    df = rise_study.load(sys.argv[2], None, k).sort_values("ts").reset_index(drop=True)
+    df = rise_study.ordered(rise_study.load(sys.argv[2], None, k))  # stable: same rows, same order (§4.16h)
     df["key"] = df.coin + "@" + df.ts.astype(str)  # a coin can have several moments (second waves)
     cols = [c for c in rise_study.CHOSEN if c in df]
     print(f"{len(df)} coin, {len(cols)} kriter; işlem sonuçları hesaplanıyor...", flush=True)
@@ -132,7 +132,7 @@ def main():
         days = res.day.nunique()
         print(f"== Model: {m}  ({days} test günü)")
         for bar in BARS:
-            sel = res[res.pct >= 1 - bar].sort_values("ts")
+            sel = res[res.pct >= 1 - bar].sort_values(["ts", "coin"], kind="mergesort")
             if len(sel) < 5:
                 continue
             alerts = []

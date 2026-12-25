@@ -283,8 +283,9 @@ def main():
     args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and sys.argv[i] not in flags]
     top, delay = arg("--top", 0.05), arg("--delay", 10)
     db = sqlite3.connect(args[0])
-    picks = pd.read_parquet(args[1]).sort_values("ts")
+    picks = pd.read_parquet(args[1])
     picks["coin"] = picks.coin.str.lower()
+    picks = picks.sort_values(["ts", "coin"], kind="mergesort")  # stable: same input, same order
     picks = picks[picks.pct >= 1 - top]
     names = {a.lower(): i for i, a in db.execute("SELECT id, addr FROM names WHERE kind='token'")}
     launches = {t: (c, b) for t, c, b in db.execute("SELECT lower(token), lower(curve), block FROM launches")}

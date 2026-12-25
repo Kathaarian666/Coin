@@ -97,6 +97,13 @@ def add_history(w):
     return w.assign(launcher_hit_rate=l_rate, buyers_hit_rate=b_rate)
 
 
+def ordered(df):
+    """Time order that never depends on the input order: rows of the same second sorted by coin, stable sort. The model's
+    early-stopping split and float sums follow the row order, so an unstable sort changed ~6 % of the past picks when a
+    run only had more data (PROJE.md §4.16h)."""
+    return df.sort_values(["ts", "coin"], kind="mergesort").reset_index(drop=True)
+
+
 def load(winners, security, k):
     w = pd.read_parquet(winners)
     w = w[w.k == k].copy()

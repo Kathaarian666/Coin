@@ -28,6 +28,9 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   satılamayan coinlere yöneliyor (etiket alımlarla ölçülüyor; Pons dışı seçimlerin %21-75'i alışta satılamaz).
 - **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
   artmadı; Kas-Ara yine zararda) → model aynı.
+- **Tekrarlanabilirlik (25 Aralık, §4.16h):** aynı veriyle farklı sonuç üreten 3 hata düzeltildi (sıralama, arz, lansman zamanı;
+  31 Aralık karnesinden). Karne artık tekrarlanabilir ama modelin rastgele tohumuna çok bağlı: aynı veride ana yöntem 14 haftada
+  +$5.650 ile +$9.840 arası. 29 Ekim'den beri zarar her tohumda var.
 - **Adaylar (22 Aralık, §4.16f):** düzeltilmiş hesapta hiçbiri zararsız değil (Kas-Ara ~$0-400). 24 Aralık'tan itibaren karne satış
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
 - **Bot:** veri topluyor ve kâğıt test yapıyor; `/canli` kapalı. Kâğıt testin `/karne`'si satış kontrolü yapmıyor (şişik). Yeni bot
@@ -64,7 +67,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
-| Geçmiş haftaların sonucu çalıştırmadan çalıştırmaya değişiyor (ince haftalarda $60-400). Muhtemel neden bulundu (§4.16g): modelin erken durdurması doğrulama payını rastgele seçiyor, sadece tohum değişince seçimlerin %25'i değişiyor. Modeli kararlı yapmak (erken durdurma kapalı ya da birkaç tohumun ortalaması) karnenin modelini değiştirir | öneri, kullanıcıyla konuşulacak |
+| Karnede model 5 tohum ortalamasına geçsin mi (§4.16h): aynı veride tohum farkı 14 haftada $4.190 → $1.672, 29 Ekim'den $670 → $49; kalite aynı. Karne modelini değiştirir | **kullanıcı kararı bekliyor** |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
@@ -266,9 +269,45 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   %11-13, Pons %17-18 ↔ %14-15). Yeni etiket daha iyi değil; sınavdaki farkın bir kısmı modelin kendi rastgeleliği olabilir.
   (2) Rastgelelik: HistGradientBoosting 10 bin satırdan sonra erken durdurma açıyor ve %10 doğrulama payını rastgele seçiyor; sadece
   tohum değişince seçimlerin %25'i değişiyor. Erken durdurma kapalıyken aynı veri aynı seçimi veriyor, ama satırların %0,2'si
-  çıkınca yine %19'u değişiyor (en iyi %5 sınırı hassas). Karneden karneye kaymanın muhtemel nedeni bu (§0). Tek çalıştırmalık
+  çıkınca yine %19'u değişiyor (en iyi %5 sınırı hassas). Karneden karneye kaymanın asıl nedenleri §4.16h'de. Tek çalıştırmalık
   model karşılaştırmaları bu yüzden zayıf.
 - **Karar:** model değişmedi.
+
+### 4.16h Aynı veriyle aynı sonuç (25 Aralık, kullanıcı: "aynı verilerle aynı sonuçları almamız gerekli")
+- **Belirti:** 17, 23 ve 24 Aralık karnelerinde aynı geçmiş günlerin seçimlerinin %6-12'si farklıydı (Eylül'den itibaren her ayda).
+  Seçilen coinlerin kriter değerleri aynıydı, model puanları farklıydı. Kriter adımı (`winner_study`) aynı veriyle iki kez: birebir aynı.
+- **Hatalar (düzeltildi, 31 Aralık karnesinden geçerli):**
+  1. *Sıralama:* `profit_study.py` satırları zamana göre kararsız sıralıyordu. Aynı saniyedeki satırların sırası veri büyüyünce
+     değişiyor, erken durdurmanın doğrulama payı ve toplamlar da onunla. Aynı veritabanında veri 16 Aralık'ta kesilince 10 Eyl – 14 Ara
+     seçimlerinin %6'sı değişiyordu; kararlı sıralamayla (zaman, sonra coin; `rise_study.ordered`) birebir aynı. `scorecard.py` ve
+     `pool_depth.py` de kararlı; karne karışık sıralı girdiyle de birebir aynı.
+  2. *Arz (FDV):* `fomo_supply.py` eksik arzları her karnede "şimdiki" değerle okuyordu, sonuç saklanmıyordu. Eki-Ara coinlerinin %8'inde
+     arz sonradan değişmiş (bazısında dev basım): hem çalıştırmadan çalıştırmaya değişiyordu hem gelecek bilgisiydi. Artık coinin ilk
+     Fomo alım bloğundaki değer okunuyor ve `supply_keep.py` ile veri dalında saklanıyor (eski değer hiç değişmez). Eylül arzları
+     Ekim'de okunmuştu: %2,8'i farklı, çoğu %2'den az (olduğu gibi bırakıldı).
+  3. *Lansman zamanı:* verinin başından önceki 116 bin lansmanın zamanı bütün işlemlere uydurulan bir doğruyla tahmin ediliyordu:
+     4-10 saat hatalı ve her yeni günle ~1 saat kayıyordu (82 satırın lansman yaşı). Artık gerçek blok zamanlarıyla (`pons_launches.py`).
+  Kalan küçük şeyler: zincirden ilk indirmede (olay, derinlik, satış kontrolü) ağ hatası o anki sonucu etkileyebilir, sonra saklanıp
+  tekrar kullanılıyor; derinliği ölçülemeyen seçime seçimlerin medyanı konuyor (kuruş düzeyinde diğer seçimlere bağlı).
+- **Düzeltmenin etkisi** (aynı veri, 22 Ara'ya kadar; ana yöntem, sınırsız kasa): +9.526 → +9.840, 29 Ekim'den −820 → −721; seçimlerin
+  %12'si değişti, bazı haftalar ±$1.000 oynadı (24 Eyl +914 → +1.686, 22 Eki +1.509 → +398).
+- **Hassasiyet** (ayrı test, kullanıcı "1 evet"; karnedeki model değişmedi): sonuç artık tekrarlanabilir ama tek bir rastgele tohuma
+  bağlı (erken durdurma %10 doğrulama payını tohumla seçiyor). Aynı veri, aynı yöntem, ana yöntem sınırsız kasa:
+
+| Model | 14 hafta | 29 Eki'den | 24 Eyl haftası |
+|---|---|---|---|
+| Bugünkü, tohum 0 | +9.840 | −721 | +1.686 |
+| Bugünkü, tohum 1 | +5.650 | −1.391 | −197 |
+| 5 tohum ortalaması (0-4) | +7.674 | −982 | +952 |
+| 5 tohum ortalaması (5-9) | +6.002 | −1.031 | −52 |
+
+  Zincirsiz ölçüde tohum değişince seçimlerin %25'i, verinin %0,2'si eksilince %27'si değişiyor; erken durdurması kapalı model tohumdan
+  bağımsız ama %0,2 eksik veriyle %20'si; 5 tohum ortalamasında %11-14. Satılabilen 5x oranı hepsinde ~%14. Neden: en iyi %5 sınırındaki
+  coinler küçük farkla yer değiştiriyor ve karne birkaç büyük 5x'e bağlı (tohum 0'ın tek başına seçtiği 72 işlem +$2.938, içinde
+  $400-800'lük beş kazanç; tohum 1'inkiler −$1.248).
+- **Sonuç:** "29 Ekim'den beri zarar" her tohumda geçerli. Eylül-Ekim kârının büyüklüğü ve tek tek haftalar ±$1-2 bin belirsiz;
+  yöntem karşılaştırmalarında bundan küçük fark gürültü. Öneri (§0, kullanıcı kararı): karnede 5 tohum ortalaması. Betikler ve
+  karneler `/mnt/project-files/denetim/tekrar/`.
 
 ## 5. Denenip bırakılanlar (neden)
 
@@ -318,11 +357,15 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
    dakikada çöken coinde fazla yüksek kalır (22 Aralık: −%55 yazılan, gerçek −%98,6).
 13. **Bağımsız kontrol:** büyük bir sonuç başka bir kodla (aynı sınav koduyla değil) tekrar hesaplanmadan kesinleşmiş sayılmaz. Haftalık
    fark, karneden karneye oynamanın (ince haftalarda $60-400) içindeyse karar dayanağı olmaz.
+14. **Tekrarlanabilirlik (25 Aralık):** aynı girdi aynı sonucu verir. Sıralamalar kararlı (zaman, sonra coin); ağdan okunan ve sonradan
+   değişebilen değer o anki bloktan okunup saklanır (arz); tahmin veri büyüyünce kaymaz (lansman zamanı). Tek modelin hafta sonucu
+   tohuma göre ±$1-2 bin oynar: tek çalıştırmayla küçük farka karar verilmez (§4.16h).
 
 ## 7. Veri ve araçlar
 
 **Proje dosyaları** (`/mnt/project-files/`): `dogrulama/` (22 Aralık bağımsız kontrol: rapor, betikler, seçim başı satılabilirlik),
-`denetim/` (23 Aralık geriye dönük denetim: karneler, betikler, `main_flags.parquet`, `sellable_all.parquet`, `label.parquet`).
+`denetim/` (23 Aralık geriye dönük denetim: karneler, betikler, `main_flags.parquet`, `sellable_all.parquet`, `label.parquet`;
+`etiket/` §4.16g, `tekrar/` §4.16h).
 
 **Arşiv:** `veri` dalı. Kökte günlük parquet (1 Eylül – 10 Kasım tam), sonrası `robinhood/<gün>/` (bottan her gece). İşlenmiş dosyalar
 `arastirma/<gün>/` ve `arastirma/haftalik/` (içerik `arastirma/README.md`). `solana/` ve `bnb/` eski, artık büyümüyor.
@@ -336,7 +379,8 @@ Ortamı kurma: yukarıda "Araştırma ortamını kurmak". Elle yeni gün: `fomo_
 | Veri | `fomo_download.py` | Zincirden bütün Fomo işlemleri (günde ~300k) |
 | Veri | `data_merge.py` | Yeni indirilen işlemleri ana veritabanına ekler |
 | Veri | `data_export.py` / `data_import.py` | `veri` dalı arşivi |
-| Veri | `fomo_supply.py` | Coin arzları (FDV için) |
+| Veri | `fomo_supply.py` | Coin arzları (FDV için), coinin ilk alım bloğunda (§4.16h) |
+| Veri | `supply_keep.py` | Arzları veri dalında saklar, eski değeri değiştirmez (haftalık sınav) |
 | Veri | `pons_launches.py` | Bütün Pons lansmanları (token, curve, geliştirici) |
 | Veri | `solana_import.py --chain robinhood` | `veri` dalındaki `robinhood/` günlerini işlem veritabanına yükler (adı eski) |
 | Araştırma (2. adımın temeli) | `winner_study.py` | Fomo 3./5./10./20. alıcı anları + özellikler + sonraki zirve |
