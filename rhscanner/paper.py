@@ -2,8 +2,9 @@
 
 Every new coin (never traded on Fomo before) is followed from its first Fomo trade. At its 5th distinct Fomo buyer
 the research features are computed (scripts/winner_study.py, same formulas), the 2x model scores them and a coin
-in the top TOP (5 %) of the last 2 days' scores is an alert. Each alert opens a virtual trade with the user's rules
-(scripts/trade_sim.py): bought 30 s later at the last price then, half sold when the bot's "2x" comes (two buys in
+in the top TOP (5 %) of the last 2 days' scores is an alert. Since 28 Dec /karne values the picks as the Thursday karne
+does (picks.py, exam.py). The older valuation below runs on beside it ("/karne eski"): it has no sell check, so it is
+inflated. There each alert opens a virtual trade with the user's rules (scripts/trade_sim.py): bought 30 s later at the last price then, half sold when the bot's "2x" comes (two buys in
 a row at >= 2x the alert price), the rest sold once two trades in a row are at <= half of the highest price held
 (two buys), everything sold at -50 % before a 2x; Fomo's fee and price impact included. /karne reads the record.
 
@@ -12,6 +13,7 @@ hour of the 5th-buyer moment; the book starts from the research data (paper_book
 """
 
 import bisect
+import hashlib
 import json
 import math
 import statistics
@@ -193,12 +195,13 @@ def holder_features(transfers: list[tuple], token: str, moment_block: int, momen
 
 
 class Model:
-    """sklearn HistGradientBoostingClassifier exported to JSON (scripts/paper_export.py): sum of trees, sigmoid."""
+    """sklearn HistGradientBoostingClassifier exported to JSON (scripts/paper_export.py): sum of trees, sigmoid. Since
+    28 Dec the main model is the karne's: the mean probability of the same model trained with 10 seeds ("models")."""
 
     def __init__(self, data: dict):
         self.features = data["features"]
-        self.baseline = data["baseline"]
-        self.trees = data["trees"]  # each: list of nodes [feature, threshold, missing_left, left, right, leaf, value]
+        # per seed (baseline, trees); a tree: list of nodes [feature, threshold, missing_left, left, right, leaf, value]
+        self.parts = [(m["baseline"], m["trees"]) for m in data.get("models") or [data]]
         self.bar = data["bar"]  # starting top-TOP bar, until the bot has its own 2 days of scores
         self.trained_until = data.get("trained_until")
         self.medians = data.get("medians", {})  # typical values, for an alert's reasons (live.reasons)
@@ -210,15 +213,17 @@ class Model:
 
     def score(self, features: dict) -> float:
         x = [features.get(f, math.nan) for f in self.features]
-        raw = self.baseline
-        for nodes in self.trees:
-            node = nodes[0]
-            while not node[5]:
-                v = x[node[0]]
-                go_left = node[2] if v is None or (isinstance(v, float) and math.isnan(v)) else v <= node[1]
-                node = nodes[node[3] if go_left else node[4]]
-            raw += node[6]
-        return 1 / (1 + math.exp(-raw))
+        total = 0.0
+        for raw, trees in self.parts:
+            for nodes in trees:
+                node = nodes[0]
+                while not node[5]:
+                    v = x[node[0]]
+                    go_left = node[2] if v is None or (isinstance(v, float) and math.isnan(v)) else v <= node[1]
+                    node = nodes[node[3] if go_left else node[4]]
+                raw += node[6]
+            total += 1 / (1 + math.exp(-raw))
+        return total / len(self.parts)
 
 
 # --- the virtual trade (scripts/trade_sim.py path_events, rule "iz") ---
@@ -462,8 +467,16 @@ class Book:
     def __init__(self, db, seed: Path = BOOK_PATH):
         self.db = db
         db.execute("CREATE TABLE IF NOT EXISTS paper_book (wallet TEXT PRIMARY KEY, n INTEGER, hits INTEGER)")
-        if not db.execute("SELECT 1 FROM paper_book LIMIT 1").fetchone() and Path(seed).exists():
-            rows = json.loads(Path(seed).read_text())
+        db.execute("CREATE TABLE IF NOT EXISTS paper_book_seed (sha TEXT)")
+        # a new seed file replaces the bot's own record: it comes from the full data, the bot's lacks what it did not see
+        # (it was blind 26 Oct - 10 Nov); only the few coins between that data's end and the update are lost
+        text = Path(seed).read_text() if Path(seed).exists() else None
+        sha = hashlib.sha1(text.encode()).hexdigest() if text else None
+        if sha and db.execute("SELECT sha FROM paper_book_seed").fetchone() != (sha,):
+            rows = json.loads(text)
+            db.execute("DELETE FROM paper_book")
+            db.execute("DELETE FROM paper_book_seed")
+            db.execute("INSERT INTO paper_book_seed VALUES (?)", (sha,))
             db.executemany("INSERT OR REPLACE INTO paper_book VALUES (?, ?, ?)",
                            [(w.lower(), n, h) for w, (n, h) in rows.items()])
         db.execute("""CREATE TABLE IF NOT EXISTS paper_pending (token TEXT PRIMARY KEY, ts REAL, p REAL,
@@ -520,11 +533,12 @@ class PaperLog:
         for c, kind in (("kind5", "TEXT"), ("ret5", "REAL"), ("closed5", "INTEGER NOT NULL DEFAULT 0"), ("chain5", "TEXT"),
                         ("risky", "INTEGER"), ("kind10", "TEXT"), ("ret10", "REAL"), ("ret10_pulled", "REAL"),
                         ("closed10", "INTEGER NOT NULL DEFAULT 0"), ("chain10", "TEXT"), ("t10", "REAL"),
-                        ("pons", "INTEGER")):
+                        ("pons", "INTEGER"), ("model", "REAL")):  # model: trained_until of the model that scored it
             if c not in cols:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN {c} {kind}")
         db.commit()
         self._pending = 0
+        self._rescored: dict[tuple, float] = {}  # (coin, model) -> score of a coin an earlier model had scored
 
     def known(self) -> tuple[set, float | None]:
         since = self.db.execute("SELECT MIN(ts) FROM scan_known").fetchone()[0]
@@ -537,24 +551,42 @@ class PaperLog:
             self.db.commit()
             self._pending = 0
 
-    def bar(self, model: Model, now: float, min_rows: int = 300) -> float:
-        """Top-TOP bar: the last 2 days' scores once there are enough, else the model's starting bar."""
-        scores = sorted(s for (s,) in self.db.execute(f"SELECT score FROM {self.t} WHERE ts >= ?", (now - 2 * 86400,)))
-        if len(scores) < min_rows:
-            return model.bar
-        return scores[min(len(scores) - 1, int((1 - TOP) * len(scores)))]
+    def reference(self, model: Model, now: float) -> list[float]:
+        """The scores a new coin is ranked against, sorted: every coin scored on the last 2 UTC days before today that
+        have any, as the exam (profit_study.py). Until 28 Dec: the last 48 h, and with fewer than 300 coins there (always,
+        since the market shrank) the model's fixed starting bar. A coin an earlier model scored is scored again."""
+        stamp, today = getattr(model, "trained_until", None), int(now // 86400)
+        days: dict[int, list] = {}
+        for token, ts, score, features, by in self.db.execute(
+                f"SELECT token, ts, score, features, model FROM {self.t} WHERE ts >= ? AND ts < ?",
+                ((today - 14) * 86400, today * 86400)):
+            days.setdefault(int(ts // 86400), []).append((token, score, features, by))
+        out = []
+        for d in sorted(days)[-2:]:
+            for token, score, features, by in days[d]:
+                if by != stamp and features:
+                    key = (token, stamp)
+                    if key not in self._rescored:
+                        self._rescored[key] = model.score(json.loads(features))
+                    score = self._rescored[key]
+                out.append(score)
+        return sorted(out)
 
-    def percentile(self, score: float, now: float) -> float:
-        scores = sorted(s for (s,) in self.db.execute(f"SELECT score FROM {self.t} WHERE ts >= ?", (now - 2 * 86400,)))
-        return bisect.bisect_left(scores, score) / len(scores) if scores else 1.0
+    def rank(self, model: Model, score: float, now: float) -> tuple[float, float]:
+        """(pct, bar): the share of the reference scores below this one — a pick at pct >= 1 - TOP, as the exam — and
+        the score that takes. Without a reference (a new database) the model's starting bar decides."""
+        ref = self.reference(model, now)
+        if not ref:
+            return (1.0 if score >= model.bar else 0.0), model.bar
+        return bisect.bisect_left(ref, score) / len(ref), ref[min(len(ref) - 1, int((1 - TOP) * len(ref)))]
 
     def add(self, token: str, ts: float, score: float, bar: float, alert: bool, size: float | None, features: dict,
-            seen: float, depth: float | None, pons: bool | None = None):
+            seen: float, depth: float | None, pons: bool | None = None, model: float | None = None):
         clean = {k: (None if isinstance(v, float) and math.isnan(v) else v) for k, v in features.items()}
         self.db.execute(f"""INSERT OR IGNORE INTO {self.t} (token, ts, score, bar, alert, size, features, seen, depth,
-                           pons) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                           pons, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                         (token.lower(), ts, score, bar, int(alert), size, json.dumps(clean), seen, depth,
-                         None if pons is None else int(pons)))
+                         None if pons is None else int(pons), model))
         self.db.commit()
 
     def open_alerts(self) -> list[tuple]:

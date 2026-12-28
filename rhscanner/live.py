@@ -2,8 +2,9 @@
 
 Before a pick is sent it must not be unsellable (the user's only elimination rule): a Pons coin passes (its
 template cannot block sells), any other coin is sold in a simulation into its Uniswap V4 pool by a real holder
-(contracts/V4SellProbe.sol through an eth_call state override, nothing is spent). A revert or a transfer tax of
-10 % or more drops the pick; when nothing can be simulated (no pool or holder found) it is sent with a warning.
+(contracts/V4SellProbe.sol through an eth_call state override, nothing is spent). A coin in a Uniswap V2 / V3 pool gets
+the karne's transfer test instead (since 28 Dec, transfer_gate). A revert or a transfer tax of 10 % or more drops the
+pick; when nothing can be tried (no pool or holder found) it is sent with a warning.
 The message gives the 2x chance (what the top paper.TOP did in the walk-forward test) and the 3 criteria that lift the
 score most; the safety report with the trust score (trust_model.json, PROJE.md §4.1) follows as a reply.
 Only coins that are not Pons launchpad coins are sent (user 11 Nov: the main method "Pons dışı + yan kural", PROJE.md
@@ -24,6 +25,7 @@ from pathlib import Path
 from eth_abi import decode, encode
 from eth_utils import function_signature_to_4byte_selector, keccak, to_checksum_address
 
+from . import exam
 from .hooks import NAMED_HOOKS, TOPIC_V4_INITIALIZE
 
 TRUST_PATH = Path(__file__).with_name("trust_model.json")
@@ -174,15 +176,34 @@ async def sell_check(rpc, pm: str, token: str, key: tuple, holders: list[str]) -
 
 
 async def sell_gate(rpc, pm: str, token: str, pons: bool, buyers: list[str]) -> tuple[str, str, str | None]:
-    """(status, detail, pool id). Pons coins pass; others need the V4 sell simulation."""
+    """(status, detail, V4 pool id). Pons coins pass; others need the V4 sell simulation, or the transfer test when they
+    trade in a V2 / V3 pool."""
     if pons:
         return "ok", "Pons launchpad coini (şablonu satışı engelleyemez)", None
     head = await rpc.block_number()
     pool = await find_pool(rpc, pm, token, head)
+    holders = list(dict.fromkeys(reversed(buyers)))[:5]
     if pool is None:
-        return "bilinmiyor", "V4 havuzu bulunamadı", None
-    status, detail = await sell_check(rpc, pm, token, pool[1], list(dict.fromkeys(reversed(buyers)))[:5])
-    return status, detail, pool[0]
+        status, detail = "bilinmiyor", "V4 havuzu bulunamadı"
+    else:
+        status, detail = await sell_check(rpc, pm, token, pool[1], holders)
+    if status == "bilinmiyor":
+        status, detail = await transfer_gate(rpc, token, holders) or (status, detail)
+    return status, detail, pool[0] if pool else None
+
+
+async def transfer_gate(rpc, token: str, holders: list[str]) -> tuple[str, str] | None:
+    """The karne's check of V2 / V3 picks (scripts/sell_check.py, 24 Dec): a holder's coins to Fomo's executors and to
+    the coin's pool. Unsellable if every pool the coin has refuses them; None = no such pool, or no answer."""
+    pools = {addr for addr, _, _ in (await exam.find_v23(rpc, token)).values()}
+    for holder in holders if pools else []:
+        bal = await exam.balance(rpc, token, holder, None)
+        if bal:
+            got = {await exam.transfer_probe(rpc, holder, token, p, max(1, bal // 10), None) for p in pools}
+            if "ok" in got:
+                return "ok", "transfer testi geçti (V2/V3 havuzu)"
+            return ("honeypot", "transfer testi geri döndü (V2/V3 havuzu)") if got == {"honeypot"} else None
+    return None
 
 
 def pull_step(logs: list[dict], net: int, peak: int, since: int) -> tuple[int, int, int | None]:

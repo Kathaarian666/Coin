@@ -5,7 +5,7 @@
 #
 # Adımlar: araştırma venv'i → veri dalı (kısmi klon, /tmp/veri) → fomo.db (parquet arşivi + robinhood/ günleri, arz,
 # Pons lansmanları) → veri sağlığı (son 14 günün günlük işlem sayısı) → winner_study → profit_study (5. alıcı, 2x
-# modeli, walk-forward, en iyi %5) → scorecard --fetch (zincir olayları) → pool_depth (zincirden derinlik + ücret) →
+# modeli, walk-forward, en iyi %5) → botun modeli (paper_export --out, §4.16i) → scorecard --fetch (zincir olayları) → pool_depth (zincirden derinlik + ücret) →
 # karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, likidite kimde, §4.16f; satış kontrolü: §6 kural 11). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
 # (her hafta üzerine yazılır: seçimler, zincir olayları, derinlik) ve arastirma/haftalik/karne_<gün>.txt.
 # Zincir RPC'si gerekir (rpc.mainnet.chain.robinhood.com / robinhood.drpc.org). veri dalına push en sonda, ayrı:
@@ -69,6 +69,11 @@ if [ ! -f picks_top5.parquet ]; then
 fi
 if [ ! -f picks_top15.parquet ]; then  # aday (PROJE.md §4.16f): en iyi %15, sadece Pons dışı (zincir işi az olsun)
   "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_2x_0.15.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_top15.parquet')" || true
+fi
+
+if [ ! -f bot_model.json ]; then
+  log "botun modeli (karnenin 10 tohumlu modeli, son güne kadarki veriyle; bot veri dalından kendisi yükler, §4.16i)"
+  "$PY" "$REPO/scripts/paper_export.py" fomo.db winners.parquet --out bot_model.json || rm -f bot_model.json
 fi
 
 log "zincir olayları (önceki haftaların dosyası veri dalından, eksikler indirilir)"
@@ -178,7 +183,7 @@ if [ "${PUSH:-0}" = 1 ]; then
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
   cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
-  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
+  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet bot_model.json; do [ -f "$f" ] && cp "$f" "$H/"; done
   # arz kalıcı (PROJE.md §4.16h): veri dalındaki değer hiç değişmez, sadece yeni coinler eklenir; sonraki karneler aynısını okur
   "$PY" "$REPO/scripts/supply_keep.py" fomo.db "$VERI/supply.parquet" || true
   git -C "$VERI" add -A arastirma/haftalik supply.parquet

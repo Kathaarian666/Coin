@@ -57,6 +57,19 @@ def test_follower_reports_the_fifth_distinct_buyer_of_a_new_coin_only():
     assert got == [None, None, None, None, None, 5]
 
 
+def test_a_new_book_file_replaces_the_bots_record_once(tmp_path):
+    db, seed = sqlite3.connect(":memory:"), tmp_path / "book.json"
+    db.execute("CREATE TABLE paper_book (wallet TEXT PRIMARY KEY, n INTEGER, hits INTEGER)")  # an install before 28 Dec
+    db.execute("INSERT INTO paper_book VALUES ('old', 5, 5)")
+    seed.write_text('{"0xA": [4, 1]}')
+    Book(db, seed)
+    db.execute("UPDATE paper_book SET n = 6")
+    Book(db, seed)  # a restart keeps what the bot added since
+    assert db.execute("SELECT * FROM paper_book").fetchall() == [("0xa", 6, 1)]
+    seed.write_text('{"0xb": [3, 3]}')
+    assert Book(db, seed).rate(["0xb"]) == 1.0 and math.isnan(Book(db, seed).rate(["0xa"]))
+
+
 def test_book_rate_and_settle():
     db = sqlite3.connect(":memory:")
     book = Book(db, seed="/nonexistent")

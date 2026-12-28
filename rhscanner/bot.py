@@ -20,11 +20,12 @@ from .fomo import FomoTrade, FomoTracker, FomoWatcher
 from .hooks import REGISTRY
 from . import live
 from .live import LiveLog
-from .report import (format_5x, format_liquidity_warning, format_live_alert, format_paper, format_paper_5x,
+from .report import (format_5x, format_karne, format_liquidity_warning, format_live_alert, format_paper, format_paper_5x,
                      format_paper_alert, format_report, format_rest, format_safety, format_time_up)
 from . import safety
 from .rpc import RpcClient
-from . import paper
+from . import exam, model_update, paper, picks
+from .chainwatch import ChainWatch
 from . import watchdog
 from .paper import Book, Follower, Model, PaperLog, Trade
 from .sources import Blockscout, DexScreener
@@ -44,7 +45,9 @@ HELP = (
     "/durdur — otomatik bildirimleri durdur\n"
     "/devam — otomatik bildirimleri aç\n"
     "/durum — tarayıcı durumu\n"
-    "/karne [saat] — kâğıt test: modelin seçtiği coinler ve sanal işlemlerin sonucu (para harcanmaz)\n"
+    "/karne [yöntem] — kâğıt test: modelin seçtiği coinler, Perşembe karnesinin ölçüsüyle (para harcanmaz)\n"
+    "/yontem [ad] — gerçek bildirimlerin yöntemi (varsayılan ana yöntem; adaylar kapalı)\n"
+    "/model [yukle] — kullanılan model ve bekleyen yenisi\n"
     "/kagitbildirim ac|kapat — kâğıt testin seçtiği her coin için mesaj (varsayılan kapalı)\n"
     "/canli ac|kapat — gerçek bildirim: seçilen coin (satılamayanlar elenir) + güven raporu + 2x / likidite "
     "haberleri (varsayılan kapalı)\n"
@@ -72,7 +75,9 @@ class ScannerApp:
         )
         self.tracker = FomoTracker()
         # paper test (PROJE.md §2 step 4/5): new coins scored at the 5th Fomo buyer, top paper.TOP get a virtual trade
-        self.paper_model = Model.load()
+        # the karne's model: the installed one, or the weekly exam's newer one (model_update.py)
+        self.paper_model = model_update.load_newest(settings.db_path)
+        self.model_update = model_update.ModelUpdate(self.http, settings.model_url, self.storage, settings.db_path)
         self.paper_log = PaperLog(self.storage.db)
         # the same with the holder criteria (PROJE.md §4.6), side by side: own scores, bar and virtual trades
         self.paper_model_h = Model.load(paper.MODEL_H_PATH)
@@ -86,6 +91,10 @@ class ScannerApp:
         self.live_log = LiveLog(self.storage.db)
         known, since = self.paper_log.known()
         self.follower = Follower(known, since, on_new=self.paper_log.remember, db=self.storage.db)
+        # the picks valued as the Thursday karne does, for the main method and its candidates (PROJE.md §4.16i)
+        self.chain_watch = ChainWatch(self.storage.db)
+        self.picks = picks.PickTracker(self.storage.db, self.rpc, settings.v4_pool_manager, self.pick_trades,
+                                       self.chain_watch.rate)
         # the 5x rule for sent alerts: token -> [alert price, last buy was at the target] (PROJE.md §0 B1)
         self.live_watch = {r["token"]: [r["p_alert"], False] for r in self.live_log.open(time.time())
                            if not r["sent_2x"] and not r["sent_end"]}
@@ -171,6 +180,37 @@ class ScannerApp:
     def paper_notify(self) -> bool:
         return self.storage.get_state("paper_notify", "0") == "1"
 
+    @property
+    def method(self) -> str:
+        """The method real alerts follow (/yontem)."""
+        key = self.storage.get_state("live_method", "ana")
+        return key if key in picks.METHODS else "ana"
+
+    def pick_trades(self, token: str) -> list[Trade] | None:
+        coin = self.follower.coins.get(token)
+        return coin.trades if coin is not None else None
+
+    async def first_supply(self, token: str, trades: list[Trade]) -> float | None:
+        """totalSupply at the coin's first Fomo buy, as in the research data (scripts/fomo_supply.py); now if that old
+        state cannot be read."""
+        block = next((x.block for x in trades if x.side == 1), None)
+        try:
+            supply = await self.rpc.try_call_fn(token, "totalSupply()", ["uint256"], block=block)
+        except Exception as exc:
+            log.warning("supply of %s at block %s unavailable (%s); using the latest", token, block, exc)
+            supply = None
+        if not supply:
+            supply = await self.rpc.try_call_fn(token, "totalSupply()", ["uint256"])
+        return float(supply[0]) if supply else None
+
+    async def launch_time(self, block: int, t: float, now_block: int) -> float:
+        """The launch block's own time (as scripts/pons_launches.py since 25 Dec); by the block rate if unreadable."""
+        try:
+            return float(await self.rpc.block_timestamp(block))
+        except Exception as exc:
+            log.warning("time of launch block %s unavailable: %s", block, exc)
+            return t - (now_block - block) / paper.BLOCKS_PER_S
+
     async def score_moment(self, token: str, idx: int):
         """A new coin's 5th distinct Fomo buyer: research features, model score, maybe a virtual trade."""
         try:
@@ -178,25 +218,35 @@ class ScannerApp:
             coin = self.follower.coins[key]
             trades = coin.trades
             t = trades[idx].ts
-            supply = await self.rpc.try_call_fn(token, "totalSupply()", ["uint256"])
+            supply = await self.first_supply(token, trades)
             index = self.analyzer.launches
             row = index.db.execute("SELECT block, curve, launcher FROM pons_launches WHERE token = ?",
                                    (key,)).fetchone() if index else None
-            launch_ts = t - (trades[idx].block - row[0]) / paper.BLOCKS_PER_S if row else None
+            launch_ts = await self.launch_time(row[0], t, trades[idx].block) if row else None
             first3 = coin.buyers[:3]
             features = paper.alert_features(trades, idx, paper.CHECKPOINT_BUYERS,
-                                            float(supply[0]) if supply else None, launch_ts, self.book.rate(first3))
+                                            supply, launch_ts, self.book.rate(first3))
             if features is None:
                 return
             p_now = next(x.price for x in reversed(trades) if x.side == 1 and x.price and x.ts <= t)
             self.book.watch(key, t, p_now, first3)
             now = time.time()
-            score = self.paper_model.score(features)
-            bar = self.paper_log.bar(self.paper_model, now)
-            alert = score >= bar
-            size = paper.size_for(self.paper_log.percentile(score, now)) if alert else None
+            model = self.paper_model
+            score = model.score(features)
+            pct, bar = self.paper_log.rank(model, score, now)
+            alert = pct >= 1 - paper.TOP
+            size = paper.size_for(pct) if alert else None
             pons = row is not None if index else None
-            self.paper_log.add(key, t, score, bar, alert, size, features, now, features.get("depth_usd"), pons)
+            self.paper_log.add(key, t, score, bar, alert, size, features, now, features.get("depth_usd"), pons,
+                               getattr(model, "trained_until", None))
+            if picks.is_pick(pct, bool(pons)):
+                self.picks.log.add(token=key, ts=t, score=score, pct=pct, pons=int(bool(pons)), ab=trades[idx].block,
+                                   first_block=trades[0].block, curve=row[1] if row else None,
+                                   launch_block=row[0] if row else None, depth_est=features.get("depth_usd"))
+                self.follower.keep(key, t + picks.GIVE_UP + 3600)
+                task = asyncio.create_task(self.pick_buy(token, t, trades[idx].block, p_now, features, coin.buyers))
+                self.tasks.append(task)
+                task.add_done_callback(lambda done: self.tasks.remove(done) if done in self.tasks else None)
             if alert:
                 self.follower.keep(key, t + paper.MAX_HOLD + 3600)
                 log.info("paper alert %s (score %.3f, bar %.3f, %.0f s after the 5th buyer, pons %s)", token, score, bar,
@@ -205,15 +255,41 @@ class ScannerApp:
                 # comparison but never announced
                 if pons:
                     pass
-                elif self.live_on:
+                elif self.live_on and self.method == "ana":  # the others are decided at the buy step (pick_buy)
                     await self.send_live(token, t, trades[idx].block, p_now, features, False, coin.buyers)
-                elif self.paper_notify:
+                elif self.paper_notify and not self.live_on:
                     await self.broadcast(format_paper_alert(await self.symbol(token), token, features.get("fdv"), score,
                                                             size, now - t))
             if self.paper_model_h:
-                await self.score_holder(key, coin, idx, float(supply[0]) if supply else None, row, features)
+                await self.score_holder(key, coin, idx, supply, row, features)
         except Exception:
             log.exception("paper scoring failed for %s", token)
+
+    async def pick_buy(self, token: str, t: float, block: int, price: float, features: dict, buyers: list[str]):
+        """A new pick's buy step as soon as the exam's buy moment is past (picks.py; the minute loop repeats a failed one),
+        and the real alert when a candidate method is chosen for /canli."""
+        key = token.lower()
+        await asyncio.sleep(max(0.0, t + exam.DELAY + 2 - time.time()))
+        for _ in range(12):
+            await self.picks.buy(key, time.time())
+            r = self.picks.log.get(key)
+            if r["state"] != "new":
+                break
+            await asyncio.sleep(5)
+        method = self.method
+        if r["state"] != "bought" or method == "ana" or not self.live_on:
+            return
+        m, stake = picks.METHODS[method], picks.stake_of(picks.METHODS[method], r)
+        why = self.picks.log.blocked(method, r) if stake else None
+        if not stake or why:
+            log.info("live (%s): %s not sent (%s)", method, token, why or "not this method's pick")
+            return
+        note = f"Yöntem: {m['name']} · tutar ${stake:g}"
+        if "market" in m and r["mkt"] is None:
+            note += " · ⚠️ zincir geneli rug oranı henüz bilinmiyor"
+        gate = (r["sell_buy"], "satış kontrolü geçti" if r["sell_buy"] == "ok" else "kontrol sonuç vermedi",
+                r["venue"] if exam.is_v4(r["venue"]) else None)
+        await self.send_live(token, t, block, price, features, False, buyers, gate, note)
 
     async def score_holder(self, key: str, coin, idx: int, supply_raw: float | None, launch: tuple | None,
                            features: dict):
@@ -233,11 +309,12 @@ class ScannerApp:
         both = {**features, **holder}
         now = time.time()
         score = self.paper_model_h.score(both)
-        bar = self.paper_log_h.bar(self.paper_model_h, now)
-        alert = score >= bar
-        size = paper.size_for(self.paper_log_h.percentile(score, now)) if alert else None
+        pct, bar = self.paper_log_h.rank(self.paper_model_h, score, now)
+        alert = pct >= 1 - paper.TOP
+        size = paper.size_for(pct) if alert else None
         self.paper_log_h.add(key, t, score, bar, alert, size, both, now, features.get("depth_usd"),
-                             launch is not None if self.analyzer.launches else None)
+                             launch is not None if self.analyzer.launches else None,
+                             getattr(self.paper_model_h, "trained_until", None))
         if alert:
             self.follower.keep(key, t + paper.MAX_HOLD + 3600)
             log.info("paper (holder) alert %s (score %.3f, bar %.3f)", key, score, bar)
@@ -256,11 +333,12 @@ class ScannerApp:
         return sent
 
     async def send_live(self, token: str, t: float, block: int, price: float, features: dict, pons: bool,
-                        buyers: list[str]):
-        """A real alert: elimination (unsellable), the fast message, then the safety report as a reply."""
+                        buyers: list[str], gate: tuple | None = None, note: str | None = None):
+        """A real alert: elimination (unsellable), the fast message, then the safety report as a reply. gate: (status,
+        detail, V4 pool id) when already checked; note: the candidate method's line."""
         pm = self.settings.v4_pool_manager
         try:
-            status, detail, pool = await asyncio.wait_for(live.sell_gate(self.rpc, pm, token, pons, buyers), 20)
+            status, detail, pool = gate or await asyncio.wait_for(live.sell_gate(self.rpc, pm, token, pons, buyers), 20)
         except Exception as exc:
             status, detail, pool = "bilinmiyor", f"kontrol tamamlanamadı ({type(exc).__name__})", None
         if status in ("honeypot", "vergi"):
@@ -269,7 +347,7 @@ class ScannerApp:
         symbol = await self.symbol(token)
         msgs = await self.send(format_live_alert(symbol, token, features.get("fdv"), self.paper_model.top_hit_rate,
                                                  live.reasons(self.paper_model, features), (status, detail),
-                                                 time.time() - t))
+                                                 time.time() - t, note))
         self.live_log.add(token.lower(), t, price, block, pool, msgs, status, paper.HOLD5)
         self.live_watch[token.lower()] = [price, False]
         try:
@@ -497,6 +575,35 @@ class ScannerApp:
                 log.exception("paper step failed")
             await asyncio.sleep(60)
 
+    async def every(self, seconds: float, name: str, step):
+        """A side job in its own loop: it can fail without stopping the scanner or the other jobs."""
+        while True:
+            try:
+                await step()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("%s step failed", name)
+            await asyncio.sleep(seconds)
+
+    async def watch_chain(self):
+        await self.chain_watch.step(self.rpc, self.settings.v4_pool_manager)
+
+    async def update_model(self):
+        model, message = await self.model_update.step(self.paper_model, self.live_on, time.time())
+        if model is not None:
+            self.paper_model = model
+            message = f"🧠 Yeni model yüklendi: {self.model_text()}. Bundan sonraki seçimler bununla yapılır."
+            log.info("model switched: %s", self.model_text())
+        if message:
+            await self.broadcast(message)
+
+    def model_text(self) -> str:
+        m = self.paper_model
+        until = getattr(m, "trained_until", None)
+        return (f"{time.strftime('%d.%m.%Y', time.gmtime(until)) if until else '?'} tarihine kadarki veri, "
+                f"{len(getattr(m, 'parts', [0]))} tohumun ortalaması")
+
     # --- analysis ---
     def fomo_stats(self, token: str) -> dict | None:
         stats = self.tracker.stats(token, self.fomo_window)
@@ -639,7 +746,16 @@ class ScannerApp:
         if not self.paper_model:
             await update.message.reply_text("Kâğıt test kapalı: model dosyası (rhscanner/paper_model.json) yok.")
             return
-        arg = context.args[0] if context.args else ""
+        args = [a.lower() for a in context.args or []]
+        if not args or args[0] in picks.METHODS:
+            await update.message.reply_html(await self.karne_text(args[0] if args else None))
+            return
+        if args[0] == "eskiolcu":  # the valuation before 28 Dec, inflated: kept for comparison
+            args = args[1:]
+        elif not args[0].replace(".", "", 1).isdigit():
+            await update.message.reply_text("Böyle bir yöntem yok. Yöntemler: " + ", ".join(picks.METHODS))
+            return
+        arg = args[0] if args else ""
         hours = float(arg) if arg.replace(".", "", 1).isdigit() else None
         since = time.time() - hours * 3600 if hours else 0.0
         rows = self.paper_log.alerts(since)
@@ -651,6 +767,51 @@ class ScannerApp:
         main = paper.summary([r for r in rows if not r.get("pons")], scored)  # main method: non-Pons (§4.16d)
         await update.message.reply_html(format_paper(hours, paper.summary(rows, scored), recent,
                                                      self.paper_model.trained_until, other, main))
+
+    async def karne_text(self, only: str | None = None) -> str:
+        """/karne: the picks as the Thursday karne values them; `only`: one method, all its weeks."""
+        now, plog = time.time(), self.picks.log
+        keys = [only] if only else list(picks.METHODS)
+        methods = [{"key": k, "name": picks.METHODS[k]["name"], "weeks": plog.weeks(k, now),
+                    "bad": plog.weeks(k, now, "kötümser") if k == keys[0] else []} for k in keys]
+        rows = plog.rows()
+        m = picks.METHODS[keys[0]]
+        mine = [r for r in rows if r["pct"] >= 1 - m["top"] and (m["pons"] is None or bool(r["pons"]) == m["pons"])]
+        net = {x["token"]: x["res"][m["rule"]][0] - x["stake"] for x in plog.results(keys[0])}
+        recent = [{"symbol": await self.symbol(r["token"]), "ts": r["ts"], "state": r["state"], "hit": r["hit"],
+                   "unsellable": r["sell_buy"] in picks.UNSELLABLE, "pons": r["pons"], "net": net.get(r["token"]),
+                   "left_out": r["state"] != "new" and not picks.stake_of(m, r)} for r in mine[-8:]]
+        return format_karne(methods, picks.METHODS[self.method]["name"], self.live_on, rows[0]["ts"] if rows else None,
+                            recent, sum(r["state"] in ("new", "bought") for r in rows),
+                            sum(r["state"] == "missing" for r in rows), self.chain_watch.rate(now),
+                            f"Model: {self.model_text()}", 30 if only else 6)
+
+    async def cmd_method(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if not self._authorized(update):
+            return
+        arg = (context.args[0] if context.args else "").lower()
+        if arg not in picks.METHODS:
+            lines = [f"{'▶️' if k == self.method else '•'} {k}: {m['name']}" for k, m in picks.METHODS.items()]
+            await update.message.reply_text("Gerçek bildirimlerin yöntemi (▶️ seçili). Değiştirmek için: /yontem aday1\n"
+                                            "Adaylar henüz ölçütü geçmedi; /karne hepsini ayrı ayrı izler.\n\n"
+                                            + "\n".join(lines))
+            return
+        self.storage.set_state("live_method", arg)
+        await update.message.reply_text(f"✅ Yöntem: {picks.METHODS[arg]['name']}. Gerçek bildirimler "
+                                        f"{'açık, bundan sonrakiler buna göre gelir.' if self.live_on else 'kapalı (/canli).'}")
+
+    async def cmd_model(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if not self._authorized(update):
+            return
+        waiting = self.model_update.waiting
+        if context.args and context.args[0].lower() in ("yukle", "yükle") and waiting:
+            self.paper_model = self.model_update.use(waiting)
+            await update.message.reply_text(f"✅ Yeni model yüklendi: {self.model_text()}")
+            return
+        await update.message.reply_text(f"🧠 Model: {self.model_text() if self.paper_model else 'yok'}\n"
+                                        + ("Yeni bir model bekliyor. Geçmek için: /model yukle" if waiting else
+                                           "Bekleyen yeni model yok. Her Perşembe sınavından sonra kendiliğinden yenilenir "
+                                           "(/canli açıkken önce sorar)."))
 
     async def cmd_live(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not self._authorized(update):
@@ -689,7 +850,7 @@ class ScannerApp:
             f" · izlenen yeni coin {sum(c.eligible for c in self.follower.coins.values())} · son 24 saatte puanlanan "
             f"{self.paper_log.scored(time.time() - 86400)} · seçilen {len(self.paper_log.alerts(time.time() - 86400))}"
             f"{' · holderlı model seçti ' + str(len(self.paper_log_h.alerts(time.time() - 86400))) if self.paper_model_h else ''}\n"
-            f"Gerçek bildirim: {'açık' if self.live_on else 'kapalı'}"
+            f"Gerçek bildirim: {'açık' if self.live_on else 'kapalı'} · yöntem: {picks.METHODS[self.method]['name']}"
         )
 
     # --- lifecycle ---
@@ -710,6 +871,9 @@ class ScannerApp:
         if self.paper_model:
             self.tasks.append(asyncio.create_task(self.paper_loop()))
             self.tasks.append(asyncio.create_task(self.live_loop()))
+            self.tasks.append(asyncio.create_task(self.every(60, "pick", self.picks.step)))
+            self.tasks.append(asyncio.create_task(self.every(60, "chain watch", self.watch_chain)))
+            self.tasks.append(asyncio.create_task(self.every(model_update.CHECK_S, "model update", self.update_model)))
         for _ in range(self.settings.analysis_workers):
             self.tasks.append(asyncio.create_task(self.worker()))
 
@@ -741,6 +905,8 @@ class ScannerApp:
         self.app.add_handler(CommandHandler("devam", self.cmd_resume))
         self.app.add_handler(CommandHandler("durum", self.cmd_status))
         self.app.add_handler(CommandHandler("karne", self.cmd_karne))
+        self.app.add_handler(CommandHandler("yontem", self.cmd_method))
+        self.app.add_handler(CommandHandler("model", self.cmd_model))
         self.app.add_handler(CommandHandler("kagitbildirim", self.cmd_paper_notify))
         self.app.add_handler(CommandHandler("canli", self.cmd_live))
         self.app.run_polling()

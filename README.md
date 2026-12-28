@@ -82,7 +82,9 @@ Loglar: `journalctl -u rhscanner -f` · Yeniden başlatma: `sudo systemctl resta
 | `/minhacim 500` | Bildirim için 10 dakikada gereken en az Fomo alım hacmi ($) |
 | `/durdur` / `/devam` | Otomatik bildirimleri kapat / aç |
 | `/durum` | Son taranan blok, izlenen coin sayısı, kuyruk, ayarlar |
-| `/karne 24` | Kâğıt test: modelin seçtiği yeni coinler ve sanal işlemlerin sonucu (para harcanmaz) |
+| `/karne` | Kâğıt test: modelin seçtiği coinler, haftalık sınavın ölçüsüyle (satış kontrolü, masraflar; para harcanmaz). `/karne aday1` tek yöntem |
+| `/yontem` | Gerçek bildirimlerin yöntemi (varsayılan ana yöntem; adaylar kapalı) |
+| `/model` | Kullanılan model; bekleyen yenisi varsa `/model yukle` |
 | `/kagitbildirim ac` | Kâğıt testin her seçimi için mesaj (varsayılan kapalı) |
 | `/canli ac` | Gerçek bildirim: seçilen Pons dışı coin (satılamayanlar elenir) + güven raporu + yan kural takibi ("5x oldu, yarısını sat" / 10 dk sonra "kalanını sat" / "3 saat doldu, hepsini sat") / likidite uyarısı (varsayılan kapalı) |
 
@@ -132,7 +134,11 @@ rhscanner/
   hooks.py          Uniswap V4 hook kayıt defteri (yaygın launchpad hook'u mu?)
   flow.py           bir coinin Fomo işlemlerinden akış özellikleri (araştırma)
   live.py           gerçek bildirim: satılamama elemesi, güven puanı, 2x / likidite takibi (/canli)
-  paper.py          kâğıt test: 5. Fomo alıcısında puan, en iyi %2'ye sanal işlem (paper_model.json, paper_book.json)
+  paper.py          5. Fomo alıcısında puan, en iyi %5 seçilir (paper_model.json, paper_book.json); eski kâğıt test
+  exam.py           haftalık sınavın hesapları (scripts/ ile aynı, numpy'siz)
+  picks.py          seçimlerin alış / satış adımı, yöntemler ve frenler (/karne, /yontem)
+  chainwatch.py     bütün V4 havuzlarının rug oranı (zincir geneli fren)
+  model_update.py   haftalık modeli veri dalından doğrulayıp yükler
   scoring.py        0–100 güven skoru
   report.py         Telegram mesaj formatı
   bot.py            Telegram botu + tarayıcı döngüsü

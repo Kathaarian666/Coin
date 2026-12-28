@@ -71,3 +71,19 @@ def test_alert_and_karne_follow_the_main_method():
     main = {**s, "alerts": 2, "bank10": 1777.0}
     text = format_paper(None, s, [], None, None, main)
     assert "Ana yöntem: Pons dışı + yan kural" in text and "$1,777" in text and "Pons dışı: 2" in text
+
+
+def test_karne_is_valid_html_and_says_what_is_unknown():
+    from rhscanner.report import format_karne
+    week = {"start": 1.79e9, "full": True, "trades": 3, "braked": 1, "skipped": 0, "profit": -45.4}
+    recent = [{"symbol": "<A&B>", "ts": 1.79e9, "state": st, "hit": 1, "unsellable": u, "left_out": lo, "pons": 0, "net": n}
+              for st, u, lo, n in (("done", False, False, 120.0), ("done", True, True, None), ("missing", False, False, None),
+                                   ("bought", False, True, None), ("bought", False, False, None))]
+    methods = [{"key": "ana", "name": "Ana <y>", "weeks": [week], "bad": [{**week, "profit": -60.0}]},
+               {"key": "b", "name": "Aday & 1", "weeks": [week, week], "bad": []},
+               {"key": "c", "name": "boş", "weeks": [], "bad": []}]
+    text = format_karne(methods, "Ana <y>", False, 1.79e9 - 5, recent, 2, 1, None, "Model: x")
+    empty = format_karne(methods, "Ana", False, None, [], 0, 0, None, "Model: x")
+    assert_valid([text, empty, format_karne(methods, "Ana", True, 1.79e9 + 5, [], 0, 0, 0.37, "Model: x")])
+    assert "−$45" in text and "kötümser −$60" in text and "frende 1" in text and "henüz bilinmiyor" in text
+    assert "−$91 (6 işlem)" in text and "alınmadı" in text and "Henüz seçim yok" in empty

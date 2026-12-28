@@ -1,16 +1,22 @@
 """Train the paper-test model and export it, with the first buyers' record, for the bot (rhscanner/paper.py).
 
-  python scripts/paper_export.py <trades.db> <winners.parquet>
+  python scripts/paper_export.py <trades.db> <winners.parquet> [--out <model.json>]
   python scripts/paper_export.py <trades.db> <winners_h5.parquet> --holder
+
+--out: only the model, to this file (the weekly exam publishes it on the veri branch and the bot loads it from there,
+rhscanner/model_update.py); without it rhscanner/paper_model.json and paper_book.json are written.
 
 --holder (PROJE.md §4.6): the same model with the 8 holder criteria added (winners_h5 = transfer_features.py at
 the 5th buyer), written to rhscanner/paper_model_h.json; the bot runs it beside the main one. Its live holder code
 (paper.holder_features) is checked against the research table too; the first buyers' book is not rewritten.
 
-Model: the 2x classifier at the 5th distinct Fomo buyer with the 20 chosen criteria (PROJE.md §4.4: C + D),
-trained on every moment with at least 24 h of data; the starting top-2 % bar = 98th percentile of its scores over
-the last 2 days of that data (the bot then uses its own live scores). The JSON model is checked against
-scikit-learn, and the bot's live feature code (paper.alert_features) against the research table on real coins.
+Model: the 2x classifier at the 5th distinct Fomo buyer with the 20 chosen criteria (PROJE.md §4.4: C + D). The main one
+is the karne's since 28 Dec: profit_study.py's model (mean of 10 seeds, §4.16h) for the day after the data ends, with the
+same rows, order and labels (moments up to 6 h before that day and at least 24 h observed; a 2x counts if it came before
+the day). The holder model keeps its single seed and every 24 h-old moment. Starting bar = the top paper.TOP of its scores
+over the last 2 days of the data (the bot ranks against its own scored coins once it has some). The JSON model is
+checked against scikit-learn ("check": a few coins with their probability, tried again by the bot before it loads the
+file), and the bot's live feature code (paper.alert_features) against the research table on real coins.
 Writes rhscanner/paper_model.json and rhscanner/paper_book.json (wallet -> [coins, 2x within 1 h]).
 """
 
@@ -27,10 +33,17 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
+import profit_study  # noqa: E402
 import rise_study  # noqa: E402
 from rhscanner import paper  # noqa: E402
 
 K = paper.CHECKPOINT_BUYERS
+
+
+def export_mean(models, features) -> dict:
+    """The mean of several seeds (profit_study.SeedMean): one {baseline, trees} per seed."""
+    parts = [export(m, features) for m in models]
+    return {"features": features, "models": [{"baseline": p["baseline"], "trees": p["trees"]} for p in parts]}
 
 
 def export(gbm, features) -> dict:
@@ -95,7 +108,8 @@ def main():
     db = sqlite3.connect(sys.argv[1], timeout=300)
     holder = "--holder" in sys.argv
     w = pd.read_parquet(sys.argv[2])
-    df = rise_study.load(sys.argv[2], None, K).sort_values("ts").reset_index(drop=True)
+    out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None
+    df = rise_study.ordered(rise_study.load(sys.argv[2], None, K))  # stable: same rows, same order (§4.16h)
     cols = [c for c in rise_study.CHOSEN if c in df and c not in paper.HOLDER_FEATURES]
     if holder:
         cols = cols + paper.HOLDER_FEATURES
@@ -113,12 +127,19 @@ def main():
     if missing:
         raise SystemExit(f"bot bu kriterleri hesaplamıyor: {missing}")
     data_end = db.execute("SELECT MAX(ts) FROM trades").fetchone()[0]
-    y = df.t2x_h.notna()
-    gbm = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40,
-                                         random_state=0).fit(df[cols], y)
+    params = dict(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, random_state=0)
+    if holder:
+        y = df.t2x_h.notna()
+        gbm = HistGradientBoostingClassifier(**params).fit(df[cols], y)
+        data = export(gbm, cols)
+    else:
+        start = (data_end // rise_study.DAY + 1) * rise_study.DAY  # the day after the data: profit_study's model for it
+        df = df[df.ts < start - 6 * 3600].reset_index(drop=True)
+        y = df.t2x_h.notna() & (df.ts + 3600 * df.t2x_h.fillna(0) < start)
+        gbm = profit_study.SeedMean(profit_study.SEEDS_2X, **params).fit(df[cols], y)
+        data = export_mean(gbm.models, cols)
     recent = df[df.ts >= df.ts.max() - 2 * 86400]
     s_recent = gbm.predict_proba(recent[cols])[:, 1]
-    data = export(gbm, cols)
     data.update({"bar": float(np.percentile(s_recent, 100 * (1 - paper.TOP))), "trained_until": float(df.ts.max()),
                  "rows": int(len(df)), "positives": int(y.sum()), "k": K,
                  # typical values: an alert's reasons = the criteria whose typical value would lower its score most
@@ -130,7 +151,11 @@ def main():
     sample = df.sample(min(2000, len(df)), random_state=0)
     ours = np.array([model.score({c: row[c] for c in cols}) for _, row in sample.iterrows()])
     diff = float(np.abs(ours - gbm.predict_proba(sample[cols])[:, 1]).max())
-    print(f"{len(df)} an (2x: {data['positives']}), {len(cols)} kriter, {len(data['trees'])} ağaç · başlangıç eşiği "
+    few = sample.iloc[:20]
+    data["check"] = [[{c: None if pd.isna(row[c]) else float(row[c]) for c in cols}, float(p)]
+                     for (_, row), p in zip(few.iterrows(), gbm.predict_proba(few[cols])[:, 1])]
+    n_trees = sum(len(t) for _, t in model.parts)
+    print(f"{len(df)} an (2x: {data['positives']}), {len(cols)} kriter, {n_trees} ağaç ({len(model.parts)} tohum) · başlangıç eşiği "
           f"(en iyi %{100 * paper.TOP:g}) {data['bar']:.4f} · sklearn ile en büyük fark {diff:.2e}")
     if diff > 1e-6:
         raise SystemExit("JSON model sklearn ile aynı sonucu vermiyor")
@@ -153,6 +178,11 @@ def main():
             raise SystemExit(f"canlı holder hesabı araştırmadan farklı: {bad}")
         (ROOT / "rhscanner" / "paper_model_h.json").write_text(json.dumps(data, separators=(",", ":")))
         print("yazıldı: paper_model_h.json")
+        return
+
+    if out:
+        out.write_text(json.dumps(data, separators=(",", ":")))
+        print(f"yazıldı: {out}")
         return
 
     # the first buyers' record as of the data's end (outcome: 2x within 1 h of the 5th-buyer moment)

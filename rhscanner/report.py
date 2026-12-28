@@ -114,13 +114,14 @@ def _pct(x: float | None) -> str:
 
 def format_paper(hours: float | None, s: dict, recent: list[tuple[str, dict]], trained_until: float | None,
                  other: dict | None = None, main: dict | None = None) -> str:
-    """/karne: the paper test (nothing is bought). `main`: the summary of the main method's picks (non-Pons, user
+    """/karne eskiolcu: the paper test before 28 Dec's fix (/karne = format_karne). `main`: the summary of the main method's picks (non-Pons, user
     11 Nov, PROJE.md §4.16d), `s` of all picks; `recent`: (symbol, alert row); `other`: the summary of the second
     model (+ holder criteria, PROJE.md §4.6) run beside it. The side rule ("5x'te yarısı, kalanı 10 dk") is the main
     sell rule since 11 Nov; the 5x rule and the old rule stay beside it for comparison."""
     span = f"son {hours:g} saat" if hours else "başından beri"
     m = main if main is not None else s
-    lines = [f"🧪 <b>Kâğıt test</b> — {span} (para harcanmaz)",
+    lines = [f"🧪 <b>Kâğıt test, eski ölçü</b> — {span} (para harcanmaz)",
+             "⚠️ <b>Bu ölçü şişik:</b> satılamayan coinleri satılmış sayar. Doğru rakamlar için /karne yaz.",
              f"Fomo'da 5. alıcıya ulaşan her yeni coin puanlanır; en iyi %{100 * TOP:g} seçilir. Her seçim için sanal işlem: "
              "30 sn sonra alış; komisyon ve kayma dahil.",
              f"Puanlanan coin: {s['scored']} · seçilen: <b>{s['alerts']}</b>"
@@ -169,6 +170,59 @@ def format_paper(hours: float | None, s: dict, recent: list[tuple[str, dict]], t
     return "\n".join(lines)
 
 
+def _money(x: float) -> str:
+    return f"{'−' if round(x) < 0 else '+'}${abs(x):,.0f}"
+
+
+def _week(w: dict, since: float) -> str:
+    day = time.strftime("%d.%m", time.gmtime(w["start"]))
+    part = "" if w["full"] and w["start"] >= since else " (yarım)"
+    extra = "".join(f", {text} {w[k]}" for k, text in (("braked", "frende"), ("skipped", "para yetmeyen")) if w[k])
+    return f"{day} haftası{part}: {w['trades']} işlem{extra} · <b>{_money(w['profit'])}</b>"
+
+
+def format_karne(methods: list[dict], chosen: str, live_on: bool, since: float | None, recent: list[dict], pending: int,
+                 missing: int, market: float | None, model: str, weeks_shown: int = 6) -> str:
+    """/karne: the bot's picks valued as the Thursday karne does (picks.py). methods: [{key, name, weeks, bad (the
+    pessimistic case's weeks)}], the first one in detail, the rest one line each. recent: [{symbol, ts, state, hit,
+    unsellable, left_out (the method does not take it), pons, net}]; market: the chain-wide rug rate now (None = not known yet)."""
+    head = ["🧪 <b>Kâğıt karne</b> (para harcanmaz)",
+            "Ölçü Perşembe karnesiyle aynı: işlem başı $100, haftalık kasa $1.000, alış 10 sn sonra, masraflar ve satış "
+            "kontrolü dahil."]
+    if since is None:
+        return "\n".join([*head, "", "Henüz seçim yok. Geçmiş haftalar Perşembe karnesinde."])
+    head.append(f"Takip başlangıcı {time.strftime('%d.%m', time.gmtime(since))}; önceki haftalar Perşembe karnesinde.")
+    first, *rest = methods
+    lines = [*head, "", f"🎯 <b>{escape(first['name'], quote=False)}</b>"]
+    bad = {w["start"]: w["profit"] for w in first["bad"]}
+    for w in first["weeks"][-weeks_shown:]:
+        lines.append(_week(w, since) + (f" · kötümser {_money(bad[w['start']])}" if w["start"] in bad else ""))
+    if not first["weeks"]:
+        lines.append("Sonuçlanan işlem yok.")
+    if rest:
+        lines += ["", "<b>Diğer yöntemler</b> (son hafta · toplam):"]
+        for m in rest:
+            w = m["weeks"]
+            text = (f"{_money(w[-1]['profit'])} · {_money(sum(x['profit'] for x in w))} "
+                    f"({sum(x['trades'] for x in w)} işlem)") if w else "sonuç yok"
+            lines.append(f"• {escape(m['name'], quote=False)}: {text}")
+    if recent:
+        lines += ["", "Son seçimler ($100 ile, ana satış kuralı):"]
+        for r in recent:
+            when = time.strftime("%d.%m %H:%M", time.gmtime(r["ts"]))
+            state = ("satılamaz, alınmadı ❌" if r["unsellable"] else "ölçülemedi" if r["state"] == "missing" else
+                     "bu yöntem almaz" if r.get("left_out") else
+                     "bekliyor" if r["net"] is None else f"{'5x ✅' if r['hit'] else 'süre doldu'} {_money(r['net'])}")
+            lines.append(f"• {escape(r['symbol'], quote=False)}{' [Pons]' if r['pons'] else ''} ({when} UTC): {state}")
+    lines += ["", f"Sonucu beklenen: {pending}" + (f" · ölçülemeyen: {missing}" if missing else ""),
+              "Zincir geneli rug oranı: " + (f"%{100 * market:.0f} (fren %40'ta)" if market is not None else
+                                             "henüz bilinmiyor (27 saatlik kesintisiz izleme gerekir)"),
+              f"Gerçek bildirim: {'açık' if live_on else 'kapalı'} · seçili yöntem: {escape(chosen, quote=False)}",
+              f"<i>{escape(model, quote=False)}</i>",
+              "Tek yöntem için: /karne aday1 gibi. Yöntemler: /yontem"]
+    return "\n".join(lines)
+
+
 def _mcap(fdv: float | None) -> str:
     """The alert's level as Fomo shows it: market cap (price x supply), not the price of a raw unit (PROJE.md §0 D3)."""
     if fdv is None or fdv != fdv or fdv <= 0:
@@ -202,8 +256,9 @@ def _gecko(token: str) -> str:
 
 
 def format_live_alert(symbol: str, token: str, fdv: float | None, chance: float | None, reasons: list[tuple[str, str]],
-                      gate: tuple[str, str], delay: float) -> str:
-    """The fast message of a real alert (/canli ac); the safety report follows as a reply."""
+                      gate: tuple[str, str], delay: float, method: str | None = None) -> str:
+    """The fast message of a real alert (/canli ac); the safety report follows as a reply. method: a line on the
+    candidate rule that chose it and its stake (/yontem), none for the main method."""
     status, detail = gate
     gate_line = ("✅ " if status == "ok" else "⚠️ Satılabilirlik doğrulanamadı: ") + escape(detail, quote=False)
     lines = [f"🚀 <b>{escape(symbol, quote=False)}</b> — yeni coin, Fomo'da 5. alıcı",
@@ -212,6 +267,8 @@ def format_live_alert(symbol: str, token: str, fdv: float | None, chance: float 
              "Neden seçildi:"]
     lines += [f"• {escape(name, quote=False)}: {escape(value, quote=False)}" for name, value in reasons] or ["• -"]
     lines.append(gate_line)
+    if method:
+        lines.append(escape(method, quote=False))
     lines += [f"{_mcap(fdv)} · 5. alıcıdan {delay:.0f} sn sonra",
               f"<code>{token}</code> · {_gecko(token)}",
               "Satış kuralı: 5x'te yarısını sat, kalanını 10 dk sonra; 5x 3 saatte gelmezse hepsini sat (bot haber verir).",

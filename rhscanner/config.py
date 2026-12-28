@@ -17,6 +17,7 @@ DEXSCREENER_CHAIN = "robinhood"
 # Global Dollar: the stablecoin Fomo balances are held and traded in.
 USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
 DEFAULT_V4_POOL_MANAGER = "0x8366a39CC670B4001A1121B8F6A443A643e40951"
+DEFAULT_MODEL_URL = "https://raw.githubusercontent.com/Kathaarian666/Coin/veri/arastirma/haftalik/bot_model.json"
 
 
 def _flag(value: str) -> bool:
@@ -52,6 +53,8 @@ class Settings:
     # ...and at least this much bought through Fomo in the window (median Fomo buy is ~$20).
     fomo_min_buy_usd: float = 500.0
     fomo_lookback_blocks: int = 6000
+    # the weekly exam's model for the bot (model_update.py)
+    model_url: str = DEFAULT_MODEL_URL
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -78,4 +81,5 @@ class Settings:
             fomo_min_buyers=int(env("FOMO_MIN_BUYERS", "10")),
             fomo_min_buy_usd=float(env("FOMO_MIN_BUY_USD", "500")),
             fomo_lookback_blocks=int(env("FOMO_LOOKBACK_BLOCKS", "6000")),
+            model_url=env("MODEL_URL", DEFAULT_MODEL_URL),
         )

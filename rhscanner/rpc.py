@@ -182,28 +182,42 @@ class RpcClient:
     async def get_storage_at(self, address: str, slot: str) -> str:
         return await self.request("eth_getStorageAt", [address, slot, "latest"])
 
-    async def eth_call(self, to: str, data: str, overrides: dict | None = None, sender: str | None = None) -> str:
+    async def eth_call(self, to: str, data: str, overrides: dict | None = None, sender: str | None = None,
+                       block: int | None = None) -> str:
+        """block: the state after that block instead of "latest". Robinhood's public node keeps no old state, dRPC does:
+        an old block goes to the first fallback first (the research scripts' order, scripts/fomo_supply.py), then to the
+        primary."""
         tx = {"to": to, "data": data}
         if sender:
             tx["from"] = sender
-        params = [tx, "latest"]
+        params = [tx, "latest" if block is None else hex(int(block))]
         if overrides:
             params.append(overrides)
+        if block is not None and len(self.urls) > 1:
+            try:
+                return await self.request("eth_call", params, retries=2, endpoint=1)
+            except RpcError as exc:
+                if "revert" in str(exc).lower():
+                    raise
+                log.debug("eth_call at block %s on %s failed (%s); using primary", block, self.urls[1], exc)
+            except RetryableHttpError as exc:
+                log.debug("eth_call at block %s on %s failed (%s); using primary", block, self.urls[1], exc)
         return await self.request("eth_call", params)
 
-    async def call_fn(self, to: str, signature: str, out_types: list[str], arg_types=(), args=()):
+    async def call_fn(self, to: str, signature: str, out_types: list[str], arg_types=(), args=(), block: int | None = None):
         """Call a view function by its signature, e.g. call_fn(t, "decimals()", ["uint8"])."""
         data = "0x" + (function_signature_to_4byte_selector(signature) + encode(list(arg_types), list(args))).hex()
-        raw = await self.eth_call(to, data)
+        raw = await self.eth_call(to, data, block=block)
         raw_bytes = bytes.fromhex(raw[2:])
         if not raw_bytes and out_types:
             raise RpcError(f"{signature}: empty return data")
         return decode(out_types, raw_bytes)
 
-    async def try_call_fn(self, to: str, signature: str, out_types: list[str], arg_types=(), args=()):
+    async def try_call_fn(self, to: str, signature: str, out_types: list[str], arg_types=(), args=(),
+                          block: int | None = None):
         """Like call_fn but returns None if the function is missing or reverts."""
         try:
-            return await self.call_fn(to, signature, out_types, arg_types, args)
+            return await self.call_fn(to, signature, out_types, arg_types, args, block=block)
         except (RpcError, ValueError, TypeError, OverflowError) as exc:
             log.debug("%s on %s failed: %s", signature, to, exc)
             return None

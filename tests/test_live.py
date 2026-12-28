@@ -194,6 +194,10 @@ def test_only_non_pons_picks_are_announced(tmp_path, monkeypatch):
     async def supply(*a, **k):
         return [10 ** 27]
     app.rpc.try_call_fn = supply
+
+    async def block_timestamp(block):  # the Pons launch's real time
+        return 1_000
+    app.rpc.block_timestamp = block_timestamp
     monkeypatch.setattr(paper, "alert_features", lambda *a, **k: {"depth_usd": 5000.0, "fdv": 1.0})
     pons, other = "0x" + "a" * 40, "0x" + "b" * 40
     app.analyzer.launches.db.execute("INSERT INTO pons_launches (token, block, curve, launcher) VALUES (?, 1, 'c', 'l')",

@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 24 Aralık 2026 (son sınav 24 Aralık; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
+Son güncelleme: 28 Aralık 2026 (bot karnenin ölçüsüne geçti, §4.16i; son sınav 24 Aralık; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
 sıradaki işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda okunması gerekmez.
 
 **Bu belgeyi kısa tut:** eskiyen durum ve haftalık notlar arşive taşınır, burada bir satırlık sonuç kalır. Biten iş §0'dan silinir.
@@ -9,7 +9,8 @@ sıradaki işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaraları
 
 ### Projenin amacı (kullanıcı, 10 Kasım — eski hedeflerin yerine)
 **"Amacım test yapmak: kârlı bir yöntem bulabilir miyiz. Bot, kurulum ve canlıya geçiş ikincil. Önce testte tatmin edici
-sonuç, sonra canlı."** Gerçek parayla deneme önerilmez. Bot şimdilik sadece veri toplayıcı; yeni bot özelliği yapılmaz.
+sonuç, sonra canlı."** Gerçek parayla deneme önerilmez. 28 Aralık'ta kullanıcı botun da karneyle aynı hale getirilip hazır
+tutulmasını istedi (§4.16i); bunun dışında yeni bot özelliği yapılmaz.
 
 ### Test ölçütü (her yöntem bununla ölçülür: `scripts/scorecard.py`)
 Haftalık kasa **$1.000**, işlem başı **$100**, alış gecikmesi **10 sn** (ileride otomatik işlem düşünülüyor; kullanıcının
@@ -34,10 +35,11 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   Aralık'takinden farklı çıkacak. 29 Ekim'den beri zarar her tohumda var.
 - **Adaylar (22 Aralık, §4.16f):** düzeltilmiş hesapta hiçbiri zararsız değil (Kas-Ara ~$0-400). 24 Aralık'tan itibaren karne satış
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
-- **Bot:** veri topluyor ve kâğıt test yapıyor; `/canli` kapalı. Kâğıt testin `/karne`'si satış kontrolü yapmıyor (şişik). Yeni bot
-  özelliği yapılmaz (amaç test).
+- **Bot (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun", §4.16i):** karnenin modeli, seçim eşiği ve ölçüsü bota taşındı
+  (satış kontrolü, gerçek çıkış fiyatı, masraf, derinlik). Adaylar ve iki fren botta yazılı ama **kapalı** (`/yontem`), `/canli` kapalı.
+  Model her Perşembe sınavından sonra kendiliğinden yenilenir. **Sunucuya kurulumu kullanıcıda** (`deploy/install.sh`).
 - **Haftalık görev:** Perşembe 08:53 İstanbul, `trig_01FWthyECauW2xYUgpiRz1u5` → `PUSH=1 bash scripts/weekly_exam.sh` → §4.16c
-  tablosu ve bu bölüm güncellenir.
+  tablosu ve bu bölüm güncellenir. Aynı görev botun modelini de `veri` dalına koyar (`bot_model.json`).
 
 ### Sıradaki işler
 Açık işlerin tek listesi §0'dadır.
@@ -52,7 +54,7 @@ Açık işlerin tek listesi §0'dadır.
   `pons_launches`, ~8 dk; ardından sınavın tamamı). `winner_study.py` ~7 GB RAM ister.
 - Karneyi yeniden üretmek: `python scripts/scorecard.py fomo.db picks_top5.parquet events_top5.jsonl.gz`
   (`--fetch` eksik olayları indirir; `--bank`, `--stake`, `--delay`, `--depth-scale`, `--top`).
-- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 131.
+- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 165.
 
 ### Çalışma kuralları
 `CLAUDE.md`'dedir. Ölçüm kuralları §6. Her yeni yöntem önce `scorecard.py` ile ölçülür, geçti/kaldı diye raporlanır.
@@ -70,6 +72,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
+| Botun yeni sürümü (§4.16i) sunucuya kurulacak; kurulumdan ~2 gün sonra `/karne` ve `/durum` çıktısına bakılacak | **kullanıcı kuracak** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
 
@@ -96,11 +99,12 @@ Eski adımlar (temizlik, güvenlik, yükseliş kriterleri, simülasyon, bot, can
 
 ## 3. Botun şu anki hali
 
-- 5. Fomo alıcısına ulaşan her yeni coin 20 kriterle puanlanır, son 2 günün en iyi %5'i seçilir (`paper.TOP`), sanal işlem açılır.
-  Para harcanmaz. Pons seçimleri kâğıt testte kalır ama bildirilmez.
-- Ana model `paper_model.json`; holder modeli (`paper_model_h.json`) yanında puanlar. İkisi de 4 Kasım'a kadarki veriyle eğitildi,
-  artık haftalık eğitilmiyor.
-- `/karne`: ana yöntem üstte, tüm seçimler / 5x / eski kural altta. `/canli` ve eski akış bildirimleri kapalı.
+- 5. Fomo alıcısına ulaşan her yeni coin 20 kriterle puanlanır; önceki 2 günün puanlarına göre en iyi %5 (Pons dışında %15'e kadar,
+  adaylar için) seçim olur. Para harcanmaz. Pons seçimleri izlenir ama bildirilmez.
+- Model karneninki (10 tohum, 27 Aralık'a kadarki veri): depoda `paper_model.json`, yenisi her Perşembe `veri` dalından kendiliğinden
+  yüklenir (`model_update.py`; `/canli` açıkken sorar). Holder modeli (`paper_model_h.json`) 4 Kasım'da kaldı, sadece kıyas.
+- `/karne`: Perşembe karnesinin ölçüsüyle bütün yöntemler, normal + kötümser (`picks.py`, `exam.py`, §4.16i); geçmişi kurulum
+  gününden başlar. Eski şişik ölçü `/karne eskiolcu`. `/yontem`: gerçek bildirimin yöntemi (varsayılan ana). `/canli` kapalı.
 - Kör bot alarmı (`watchdog.py`): 30 dk işlem yoksa ya da işlem sayısı birden düşerse Telegram'a yazar.
 - pump.fun ve BNB toplayıcıları kapalı. Ayrıntı ve eski sürümler: `docs/ARSIV.md` §3.
 
@@ -322,6 +326,21 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   (`profit_study.SeedMean`; aynı veride testteki 10 tohum seçimiyle birebir aynı). Diğer modeller ve botun modeli değişmedi. Betikler ve
   karneler `/mnt/project-files/denetim/tekrar/`.
 
+### 4.16i Bot karneyle aynı ölçüde (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun")
+- **Farklar (düzeltildi):** botun modeli 4 Kasım'dan kalma tek tohumdu; seçim eşiği iki günlük sıralama yerine hep sabit başlangıç
+  eşiğiydi (48 saatte 300 coin artık hiç olmuyor); ilk alıcı defterinde botun kör olduğu 26 Eki – 10 Kas yoktu (745 coin); `/karne` satış kontrolü yapmıyor, çıkışı Fomo medyanından alıyor, havuz ücreti ve
+  zincir derinliğini saymıyordu; arz "şimdiki", lansman zamanı blok hızı tahminiydi; canlı eleme V2/V3 satışını denemiyordu.
+- **Yeni dosyalar:** `exam.py` (sınavın hesapları, numpy'siz), `picks.py` (seçimlerin alış ve satış adımı, 8 yöntem, frenler),
+  `chainwatch.py` (zincir geneli rug oranı: dakikada bir V4 logu; 27 saat kesintisiz izlemeden önce oran "bilinmiyor", boşluk rug yok
+  sayılmaz), `model_update.py` (yeni model: içindeki deneme satırları ve ağaç yapısı doğrulanmadan kullanılmaz; bozuksa ya da
+  inmezse eskisi kalır ve Telegram'a yazar).
+- **Kontrol (gerçek veri):** 43 geçmiş seçimde (V4, V2/V3, Pons, 5x yapan, satılamayan) havuz, likidite sahibi, satış sonucu ve 74 net
+  kâr/zarar rakamının hepsi karneyle aynı (fark < $0,5). Zincir geneli rug oranı 20-21 Aralık'ta karneninkiyle aynı (fark ≤ 0,0005).
+  Seçim: haftada bir yenilenen model + iki günlük sıralama, karnenin (her gün yeniden eğitilen) en iyi %5'inin %86'sını, en iyi
+  %15'inin %95'ini seçiyor (21 Kas – 27 Ara); kalan fark sınırdaki coinler.
+- **Kalan farklar:** botun haftalık rakamı bu yüzden Perşembe karnesinden biraz ayrılır, **esas olan Perşembe karnesidir**. Pazar freni
+  botta satılan 20 seçim birikene kadar, zincir freni ilk 27 saat çalışmaz. Betikler `/mnt/project-files/denetim/bot/`.
+
 ## 5. Denenip bırakılanlar (neden)
 
 | Deneme | Sonuç |
@@ -378,7 +397,7 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 
 **Proje dosyaları** (`/mnt/project-files/`): `dogrulama/` (22 Aralık bağımsız kontrol: rapor, betikler, seçim başı satılabilirlik),
 `denetim/` (23 Aralık geriye dönük denetim: karneler, betikler, `main_flags.parquet`, `sellable_all.parquet`, `label.parquet`;
-`etiket/` §4.16g, `tekrar/` §4.16h).
+`etiket/` §4.16g, `tekrar/` §4.16h, `bot/` §4.16i).
 
 **Arşiv:** `veri` dalı. Kökte günlük parquet (1 Eylül – 10 Kasım tam), sonrası `robinhood/<gün>/` (bottan her gece). İşlenmiş dosyalar
 `arastirma/<gün>/` ve `arastirma/haftalik/` (içerik `arastirma/README.md`). `solana/` ve `bnb/` eski, artık büyümüyor.
@@ -404,6 +423,7 @@ Ortamı kurma: yukarıda "Araştırma ortamını kurmak". Elle yeni gün: `fomo_
 | **Standart sınav** | `sell_check.py` | Satış kontrolü alış / 5x / satış bloğunda → `scorecard.py --sellable` (§6 kural 11): V4 botun satış simülasyonu, V2/V3/havuzu bilinmeyen Pons dışı seçimler transfer testi (Fomo executor'a ve havuza transfer; geçmişte 14/14 bot simülasyonuyla aynı, `DENETIM.md` §7) |
 | **Standart sınav** | `lp_control.py` | V4 likiditesi kimde (alış anına kadar) → `scorecard.py --ctrl` (§4.16f aday 2-3) |
 | **Standart sınav** | `v4_chain.py` | Bütün Robinhood V4 havuzlarının özeti zincirden → zincir geneli fren `--market-rug`; havuz anahtarları `sell_check.py`'ye |
+| **Haftalık görev** | `paper_export.py --out` | Botun modeli: karnenin 10 tohumlu modeli JSON olarak, scikit-learn ile karşılaştırılmış (§4.16i) |
 | **Haftalık görev** | `weekly_exam.sh` | Sınavın tamamı tek komutla (veri → seçimler → zincir olayları → derinlik → karne; `PUSH=1` `veri` dalına `arastirma/haftalik/`), §4.16c |
 | Araştırma (B6) | `after5x.py` | 5x'ten sonra satış kuralları (hemen / yarısı + T dk / T dk / iz), zincirdeki gerçek fiyatla; `--fetch` 5x yapanların zincir olaylarını indirir |
 | Araştırma (A10) | `exit_truth.py` | Seçimlerin çıkış anındaki gerçek fiyatı: curve + V4 havuzlarındaki bütün işlemler, net likidite çekilmesi |

@@ -54,7 +54,7 @@ proje kuralları ve kullanıcının son mesajı önceliklidir.
 odur; durum burada tekrarlanmaz. Geçmiş sonuçların hangisinin geçerli olduğu: **`DENETIM.md`** (23 Aralık geriye dönük denetim). Eski ayrıntılar `docs/ARSIV.md`'de, aynı § numaralarıyla: **baştan sona okuma**, gereken bölümü
 `grep` ile bulup sadece onu oku. Çelişki olursa `PROJE.md` geçerli.
 - **Amaç (kullanıcı, 10 Kasım):** kârlı yöntemi testle bulmak (`scripts/scorecard.py`); bot ve canlı ikincil. Gerçek parayla deneme
-  önerilmez, yeni bot özelliği yapılmaz.
+  önerilmez. Bot 28 Aralık'ta kullanıcı isteğiyle karneyle eşitlendi (`PROJE.md` §4.16i); bunun dışında yeni bot özelliği yapılmaz.
 - **Kapsam:** sadece Robinhood Chain'deki Fomo coinleri. pump.fun ve BNB **bırakıldı** (10-11 Kasım), Base ertelendi.
 - Alım-satım kararı kullanıcının; bot işlem yapmaz.
 - Adım adım ilerlenir, her adım sonunda kullanıcıyla durulur ve ertelenen işler (§0) hatırlatılır.
@@ -78,7 +78,7 @@ gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula ba�
 - BNB toplayıcı `fombnb` (`rhscanner/bnb.py` → `~/Coin/bnb.db`) **11 Kasım'da kapatıldı** (kullanıcı: BNB araştırmadan
   çıktı, `PROJE.md` §4.17); `install.sh` onu durdurup siler. `veri` dalında `bnb/` ve `arastirma/bnb-geri/` duruyor.
 - Bot gördüğü her Robinhood Fomo işlemini `fomo_log`'a yazar; gece gönderimi `robinhood/<gün>/` (araştırmada
-  `solana_import.py --chain robinhood`). Haftalık görev (Perşembe) `scripts/weekly_exam.sh` ile standart sınavı yapar (`PROJE.md` §4.16c); bot modeli artık haftalık eğitilmiyor.
+  `solana_import.py --chain robinhood`). Haftalık görev (Perşembe) `scripts/weekly_exam.sh` ile standart sınavı yapar (`PROJE.md` §4.16c); aynı görev botun modelini de `veri` dalına koyar, bot 6 saatte bir bakıp kendisi yükler (`model_update.py`, `PROJE.md` §4.16i).
 - Log: `journalctl -u rhscanner -n 50 --no-pager`; hata arama:
   `journalctl -u rhscanner --since "90 min ago" --no-pager | grep -i -E "traceback|error" | tail -25`
 - Tek seferlik iş sunucuda: `cd ~/Coin && .venv/bin/python -m rhscanner <komut>` (bot da aynı RPC'yi kullanır;
@@ -104,7 +104,7 @@ gün, "en iyi %1 hariç" kontrolü · boş/dolu veri gelecekteki bir koşula ba�
 
 ## Geliştirme
 - Test: `python -m pytest -q` (dev bağımlılıkları `requirements-dev.txt`). Sistem Python'unda `cryptography`
-  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 138 test.
+  bozuksa temiz venv kur (`python -m venv ...; pip install -r requirements-dev.txt`). 165 test.
 - CLI: `python -m rhscanner check <adres>`, `trend`.
 - Kontratlar: `contracts/`, derleme `scripts/compile_contracts.mjs` (solc 0.8.26, viaIR).
 
@@ -115,7 +115,7 @@ hacim bulgusu, bot'un tracker'ından `fomo["churn_share_30m"]` ile) · `launches
 (geliştirici geçmişi) · `paper.py` + `paper_model.json` + `paper_book.json` kâğıt test (5. alıcıda
 puan, en iyi %5'e (9 Ekim'e kadar %2) sanal işlem + yanında "5x'te hepsini sat" kuralı (`paper_trade_5x`, 3 sa sonra likidite çekilmişse 0) ve yan kural "5x'te yarısı, kalanı 10 dk sonra" (`paper_trade_10`, sütunlar `*10`), `/karne`; tablolar `paper_log`, `paper_book`, `paper_pending`, `scan_known`; model
 `scripts/paper_export.py` ile; ikinci model + holder kriterleri `paper_model_h.json` / tablo `paper_log_h`,
-`paper_export.py --holder`) · `live.py` gerçek bildirim (`/canli`, kapalı; satılamama elemesi V4SellProbe ile,
+`paper_export.py --holder`; bu ölçü şişik, `/karne eskiolcu`) · **karne ölçüsü (28 Aralık):** `exam.py` = `scripts/`teki sınavın numpy'siz kopyası (**scorecard / pool_depth / sell_check / lp_control / v4_chain değişirse burası da değişir**, `tests/test_exam.py` ikisini karşılaştırır), `picks.py` seçimler + yöntemler + frenler (tablo `exam_picks`), `chainwatch.py` zincir geneli rug oranı (`chain_pools`), `model_update.py` haftalık model · `live.py` gerçek bildirim (`/canli`, kapalı; satılamama elemesi V4SellProbe ile,
 güven puanı `trust_model.json`; 11 Kasım'dan beri sadece **Pons dışı** seçimler bildirilir ve takip **yan kuralla**: 5x'te
 "yarısını sat", 10 dk sonra "kalanını sat", 3 saatte 5x yoksa "süre doldu"; 15 dk riskli kuralı kaldırıldı, `PROJE.md` §4.16d —
 ve likidite takibi; tablo `live_log`) · `hooks.py` V4 hook kaydı · `report.py` güven raporu metni · `solana.py` Fomo Solana işlem toplayıcı (pump.fun curve + PumpSwap, websocket) · `bnb.py` Fomo BNB toplayıcı · `watchdog.py` kör bot alarmı (30 dk işlem yok / işlem sayısı birden düştü → Telegram) · `flow.py` akış özellikleri
@@ -123,7 +123,7 @@ ve likidite takibi; tablo `live_log`) · `hooks.py` V4 hook kaydı · `report.py
 Araştırma betikleri `scripts/` — kullanılanlar `PROJE.md` §7'de, eskiler `docs/ARSIV.md` §7'de.
 
 ## Telegram komutları (hepsi bot.py HELP'te)
-`/check <adres>` `/trend` `/minskor` `/minalici` `/minhacim` `/durdur` `/devam` `/durum` `/karne [saat]` `/kagitbildirim ac|kapat` `/canli ac|kapat`
+`/check <adres>` `/trend` `/minskor` `/minalici` `/minhacim` `/durdur` `/devam` `/durum` `/karne [yöntem]` `/yontem [ad]` `/model [yukle]` `/kagitbildirim ac|kapat` `/canli ac|kapat`
 
 ## Veri (araştırma)
 **Veri arşivi: GitHub `veri` dalı** (gün başına parquet ~9 MB, `supply.parquet`; 1 Eylül'den bugüne aralıksız — 3-17 Eylül boşluğu 2 Ekim'de

@@ -153,7 +153,7 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 2. ~~Model etiketi satılamayan coinleri kazanan sayıyor~~ **denendi (23 Aralık, `PROJE.md` §4.16g):** "2x ve satılabilir" etiketi
    honeypot seçimini azalttı ama satılabilir kazananı artırmadı; düzeltilmiş sınavda daha kötü, model değişmedi.
 3. Zincirde satılabilir görünüp Fomo'da kimsenin satmadığı coinler (§2): gerçekte satılabilir miydi.
-4. Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor → bottaki karne de şişik.
+4. Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor → bottaki karne de şişikti (28 Aralık'ta düzeltildi, `PROJE.md` §4.16i).
 5. ~~Karneden karneye kayma (§4)~~ **çözüldü (25 Aralık, `PROJE.md` §4.16h):** 3 hata (kararsız sıralama, "şimdiki" arz, kayan
    lansman zamanı) düzeltildi. Kalan: tek tohuma bağlılık (5 tohum ortalaması önerisi kullanıcıda).
 6. 22 Aralık öncesi §4.16f analizleri düzeltilmiş veriyle tekrarlanmadı.

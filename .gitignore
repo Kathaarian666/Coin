@@ -1,6 +1,7 @@
 .env
 *.db
 *.db-journal
+paper_model_auto.*
 __pycache__/
 *.pyc
 .venv/
