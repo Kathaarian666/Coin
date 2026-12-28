@@ -67,7 +67,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
-| Karnede model 5 tohum ortalamasına geçsin mi (§4.16h): aynı veride tohum farkı 14 haftada $4.190 → $1.672, 29 Ekim'den $670 → $49; kalite aynı. Karne modelini değiştirir | **kullanıcı kararı bekliyor** |
+| Karnede model tohum ortalamasına geçsin mi (§4.16h): 10 tohum testi yapıldı (28 Aralık); ana yöntemde haftalık gruplar arası fark $514 → $275 (5) → $222 (10), kalite aynı. Karne modelini değiştirir | **kullanıcı kararı bekliyor** |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
@@ -305,6 +305,18 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   bağımsız ama %0,2 eksik veriyle %20'si; 5 tohum ortalamasında %11-14. Satılabilen 5x oranı hepsinde ~%14. Neden: en iyi %5 sınırındaki
   coinler küçük farkla yer değiştiriyor ve karne birkaç büyük 5x'e bağlı (tohum 0'ın tek başına seçtiği 72 işlem +$2.938, içinde
   $400-800'lük beş kazanç; tohum 1'inkiler −$1.248).
+- **10 tohum testi (28 Aralık, kullanıcı "önce 10 tohumu dene"):** her model 3 ayrı tohum grubuyla, aynı veri, düzeltilmiş sınav:
+
+| Model | Gruplar arası ortak seçim | Ana yöntem: aynı haftanın farkı (ort / en büyük) | Ana 14 hafta | Eski yöntem: hafta farkı ort | Eski 14 hafta |
+|---|---|---|---|---|---|
+| Tek tohum (bugünkü) | %77 | $514 / $1.883 | +5.650 … +9.840 | $732 | +12.657 … +14.390 |
+| 5 tohum ortalaması | %89 | $275 / $1.004 | +6.002 … +7.674 | $349 | +11.861 … +14.339 |
+| 10 tohum ortalaması | %92 | $222 / $743 | +6.412 … +7.545 | $413 | +11.833 … +15.008 |
+
+  Satılabilen 5x oranı hepsinde ~%14; 10 tohumda %0,2 eksik veriyle ortak seçim %89 (tek tohumda %73). Ortalama almak tek tohuma
+  göre farkı yarıya indiriyor; 5 ile 10 arasındaki fark 3 grupla ölçülemeyecek kadar küçük (eski yöntemde 10 tohum daha iyi değil).
+  Kalan fark sınırdaki ~%8 seçimden: içlerinde birkaç büyük 5x olunca hafta yine yüzlerce dolar oynuyor (eski yöntemde 10 tohumun
+  iki grubunun farklı 60'ar işlemi −$90 ↔ +$3.087). Bu gürültü seçim sınırından geliyor, tohumla tamamen gitmiyor.
 - **Sonuç:** "29 Ekim'den beri zarar" her tohumda geçerli. Eylül-Ekim kârının büyüklüğü ve tek tek haftalar ±$1-2 bin belirsiz;
   yöntem karşılaştırmalarında bundan küçük fark gürültü. Öneri (§0, kullanıcı kararı): karnede 5 tohum ortalaması. Betikler ve
   karneler `/mnt/project-files/denetim/tekrar/`.
