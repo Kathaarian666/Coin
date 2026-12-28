@@ -29,8 +29,9 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
 - **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
   artmadı; Kas-Ara yine zararda) → model aynı.
 - **Tekrarlanabilirlik (25 Aralık, §4.16h):** aynı veriyle farklı sonuç üreten 3 hata düzeltildi (sıralama, arz, lansman zamanı;
-  31 Aralık karnesinden). Karne artık tekrarlanabilir ama modelin rastgele tohumuna çok bağlı: aynı veride ana yöntem 14 haftada
-  +$5.650 ile +$9.840 arası. 29 Ekim'den beri zarar her tohumda var.
+  31 Aralık karnesinden). Tek tohumlu model keyfiydi (aynı veride ana yöntem 14 haftada +$5.650 ile +$9.840 arası); **kullanıcı
+  kararı (28 Aralık): karnenin modeli 10 tohumun ortalaması**, 31 Aralık'tan. Bu yüzden 31 Aralık karnesinin geçmiş haftaları 24
+  Aralık'takinden farklı çıkacak. 29 Ekim'den beri zarar her tohumda var.
 - **Adaylar (22 Aralık, §4.16f):** düzeltilmiş hesapta hiçbiri zararsız değil (Kas-Ara ~$0-400). 24 Aralık'tan itibaren karne satış
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
 - **Bot:** veri topluyor ve kâğıt test yapıyor; `/canli` kapalı. Kâğıt testin `/karne`'si satış kontrolü yapmıyor (şişik). Yeni bot
@@ -67,7 +68,6 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
-| Karnede model tohum ortalamasına geçsin mi (§4.16h): 10 tohum testi yapıldı (28 Aralık); ana yöntemde haftalık gruplar arası fark $514 → $275 (5) → $222 (10), kalite aynı. Karne modelini değiştirir | **kullanıcı kararı bekliyor** |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
@@ -137,7 +137,7 @@ rakamları); "geçerli" = bu hatadan etkilenmiyor ya da düzeltilmiş ölçümle
 
 Her Perşembe görev `PUSH=1 bash scripts/weekly_exam.sh` çalıştırır (~1 saat; zincir RPC'si gerekir): `veri` dalından fomo.db
 (parquet arşivi + `robinhood/` günleri) → son 14 günün günlük işlem sayısı (birden düşüş = bot kör) → `winner_study` (3 Eylül'den)
-→ `profit_study` (10 Eylül'den walk-forward, 5. alıcı, 2x modeli, en iyi %5) → `scorecard --fetch` → `pool_depth --reuse` →
+→ `profit_study` (10 Eylül'den walk-forward, 5. alıcı, 2x modeli = 10 tohumun ortalaması (28 Aralık'tan), en iyi %5) → `scorecard --fetch` → `pool_depth --reuse` →
 `lp_control.py` → `v4_chain.py` → `sell_check.py` (satış kontrolü: aday seçimleri, sonra ana karnenin bütün Pons dışı seçimleri;
 V4 botun simülasyonuyla, V2/V3/havuzu bilinmeyen transfer testiyle, 24 Aralık'tan; Pons kontrol edilmez) → karne (başlık varyantı: ölçülen derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Kalıcı dosyalar
 `veri` dalında `arastirma/haftalik/` (seçimler, zincir olayları, derinlik; her hafta üzerine yazılır) + `karne_<gün>.txt`.
@@ -318,7 +318,8 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   Kalan fark sınırdaki ~%8 seçimden: içlerinde birkaç büyük 5x olunca hafta yine yüzlerce dolar oynuyor (eski yöntemde 10 tohumun
   iki grubunun farklı 60'ar işlemi −$90 ↔ +$3.087). Bu gürültü seçim sınırından geliyor, tohumla tamamen gitmiyor.
 - **Sonuç:** "29 Ekim'den beri zarar" her tohumda geçerli. Eylül-Ekim kârının büyüklüğü ve tek tek haftalar ±$1-2 bin belirsiz;
-  yöntem karşılaştırmalarında bundan küçük fark gürültü. Öneri (§0, kullanıcı kararı): karnede 5 tohum ortalaması. Betikler ve
+  yöntem karşılaştırmalarında bundan küçük fark gürültü. **Karar (kullanıcı, 28 Aralık): karnenin 2x modeli 10 tohumun ortalaması**
+  (`profit_study.SeedMean`; aynı veride testteki 10 tohum seçimiyle birebir aynı). Diğer modeller ve botun modeli değişmedi. Betikler ve
   karneler `/mnt/project-files/denetim/tekrar/`.
 
 ## 5. Denenip bırakılanlar (neden)

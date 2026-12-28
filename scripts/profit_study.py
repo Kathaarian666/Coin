@@ -7,7 +7,7 @@ after the alert at the last price then, half sold at the bot's 2x, the rest on t
 stop; a fixed STAKE with Fomo's fee and price impact. Labels for training only use what was known when the test day
 began: a trade still open then is valued at the last price at that moment (dead coin: half).
 Models, each retrained every day on the days before it (walk-forward, bars from its own scores on the 2 days before):
-- 2x: the current classifier (two buys at >= 2x the alert price), the baseline
+- 2x: the current classifier (two buys at >= 2x the alert price), the baseline; mean of 10 seeds since 28 Dec (§4.16h)
 - kâr>0: classifier, the trade ended in profit after costs
 - getiri: regressor on the trade's return (clipped to [-1, 5] so a few 100x coins do not drive it)
 Per model and bar: alerts per day, 2x share, mean / median net return per trade, the share of profitable trades,
@@ -32,6 +32,23 @@ STAKE = 20.0
 DAY = 86400
 BARS = (0.15, 0.10, 0.05, 0.02, 0.01)  # 10 %: the pick share question again (PROJE.md §0 B6); 15 %: the V4 candidate (§4.16f)
 MODELS = ("2x", "kâr>0", "getiri")
+SEEDS_2X = range(10)  # the karne's model: mean of 10 seeds (user 28 Dec; one seed moved a week by ~$500, PROJE.md §4.16h)
+
+
+class SeedMean:
+    """The same classifier trained with several random seeds, probabilities averaged. Early stopping draws its validation
+    share with the seed, so one seed's picks were partly arbitrary (77 % shared between seeds; 10 seeds: 92 %)."""
+
+    def __init__(self, seeds, **params):
+        self.models = [HistGradientBoostingClassifier(**{**params, "random_state": s}) for s in seeds]
+
+    def fit(self, X, y):
+        for m in self.models:
+            m.fit(X, y)
+        return self
+
+    def predict_proba(self, X):
+        return np.mean([m.predict_proba(X) for m in self.models], axis=0)
 
 
 def leg_value(coins, price, depth):
@@ -115,7 +132,7 @@ def main():
         yret = np.array([trade_return(outs[c], outs[c]["depth"], start) for c in tr.key])
         params = dict(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, random_state=0)
         fits = {
-            "2x": HistGradientBoostingClassifier(**params).fit(tr[cols], y2x),
+            "2x": SeedMean(SEEDS_2X, **params).fit(tr[cols], y2x),
             "kâr>0": HistGradientBoostingClassifier(**params).fit(tr[cols], yret > 0),
             "getiri": HistGradientBoostingRegressor(**params).fit(tr[cols], np.clip(yret, -1, 5)),
         }
