@@ -37,7 +37,7 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
 - **Bot (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun", §4.16i):** karnenin modeli, seçim eşiği ve ölçüsü bota taşındı
   (satış kontrolü, gerçek çıkış fiyatı, masraf, derinlik). Adaylar ve iki fren botta yazılı ama **kapalı** (`/yontem`), `/canli` kapalı.
-  Model her Perşembe sınavından sonra kendiliğinden yenilenir. **Sunucuya kurulumu kullanıcıda** (`deploy/install.sh`).
+  Model her Perşembe sınavından sonra kendiliğinden yenilenir. Sunucuya **29 Aralık'ta kuruldu** (kullanıcı bildirdi).
 - **Haftalık görev:** Perşembe 08:53 İstanbul, `trig_01FWthyECauW2xYUgpiRz1u5` → `PUSH=1 bash scripts/weekly_exam.sh` → §4.16c
   tablosu ve bu bölüm güncellenir. Aynı görev botun modelini de `veri` dalına koyar (`bot_model.json`).
 
@@ -72,7 +72,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
 | K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
-| Botun yeni sürümü (§4.16i) sunucuya kurulacak; kurulumdan ~2 gün sonra `/karne` ve `/durum` çıktısına bakılacak | **kullanıcı kuracak** |
+| Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu mu, bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | 31 Aralık'ta bakılacak |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
 
