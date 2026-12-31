@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 31 Aralık 2026 (son sınav 31 Aralık; Fomo üçüncü kontrat çiftine geçiyor, §0; bot karnenin ölçüsünde, §4.16i; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
+Son güncelleme: 31 Aralık 2026 (son sınav 31 Aralık; Fomo üçüncü kontrat çiftine geçiyor, §0; bot karnenin ölçüsünde, §4.16i; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti; satılamayanları sıralamadan önce elemek denendi, iyileştirmedi, §4.16j). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
 sıradaki işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda okunması gerekmez.
 
 **Bu belgeyi kısa tut:** eskiyen durum ve haftalık notlar arşive taşınır, burada bir satırlık sonuç kalır. Biten iş §0'dan silinir.
@@ -38,6 +38,9 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   Aralık'takinden farklı çıkacak. 29 Ekim'den beri zarar her tohumda var.
 - **Adaylar (22 Aralık, §4.16f):** düzeltilmiş hesapta hiçbiri zararsız değil (Kas-Ara ~$0-400). 24 Aralık'tan itibaren karne satış
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
+- **Satılamayanları sıralamadan önce elemek (31 Aralık, kullanıcı "ok", §4.16j):** boşalan yerlere sıradaki satılabilir coinler girince
+  ana yöntem 16 haftada +$7.994 → **+$6.803**, 29 Ekim'den −$294 → **−$1.655** (geçen hafta 3 → 5). İyileştirmedi; karne ve bot aynı.
+  "Doğrulanamadı" çıkan seçim bu 16 haftada hiç yok, onları elemek bir şey değiştirmiyor.
 - **Bot (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun", §4.16i):** karnenin modeli, seçim eşiği ve ölçüsü bota taşındı
   (satış kontrolü, gerçek çıkış fiyatı, masraf, derinlik). Adaylar ve iki fren botta yazılı ama **kapalı** (`/yontem`), `/canli` kapalı.
   Model her Perşembe sınavından sonra kendiliğinden yenilenir; ilk yenisi 31 Aralık sınavıyla `veri` dalına kondu (29 Aralık
@@ -357,6 +360,34 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 - **Kalan farklar:** botun haftalık rakamı bu yüzden Perşembe karnesinden biraz ayrılır, **esas olan Perşembe karnesidir**. Pazar freni
   botta satılan 20 seçim birikene kadar, zincir freni ilk 27 saat çalışmaz. Betikler `/mnt/project-files/denetim/bot/`.
 
+### 4.16j Satılamayanları sıralamadan önce elemek (31 Aralık, kullanıcı "ok")
+- **Soru:** bugün önce en iyi %5 seçiliyor, alışta satılamayan sonra eleniyor ve yeri boş kalıyor. Satılamayanlar sıralamadan **önce**
+  çıkarılsa, yerlerine sıradaki satılabilir coinler girse ana yöntem iyileşir mi? Ayrı geriye dönük test; bot, karne ve adaylar değişmedi.
+- **Nasıl:** en iyi %5 sınırı önceki 2 günün puanlarından çıkıyor. O penceredeki coinlerden kendi alışında satılamaz çıkanlar en alta
+  kondu (alış anları gün başlamadan önce: gelecek bilgisi yok). Slot sayısı aynı (pencerenin %5'i), sınır sıradaki satılabilir coinlere
+  iniyor. Aynı veri, 10 tohumlu model (31 Aralık karnesinin 874 seçimiyle birebir), `--sellable`, havuzdan çıkış, aynı hafta sınırları.
+  Sınırın altından yeni giren 61 coin zincirde satış kontrolünden geçirildi (Pons dışı, kontrol edilmemiş olanlar). Yeni sıralama
+  ikinci, bağımsız bir kodla da hesaplandı: aynı 1.023 seçim.
+- **Sonuç** (Pons dışı + yan kural, kasalı; seçim 380 → 462, eklenen 82'nin 30'u da alışta satılamaz, alınan 266 → 318):
+
+| | Bugünkü (31 Aralık karnesi) | Önce elemek |
+|---|---|---|
+| 16 hafta | +7.994, geçen 3/16, zarar haftası 7 | +6.803, geçen 5/16, zarar haftası 9 |
+| 29 Ekim'den (9 hafta) | −294 | −1.655 |
+| En iyi işlem hariç (haftaların toplamı) | +3.829 (29 Eki'den −1.268) | +2.005 (−3.112) |
+| Kötümser | +5.922, 3/16 (29 Eki'den −580) | +4.981, 5/16 (−2.049) |
+| İşlem başı (5x kuralı), 5x oranı | +$18,9, %17 | +$13,1, %15 |
+
+  Hafta hafta (kasalı): 24 Eyl +347 → +950 ve 22 Eki +415 → +547 geçmeye döndü; 17 Eyl −552 → −937, 15 Eki +1.763 → +1.583, 29 Eki
+  −134 → −691, 5 Kas +41 → −1, 12 Kas −64 → −138, 26 Kas +135 → −122, 3 Ara −284 → −333, 10 Ara −455 → −786, 17 Ara +298 → +244.
+  Kalan 5 hafta aynı ya da ±$5.
+- **Neden:** sınırın hemen altındaki satılabilir coinler zayıf. Eklenen 52 işlem (sınırsız kasa) −$604: 29 Ekim'den önce +$757, sonra
+  −$1.361. 29 Ekim'den sonraki 33 işlemin hiçbiri 5x yapmadı; 5'inin havuzu 3 saat içinde boşaltıldı, kalanı düştü (medyan −%42).
+- **"Doğrulanamadı" (bilinmiyor) de elenince:** fark yok. Ana yöntemin 380 seçiminde de, yeni girenlerde de alışta "bilinmiyor" çıkan coin
+  yok (kontrol edilen 881 coinde sadece 3, hepsi en iyi %5'in dışında).
+- **Karar:** yöntem değişmedi. Sorun satılamayan coin değil (zaten eleniyor); bu pazarda sıradaki satılabilir coinler de kaybettiriyor.
+  Betikler, karneler, tablo: `/mnt/project-files/denetim/onceleme/`.
+
 ## 5. Denenip bırakılanlar (neden)
 
 | Deneme | Sonuç |
@@ -376,6 +407,7 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 | 15 dk riskli kuralı (Ekim – Kasım) | Sınavda 7/8 → 6/8 → kaldırıldı (§4.16d) |
 | Haftalık yeniden eğitim ve ana ↔ holder karşılaştırması | Faydası gösterilemedi → 11 Kasım'da bırakıldı |
 | "2x ve satılabilir" etiketi (23 Aralık) | Honeypot seçimi azaldı, satılabilir kazanan artmadı; düzeltilmiş sınavda daha kötü → model değişmedi (§4.16g) |
+| Satılamayanları sıralamadan önce elemek (31 Aralık) | Yerlerine giren satılabilir coinler kaybettirdi: +$7.994 → +$6.803, 29 Eki'den −$294 → −$1.655 → yöntem değişmedi (§4.16j) |
 
 ## 6. Ölçüm kuralları (her biri bir kez sahte sonuç üretti)
 
