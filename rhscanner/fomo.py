@@ -9,7 +9,8 @@ buys; ~4k buys/hour by ~2.7k distinct users at the time of writing):
 
 A buy pays USDG (or ETH) in and delivers the token out; a sell does the
 reverse. On 26 Oct ~14:00 UTC Fomo moved to a second pair of contracts (FOMO_ENTRY_2 /
-FOMO_EXECUTOR_2, same event, same legs; the same addresses on BNB Chain); both pairs are read. Counting distinct buyers per token gives a live "trending on Fomo"
+FOMO_EXECUTOR_2, same event, same legs; the same addresses on BNB Chain) and on 30 Dec ~22:00 UTC about half of
+the buys (no sells so far) moved to a third one (FOMO_ENTRY_3 / FOMO_EXECUTOR_3); all pairs are read. Counting distinct buyers per token gives a live "trending on Fomo"
 signal without any Fomo account or API.
 """
 
@@ -32,8 +33,11 @@ FOMO_EXECUTOR = "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f"
 # since 26 Oct ~14:00 UTC (the first pair still sees a trickle)
 FOMO_ENTRY_2 = "0x5567954cd026cebfe486062cb75848e0f1c12e58"
 FOMO_EXECUTOR_2 = "0x0729e2a4716d9f7dd17858d5d504426d228697f7"
-FOMO_ENTRIES = (FOMO_ENTRY, FOMO_ENTRY_2)
-FOMO_EXECUTORS = (FOMO_EXECUTOR, FOMO_EXECUTOR_2)
+# since 30 Dec ~22:00 UTC, next to the second pair: about half of the buys, no sells (31 Dec)
+FOMO_ENTRY_3 = "0x6c25a7852f18089e111f155902075dd2ef48a9c8"
+FOMO_EXECUTOR_3 = "0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec"
+FOMO_ENTRIES = (FOMO_ENTRY, FOMO_ENTRY_2, FOMO_ENTRY_3)
+FOMO_EXECUTORS = (FOMO_EXECUTOR, FOMO_EXECUTOR_2, FOMO_EXECUTOR_3)
 FOMO_CONTRACTS = FOMO_ENTRIES + FOMO_EXECUTORS
 # Event(address from, address to, address token, uint256 amount, bytes ref), none indexed.
 FOMO_TRANSFER_TOPIC = "0xafbab204e8271965231d37baed9b1abca8725b7409c70314455f68bc89142b91"
@@ -186,7 +190,7 @@ def set_sell_usd(trades: list[FomoTrade], paid: dict[str, float]):
 
 
 async def fetch_fomo_logs(rpc: RpcClient, from_block: int, to_block: int) -> list[dict]:
-    """eth_getLogs for both Fomo contracts, halving the range when the node refuses it
+    """eth_getLogs for all Fomo contracts, halving the range when the node refuses it
     (the public RPC caps result size; dRPC's free tier only serves ~100 blocks)."""
     try:
         return await rpc.get_logs(

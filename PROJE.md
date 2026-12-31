@@ -26,8 +26,8 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
 - **Son sınav (31 Aralık, 10 tohumlu modelle ilk karne):** 24 Aralık haftası **+$217, KALDI** (en iyi işlem hariç −$35, kötümser
   +$198, eski yöntem +$215; 6 seçim, 3'ü alışta satılamaz). Kârın hepsi tek coinden (+$251). Yeni modelle tam haftalar **3/16** (1, 8 ve
   15 Eki; tablodaki eski modelle 5/15), 29 Ekim'den beri 9 haftada **−$294**, hiçbiri geçmedi. Tablo ve not §4.16c.
-- **⚠️ Fomo üçüncü kontrat çiftine geçiyor (31 Aralık, §0):** bot yeni çifti okumuyor, 31 Aralık sabahı işlemlerin ~%23'ünü kaçırıyordu.
-  Bu karneye etkisi çok az (veri 30 Aralık gece yarısında bitiyor); düzeltilmezse sonraki haftalar eksik olur.
+- **⚠️ Fomo'nun üçüncü kontrat çifti (§0):** 30 Aralık ~22:00 UTC'den beri alımların ~yarısı burada. Kod 31 Aralık'ta düzeldi; sunucu
+  güncellenene kadar bot bu alımları görmüyor. Bu karnede eksik: 30 Aralık akşamının ~320 alımı.
 - **Neden (§4.16e, denetim):** pazar küçüldü (satılabilen 5x coin haftada 538 → 1-8); 3 Aralık'tan beri V2 rug dalgası; model
   satılamayan coinlere yöneliyor (etiket alımlarla ölçülüyor; Pons dışı seçimlerin %21-75'i alışta satılamaz).
 - **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
@@ -57,7 +57,7 @@ Açık işlerin tek listesi §0'dadır.
   `pons_launches`, ~8 dk; ardından sınavın tamamı). `winner_study.py` ~7 GB RAM ister.
 - Karneyi yeniden üretmek: `python scripts/scorecard.py fomo.db picks_top5.parquet events_top5.jsonl.gz`
   (`--fetch` eksik olayları indirir; `--bank`, `--stake`, `--delay`, `--depth-scale`, `--top`).
-- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 165.
+- Venv: `numpy pandas pyarrow scikit-learn` + `requirements-dev.txt`. Testler: 166.
 
 ### Çalışma kuralları
 `CLAUDE.md`'dedir. Ölçüm kuralları §6. Her yeni yöntem önce `scorecard.py` ile ölçülür, geçti/kaldı diye raporlanır.
@@ -69,7 +69,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 
 | İş | Durum |
 |---|---|
-| **Fomo'nun üçüncü kontrat çifti (31 Aralık'ta bulundu):** entry `0x6c25a7852f18089e111f155902075dd2ef48a9c8`, executor `0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec`; aynı olay, aynı işlem yapısı. İlk iz 30 Aralık ~15:30 UTC, belirgin ~23:00'ten; 31 Aralık 04-07 UTC'de Fomo tx'lerinin %23'ü (619 / 2.637), adreslerinin %74'ü arşivde bilinen cüzdan. Yapılacak: `fomo.py` `FOMO_CONTRACTS` + `fomo_download.py` (ve adres kümeleri, 26 Ekim'deki B7 gibi), sunucuyu güncelle, 30-31 Aralık'tan kuruluma kadarki günleri zincirden doldur | **acil; kullanıcı onayı ve sunucu kurulumu bekliyor** |
+| **Fomo'nun üçüncü kontrat çifti (31 Aralık'ta bulundu):** entry `0x6c25a7852f18089e111f155902075dd2ef48a9c8`, executor `0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec`; aynı olay, aynı ayaklar. 30 Aralık ~22:00 UTC'den beri **alımların ~yarısı** burada, satış yok (satışlar eski çiftte). Kod düzeldi (31 Aralık, kullanıcı "ok"): `fomo.py` + `fomo_download.py`, gerçek veride 418 / 418 işlem doğru okundu. **Kalan:** (1) sunucu güncellemesi; (2) 30 Aralık'tan kuruluma kadarki eksik alımlar zincirden: `fomo_download.py` → o günlerin `robinhood/<gün>/trades.csv.gz` dosyası yenilenir (köke parquet **koyma**: `solana_import` son bloktan öncesini atlar, 11 Kasım sonrası silinmiş gibi olur); (3) `sell_check.py` / `exam.py` transfer testi yeni executor'ı denemiyor (satışlar eski çiftte olduğu için şimdilik doğru) | **sunucu kurulumu bekleniyor**, sonra (2) |
 | Haftada +$500 hedefi bu küçülen pazarda gerçekçi mi (§4.16e) | **kullanıcıyla konuşulacak** |
 | Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor: 1. hafta zararsız (+76, kötümser +63) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |

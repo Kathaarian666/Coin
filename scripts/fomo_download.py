@@ -18,7 +18,7 @@ from rhscanner.config import USDG  # noqa: E402
 from rhscanner.fomo import FOMO_CONTRACTS, FOMO_EXECUTORS, FOMO_TRANSFER_TOPIC, parse_fomo_logs  # noqa: E402
 
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-TO_EXECUTORS = ["0x" + "0" * 24 + x[2:] for x in FOMO_EXECUTORS]  # both Fomo pairs (26 Oct)
+TO_EXECUTORS = ["0x" + "0" * 24 + x[2:] for x in FOMO_EXECUTORS]  # every Fomo pair (26 Oct, 30 Dec)
 
 URLS = ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood.drpc.org"]
 DAY_BLOCKS = 864_000

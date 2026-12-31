@@ -2,8 +2,8 @@ from eth_abi import encode
 
 from rhscanner.analyzer import fomo_findings
 from rhscanner.config import USDG
-from rhscanner.fomo import (FOMO_ENTRY, FOMO_ENTRY_2, FOMO_EXECUTOR, FOMO_EXECUTOR_2, FOMO_TRANSFER_TOPIC, FomoTracker,
-                            parse_fomo_logs, set_sell_usd)
+from rhscanner.fomo import (FOMO_ENTRY, FOMO_ENTRY_2, FOMO_ENTRY_3, FOMO_EXECUTOR, FOMO_EXECUTOR_2, FOMO_EXECUTOR_3,
+                            FOMO_TRANSFER_TOPIC, FomoTracker, parse_fomo_logs, set_sell_usd)
 
 TOKEN = "0x1111111111111111111111111111111111111111"
 USER_A = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -47,6 +47,16 @@ def test_second_contract_pair():
     assert trades[1].usd == 3.0
     set_sell_usd(trades, {"0x8": 3.5})
     assert trades[1].usd == 3.5
+
+
+def test_third_contract_pair():
+    """Fomo's contracts since 30 Dec: same event and legs."""
+    logs = [leg(FOMO_ENTRY_3, USER_A, FOMO_EXECUTOR_3, USDG, 2_000_000, "0x7"),
+            leg(FOMO_EXECUTOR_3, FOMO_EXECUTOR_3, USER_A, TOKEN, 10**18, "0x7"),
+            leg(FOMO_ENTRY_3, USER_B, FOMO_EXECUTOR_3, TOKEN, 10**18, "0x8")]
+    trades = sorted(parse_fomo_logs(logs), key=lambda t: t.side)
+    set_sell_usd(trades, {"0x8": 3.0})
+    assert [(t.side, t.trader, t.usd) for t in trades] == [("buy", USER_A, 2.0), ("sell", USER_B, 3.0)]
 
 
 def test_eth_paid_buy_and_cash_only_legs():
