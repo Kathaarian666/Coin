@@ -12,12 +12,15 @@ sonucu **0–100 arası bir güven skoruyla** Telegram'a gönderir.
 ## Fomo'daki coinleri nasıl görüyor?
 
 Fomo, EVM zincirlerinde işlemleri ERC-4337 akıllı cüzdanlarla yapıyor. Robinhood Chain'deki
-her Fomo alım/satımı aynı iki kontrattan geçiyor ve her adımda bir olay (event) bırakıyor:
+her Fomo alım/satımı bir giriş + yürütücü kontrat çiftinden geçiyor ve her adımda aynı olayı (event) bırakıyor.
+Giriş kontratı kullanıcının ödediğini (USDG/ETH ya da satılan coin) alır, yürütücü swap'ı yapıp coini/USDG'yi teslim eder.
+Fomo zaman zaman yeni çift açıyor; bot hepsini okur (`rhscanner/fomo.py` `FOMO_CONTRACTS`):
 
-| Kontrat | Görevi |
-|---|---|
-| `0xccc88a9d1b4ed6b0eaba998850414b24f1c315be` | Giriş: kullanıcının ödediği (USDG/ETH ya da satılan coin) |
-| `0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f` | Yürütücü: swap'ı yapıp coini/USDG'yi kullanıcıya teslim eder |
+| Çift | Giriş | Yürütücü |
+|---|---|---|
+| 1 (Eylül'den; artık az) | `0xccc88a9d1b4ed6b0eaba998850414b24f1c315be` | `0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f` |
+| 2 (26 Ekim'den) | `0x5567954cd026cebfe486062cb75848e0f1c12e58` | `0x0729e2a4716d9f7dd17858d5d504426d228697f7` |
+| 3 (30 Aralık'tan; alımların ~yarısı, satış yok) | `0x6c25a7852f18089e111f155902075dd2ef48a9c8` | `0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec` |
 
 Bu olaylardan her coin için **kaç farklı Fomo kullanıcısının aldığı/sattığı ve dolar hacmi**
 çıkarılır. Fomo hesabı, API anahtarı ya da ücretli servis gerekmez; hepsi herkese açık zincir
@@ -34,7 +37,7 @@ bildirilir. Bot açıldığında zaten trend olan coinler için toplu bildirim a
 |---|---|
 | **Fomo akışı** | Farklı alıcı/satıcı sayısı, alım/satım hacmi ($), satış baskısı |
 | **Satılabilirlik** | Fomo'da farklı kullanıcılar başarıyla satabildiyse honeypot değildir |
-| **Honeypot simülasyonu** | Uniswap V2 havuzlarında alım + satış `eth_call` ile simüle edilir (para harcanmaz) |
+| **Honeypot simülasyonu** | Güven raporunda: Uniswap V2 WETH havuzlarında alım + satış `eth_call` ile simüle edilir (para harcanmaz). Seçimlerde (`/canli`, `/karne`): V4 coinleri `V4SellProbe` satış simülasyonuyla, V2/V3 coinleri transfer testiyle; satılamayan ya da vergisi ≥ %10 olan elenir |
 | **Alım / satım vergisi** | Aynı simülasyonda ölçülür |
 | **Sahiplik** | `owner()` devredilmiş mi, sahibi bir kontrat mı? |
 | **Tehlikeli fonksiyonlar** | Kodda mint, kara liste, vergi değiştirme, pause, limit fonksiyonları |
@@ -97,8 +100,8 @@ Botu açmadan terminalden de kullanabilirsiniz:
 
 ## Bilinen sınırlamalar
 
-- **Honeypot simülasyonu sadece Uniswap V2 tipi WETH havuzlarında** yapılıyor. Fomo coinlerinin
-  çoğu V4'te; onlarda satılabilirlik, Fomo kullanıcılarının gerçek satışlarından anlaşılıyor.
+- Güven raporundaki (`/check`, bildirim) **honeypot simülasyonu sadece Uniswap V2 tipi WETH havuzlarında**; V4 coinlerinde
+  satılabilirlik rapor için Fomo kullanıcılarının gerçek satışlarından anlaşılıyor. Seçim elemesi (`/canli`, `/karne`) V4'ü de simüle eder.
 - Public Blockscout API'si sunuculardan gelen istekleri Cloudflare ile engelliyor. Bu yüzden
   "kaynak kodu doğrulanmış mı" bilgisi çoğu zaman alınamaz; holder verisi RPC'den hesaplanır.
 - Bazı anti-bot korumaları simülasyonu yanıltabilir ("alım başarısız" uyarısı).
@@ -142,18 +145,20 @@ rhscanner/
   scoring.py        0–100 güven skoru
   report.py         Telegram mesaj formatı
   bot.py            Telegram botu + tarayıcı döngüsü
-scripts/            veri indirme/arşiv ve araştırma betikleri (PROJE.md §6)
+scripts/            veri indirme/arşiv, haftalık sınav ve araştırma betikleri (PROJE.md §7)
 contracts/          honeypot simülasyon kontratı (+ test kontratları)
 tests/              testler
 ```
 
 ## Yol haritası
 
-- [x] Robinhood Chain tarayıcı + güvenlik kontrolleri + Telegram botu
+Güncel plan ve açık işler `PROJE.md`'de (§0, §2): önce testte kârlı yöntem, sonra canlı.
+
+- [x] Robinhood Chain tarayıcı + güvenlik kontrolleri + Telegram botu, sunucuda 7/24 (Oracle)
 - [x] Fomo akışını zincirden okuma, Fomo'da yükselen coinler için bildirim
-- [ ] Sunucuya kurulum ve canlı ayar (eşikler, gerçek verilerle kalibrasyon)
-- [ ] V3/V4 honeypot simülasyonu
-- [x] Geliştirici geçmişi (aynı cüzdanın önceki token'ları rug oldu mu?)
-- [x] Sniper / bundle tespiti, sahte hacim tespiti
-- [ ] Yeni plan (PROJE.md §7): güvenlik kriterleri → yükseliş kriterleri (backtest) → simülasyon → bildirim + "2x oldu" haberi
-- [ ] Solana (ayrı proje)
+- [x] Geliştirici geçmişi, sniper / bundle ve sahte hacim tespiti
+- [x] Seçim modeli (5. Fomo alıcısında 2x ihtimali), kâğıt test ve Perşembe karnesiyle aynı ölçü (`/karne`)
+- [x] Seçimlerde V4 satış simülasyonu ve V2/V3 transfer testi
+- [ ] Güven raporunda V3/V4 honeypot simülasyonu
+- [ ] Canlı bildirim (`/canli`): testte tatmin edici sonuç gelene kadar kapalı
+- pump.fun (Solana) ve BNB denendi, bırakıldı

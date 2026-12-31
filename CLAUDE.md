@@ -127,10 +127,11 @@ Araştırma betikleri `scripts/` — kullanılanlar `PROJE.md` §7'de, eskiler `
 `/check <adres>` `/trend` `/minskor` `/minalici` `/minhacim` `/durdur` `/devam` `/durum` `/karne [yöntem]` `/yontem [ad]` `/model [yukle]` `/kagitbildirim ac|kapat` `/canli ac|kapat`
 
 ## Veri (araştırma)
-**Veri arşivi: GitHub `veri` dalı** (gün başına parquet ~9 MB, `supply.parquet`; 1 Eylül'den bugüne aralıksız — 3-17 Eylül boşluğu 2 Ekim'de
-dolduruldu; pump.fun verisi `solana/` altında). Yeni oturumda: `git fetch origin veri && git worktree add /tmp/veri
-origin/veri` → `python scripts/data_import.py /tmp/veri fomo.db` (~1 dk) → `fomo_supply.py fomo.db` (eksik arzlar) → `pons_launches.py fomo.db`.
-Yeni günler: `fomo_download.py <gün> yeni.db` → `data_merge.py yeni.db fomo.db` → `data_export.py fomo.db /tmp/veri` + commit/push (veri dalına). RPC'ye `user-agent`
-başlığı gerekir. Fomo olaylarında satış $'ı yok → USDG Transfer(to=executor) ile eşleniyor; Fomo toplu tx'lerinde
+**Veri arşivi: GitHub `veri` dalı** (~3,7 GB; içerik `docs/VERI.md`): kökte gün başına parquet 1 Eylül – 10 Kasım, sonrası
+`robinhood/<gün>/` (botun gece gönderimi), `supply.parquet`, `arastirma/`. **Tamamını çekme** (düz `git fetch origin veri` takılıyor):
+kısmi klon ve fomo.db kurulumu `PROJE.md` "Araştırma ortamını kurmak"; en kolayı `bash scripts/weekly_exam.sh`.
+Botun kaçırdığı gün: `robinhood_fill.py <veri> <gün>` + commit/push; **köke yeni parquet koyma** (`solana_import` kökteki son bloktan
+önceki `robinhood/` günlerini atlar, `PROJE.md` §7). RPC'ye `user-agent` başlığı gerekir.
+Fomo olaylarında satış $'ı yok → USDG Transfer(to=executor) ile eşleniyor; Fomo toplu tx'lerinde
 ~%5 satış fiyatı bozuk → yükseliş için ALIM'ları kullan (düşüş için tüm işlemler, `PROJE.md` §6). Araştırma venv'i: `numpy pandas pyarrow scikit-learn`.
 

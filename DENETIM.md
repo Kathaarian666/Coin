@@ -34,6 +34,9 @@ Betikler, karneler, seçim başı bayraklar: `/mnt/project-files/denetim/`.
 
 ## 2. Düzeltilmiş haftalık karne
 
+**Not (31 Aralık):** bu tablo 23 Aralık'taki tek tohumlu modelin seçimleriyle. Güncel haftalık tablo (10 tohumlu model, aynı düzeltmeler)
+`PROJE.md` §4.16c'de (16 haftada 3 geçen hafta); tek tek haftalar oynadı ama hüküm aynı: gerçek kâr Eylül sonu – Ekim, 29 Ekim'den beri zarar.
+
 Ana yöntem = Pons dışı + yan kural; eski yöntem = bütün seçimler, 5x'te hepsini sat. Kasa kuralıyla ($1.000/hafta), "ihtiyatlı"
 hariç (o sınırsız kasayla: zincirde satılabilir görünüp Fomo'da hiç kimsenin satmadığı kazananların kârı 0 sayıldı).
 
