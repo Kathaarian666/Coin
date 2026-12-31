@@ -368,7 +368,9 @@ Betikler `/mnt/project-files/denetim/etiket/`.
 - **Karar (kullanıcı, 31 Aralık): karnede aday olarak izleniyor**, 7 Ocak karnesinden "Aday model" bölümü (ana yöntem + kötümser, aynı
   hafta sınırları). `profit_study.py`'nin `x5w` modeli (etiket `hit5x` = sınavın 5x'i, testi var), `weekly_exam.sh` seçimleri
   `picks_x5w`, derinliği `pool_depth_x5w`, satış kontrolünü `sellable_x5w` olarak `veri` dalına koyar; bu ölçümün geçmiş seçimleri 31
-  Aralık'ta önceden kondu. Bot, karnenin ana modeli ve diğer adaylar aynı; bota almak ayrı karar. Betikler `/mnt/project-files/denetim/egitim/`.
+  Aralık'ta önceden kondu (bugünkü veriyle 877/877 seçim, +14.437 / kötümser +9.821 birebir). Haftalık görevin talimatı da güncellendi:
+  rapor aday modelin haftasını bir satırla verir, §4.16c "Adaylar" satırına yazar. Sınav ~5 dk uzar. Bot, karnenin ana modeli ve diğer
+  adaylar aynı; bota almak ayrı karar. Betikler `/mnt/project-files/denetim/egitim/`.
 
 ## 5. Denenip bırakılanlar (neden)
 
