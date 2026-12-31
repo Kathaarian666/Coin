@@ -77,7 +77,6 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor: 24 Ara haftası +217 |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir; botun haftalık model indirmesi de (`config.py` `MODEL_URL`, token'sız `raw.githubusercontent.com`) çalışmaz | kullanıcı kararı bekliyor |
 | Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu; bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | kullanıcı Telegram'dan bakacak |
-| Haftalık görevin talimatı (2. adım) kör günleri "veri köküne parquet ekle" diye dolduruyor; bu, 11 Kasım sonrası `robinhood/` günlerini sınavda görünmez yapar (§7). Talimat `robinhood_fill.py`'ye çevrilsin mi (31 Aralık belge gözden geçirmesinde bulundu) | kullanıcı kararı bekliyor |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
 
@@ -327,7 +326,8 @@ Betikler `/mnt/project-files/denetim/etiket/`.
 gece, sunucunun `.env`'indeki `VERI_GITHUB_TOKEN` ile; 29 Aralık'ta yenilendi). İşlenmiş dosyalar `arastirma/<gün>/` ve `arastirma/haftalik/`.
 Ortamı kurma: yukarıda "Araştırma ortamını kurmak". **Botun kaçırdığı gün (11 Kasım'dan sonra):** `robinhood_fill.py <veri klasörü> <gün>`
 → `veri` dalına commit/push. Köke yeni parquet **koyma** (`fomo_download` + `data_export`): `solana_import` kökteki son bloktan
-önceki bütün `robinhood/` günlerini atlar, 11 Kasım sonrası silinmiş gibi olur.
+önceki bütün `robinhood/` günlerini atlar, 11 Kasım sonrası silinmiş gibi olur. Haftalık görevin talimatı da buna göre
+(31 Aralık, kullanıcı kararı: kör gün `robinhood_fill.py` ile doldurulur, sonra sınav fomo.db'den yeniden kurulur).
 
 **Kullanılan betikler (`scripts/`)** — bırakılan araştırmaların betikleri de depoda durur, listesi `docs/ARSIV.md` §7:
 
