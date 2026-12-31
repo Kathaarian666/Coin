@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 28 Aralık 2026 (bot karnenin ölçüsüne geçti, §4.16i; son sınav 24 Aralık; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
+Son güncelleme: 31 Aralık 2026 (son sınav 31 Aralık; Fomo üçüncü kontrat çiftine geçiyor, §0; bot karnenin ölçüsünde, §4.16i; geriye dönük denetim `DENETIM.md`: 22 Aralık öncesi kâr rakamları şişikti). Projenin güncel tek özeti: amaç, durum, geçerli bulgular,
 sıradaki işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda okunması gerekmez.
 
 **Bu belgeyi kısa tut:** eskiyen durum ve haftalık notlar arşive taşınır, burada bir satırlık sonuç kalır. Biten iş §0'dan silinir.
@@ -23,8 +23,11 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
 - **Denetim (23 Aralık, `DENETIM.md`):** 22 Aralık'a kadar sınav satılamayan (honeypot) coinleri satılmış sayıyordu. Düzeltilmiş
   sınavla ana yöntem 14 haftada **+$8.790** (yayınlanan +$44.370; kârın ~%80'i satılamayan coinlerden), tam haftalar **5/13**.
   Gerçek kâr sadece **24 Eyl – 28 Eki**; 10-23 Eylül zararda. Tablo §4.16c.
-- **Son sınav (24 Aralık, ilk satış kontrollü karne):** 17 Aralık haftası **+$341, KALDI** (en iyi işlem hariç −$130, kötümser +$218;
-  10 seçim, 5'i alışta satılamaz). Kârın hepsi tek 5x'ten. Tam haftalar **5/14**; 29 Ekim'den beri 8 haftada **−$569**, hiçbiri geçmedi.
+- **Son sınav (31 Aralık, 10 tohumlu modelle ilk karne):** 24 Aralık haftası **+$217, KALDI** (en iyi işlem hariç −$35, kötümser
+  +$198, eski yöntem +$215; 6 seçim, 3'ü alışta satılamaz). Kârın hepsi tek coinden (+$251). Yeni modelle tam haftalar **3/16** (1, 8 ve
+  15 Eki; tablodaki eski modelle 5/15), 29 Ekim'den beri 9 haftada **−$294**, hiçbiri geçmedi. Tablo ve not §4.16c.
+- **⚠️ Fomo üçüncü kontrat çiftine geçiyor (31 Aralık, §0):** bot yeni çifti okumuyor, 31 Aralık sabahı işlemlerin ~%23'ünü kaçırıyordu.
+  Bu karneye etkisi çok az (veri 30 Aralık gece yarısında bitiyor); düzeltilmezse sonraki haftalar eksik olur.
 - **Neden (§4.16e, denetim):** pazar küçüldü (satılabilen 5x coin haftada 538 → 1-8); 3 Aralık'tan beri V2 rug dalgası; model
   satılamayan coinlere yöneliyor (etiket alımlarla ölçülüyor; Pons dışı seçimlerin %21-75'i alışta satılamaz).
 - **"2x ve satılabilir" etiketi (23 Aralık, §4.16g):** denendi, iyileştirmedi (honeypot seçimi azaldı ama satılabilir kazanan
@@ -66,13 +69,14 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 
 | İş | Durum |
 |---|---|
+| **Fomo'nun üçüncü kontrat çifti (31 Aralık'ta bulundu):** entry `0x6c25a7852f18089e111f155902075dd2ef48a9c8`, executor `0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec`; aynı olay, aynı işlem yapısı. İlk iz 30 Aralık ~15:30 UTC, belirgin ~23:00'ten; 31 Aralık 04-07 UTC'de Fomo tx'lerinin %23'ü (619 / 2.637), adreslerinin %74'ü arşivde bilinen cüzdan. Yapılacak: `fomo.py` `FOMO_CONTRACTS` + `fomo_download.py` (ve adres kümeleri, 26 Ekim'deki B7 gibi), sunucuyu güncelle, 30-31 Aralık'tan kuruluma kadarki günleri zincirden doldur | **acil; kullanıcı onayı ve sunucu kurulumu bekliyor** |
 | Haftada +$500 hedefi bu küçülen pazarda gerçekçi mi (§4.16e) | **kullanıcıyla konuşulacak** |
-| Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor (haftalık karnede) |
+| Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor: 1. hafta zararsız (+76, kötümser +63) |
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
-| K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **Aralık sonunda hatırlat** |
-| Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu mu, bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | 31 Aralık'ta bakılacak |
+| K3: `VERI_GITHUB_TOKEN` ~1 Ocak'ta doluyor, yenilenmezse gece veri gönderimi durur | **31 Aralık'ta hatırlatıldı, yarın doluyor** |
+| Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu; bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | kullanıcı Telegram'dan bakacak |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
 
@@ -151,7 +155,7 @@ Hafta sınırları ilk seçimden (10 Eylül 00:17 UTC) 7'şer gün; haftalık es
 **24 Aralık'tan itibaren karne satış kontrollü** (`--sellable`, §4.16f): yeni haftalar doğrudan karnenin ana bloğundan yazılır.
 
 Ana yöntem tablosu (23 Aralık denetimi, `DENETIM.md` §2: 17 Aralık seçimleri, satış kontrolü + 3 saat çıkışı havuzdan; "yayınlanan" =
-satış kontrolü olmadan, şişik; 17 Ara satırı 24 Aralık karnesinden). Tam haftalar **ana 5/14 · eski yöntem 6/15** (12 Kas haftasında ana yöntemde
+satış kontrolü olmadan, şişik; 17 Ara satırı 24 Aralık, 24 Ara satırı 31 Aralık karnesinden). Tam haftalar **ana 5/15 · eski yöntem 6/16** (12 Kas haftasında ana yöntemde
 işlem yok, sayılmadı; yayınlanan 17 Aralık'a kadar 7/14 · 10/14):
 
 | Hafta | Pons dışı seçim (alışta satılamaz) | **Ana: Pons dışı + yan** (en iyi hariç) | Ana kötümser | Eski yöntem (hepsi, 5x) | Yayınlanan ana | Sonuç (ana) |
@@ -171,13 +175,17 @@ işlem yok, sayılmadı; yayınlanan 17 Aralık'a kadar 7/14 · 10/14):
 | 3 Ara | 9 (6) | −232 (−190) | −239 | −232 | −306 | kaldı |
 | 10 Ara | 11 (2) | **−636 (−701)** | −659 | −730 | −684 | **kaldı** |
 | 17 Ara | 10 (5) | **+341 (−130)** | +218 | +255 | — | **kaldı** |
+| 24 Ara | 6 (3) | **+217 (−35)** | +198 | +215 | — | **kaldı** |
 
-**Eğilim (24 Aralık):** son 4 hafta +135 / −232 / −636 / +341 = toplam −$392, dördü de kaldı. 17 Ara haftası artıda, ama 5 işlemin 4'ü
-zararda; kâr tek coinden (`0x42e4c3f2…`, +$471; Fomo'da 276 cüzdan satmış, satılabilirliği gerçek). 24 Aralık'ta başlayan hafta 31 Aralık
-karnesinde. Aynı karnede eski haftalar yine biraz kaydı (10 Ara −697, 17 Eyl −132; ana yöntemde geçti/kaldı aynı, eski yöntemde 19 Kas
-+553 ile geçer göründü; neden §4.16g).
-Adaylar, 17 Ara haftası (bota alma ölçütünün 4 haftası 24 Aralık'ta başlıyor, bu hafta sayılmaz): aday 1-5'in hepsi +29, kötümser −124
-(14 işlem, frenler hiç basmadı); V2'siz +341 (o hafta V2 seçimi yok).
+**Eğilim (31 Aralık):** son 4 hafta (hepsi yeni karneden) −284 / −455 / +298 / +217 = toplam −$224, dördü de kaldı. Son iki hafta
+artıda ama ikisi de tek coine bağlı (o işlem hariç −173 ve −35); 24 Ara haftasında 5x yok, seçim az (3 işlem). 31 Aralık'ta başlayan
+hafta 7 Ocak karnesinde.
+**Yeni model (10 tohum) geçmişi değiştirdi (beklenen, §4.16h):** aynı karnede ana yöntem 10 Eyl'den sırayla −940, −552, +347, +3.166,
++4.089, +1.763, +415, −134, +41, −64, −48, +135, −284, −455, +298, +217 = **+$7.994, 3/16** (24 Eyl ve 22 Eki +500'ün altına indi);
+kötümser de 3/16, eski yöntem 5/16. Yukarıdaki tablonun eski satırları denetimdeki tek tohumlu modelden, olduğu gibi bırakıldı.
+Adaylar, 24 Ara haftası (4 haftalık ölçütün 1. haftası): aday 1-5'in hepsi +76, kötümser +63 (4 işlem, frenler basmadı); V2'siz +217.
+**Veri sağlığı:** DÜŞÜK işaretli gün yok, ama Fomo işlemi 25 Aralık'tan beri yarıya indi (günde ~10-12 bin → 5,4-6,5 bin). 29-30 Aralık
+örneklerinde başka kontrat yok, yani o günlerde düşüş gerçek; üçüncü çift 30 Aralık akşamı başladı (§0).
 
 ¹ Kasa ilk günlerin kayıplarıyla bitiyor; sınırsız kasayla ana 10 Eyl −1.863, eski 17 Eyl −327. Zincirde satılabilir görünüp Fomo'da
 kimsenin satmadığı kazananlar da çıkarılırsa ana yöntem 14 hafta +$2.018 (`DENETIM.md` §2).
