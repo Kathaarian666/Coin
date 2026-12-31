@@ -38,7 +38,8 @@ Alışta satılamayan seçim alınmaz, sonradan satılamayan kısım 0 (`--sella
   28 Aralık). 31 Aralık karnesinin geçmiş haftaları bu yüzden 24 Aralık'takinden farklı.
 - **Bot (§4.16i):** karnenin modeli ve ölçüsü bota taşındı (kullanıcı, 28 Aralık); adaylar ve frenler yazılı ama **kapalı** (`/yontem`),
   `/canli` kapalı. 29 Aralık'ta kuruldu, `/model` "10 tohumun ortalaması" (kullanıcı); 31 Aralık'ta üçüncü kontrat çifti için güncellendi.
-  Model her Perşembe sınavından sonra kendiliğinden yenilenir: ilki 31 Aralık'ta `veri` dalına kondu (29 Aralık akşamına kadarki veri).
+  Model her Perşembe sınavından sonra kendiliğinden yenilenir: ilki 31 Aralık'ta yüklendi (29 Aralık
+  akşamına kadarki veri). İlk `/karne` ve `/durum` zincirle ve karnenin betikleriyle aynı çıktı (31 Aralık, §4.16i).
 - **⚠️ Fomo'nun üçüncü kontrat çifti (§0):** 30 Aralık ~22:00 UTC'den beri alımların ~yarısı. Kod ve sunucu 31 Aralık'ta düzeldi;
   30 Aralık dolduruldu, 31 Aralık'ın eksiği 1 Ocak'ta (o günlerin seçimleri 7 Ocak karnesinde değişebilir).
 - **Gece veri gönderimi:** `VERI_GITHUB_TOKEN` 29 Aralık'ta yenilendi (kullanıcı; sunucuda `~/Coin/.env`); 30 ve 31 Aralık gönderimleri
@@ -76,7 +77,6 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor: 1. hafta hepsi +76 (kötümser +63; frenler basmadı) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor: 24 Ara haftası +217 |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir; botun haftalık model indirmesi de (`config.py` `MODEL_URL`, token'sız `raw.githubusercontent.com`) çalışmaz | kullanıcı kararı bekliyor |
-| Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu; bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | kullanıcı Telegram'dan bakacak |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
 
@@ -244,6 +244,11 @@ Betikler `/mnt/project-files/denetim/etiket/`.
 - **Kontrol:** 43 geçmiş seçimde 74 net kâr/zarar rakamı karneyle aynı (fark < $0,5). Haftalık model + iki günlük sıralama, karnenin her
   gün yeniden eğitilen en iyi %5'inin %86'sını seçiyor: botun haftalık rakamı biraz ayrılır, **esas olan Perşembe karnesidir**. Pazar
   freni ilk 20 satılan seçime, zincir freni ilk 27 saate kadar çalışmaz. Betikler `/mnt/project-files/denetim/bot/`.
+- **Canlı kontrol (31 Aralık, kurulumdan sonraki ilk seçimler):** aynı veriyle yeniden hesapta 29 Aralık'tan beri tam botun iki seçimi
+  çıkıyor. Max alışta satılamaz; GOLD karnenin betikleriyle de −$90 (kötümser −$87). Son 24 saatte puanlanan 7 coin ve Pons indeksi
+  (6.566) zincirle aynı. İki bilinen fark: (1) GOLD'un 5. alıcısı üçüncü kontrat çiftindeydi, bot 3 dk geç gördü; eksik dolunca karnede
+  −$53 görünmeli. (2) Bot ilk Fomo işleminden 26 saat sonra 5 alıcıya ulaşmayan coini bırakır, karne bırakmaz (Kasım'dan beri karnenin
+  194 seçiminden 1'i 24 saatten geç).
 
 ### 4.16j Satılamayanları sıralamadan önce elemek (31 Aralık, kullanıcı "ok")
 - **Soru:** alışta satılamayan seçim bugün eleniyor ve yeri boş kalıyor. Sıralamadan **önce** çıkarılsa, yerlerine sıradaki satılabilir
