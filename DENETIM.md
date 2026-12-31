@@ -92,7 +92,8 @@ ya da düzeltilmiş ölçümle aynı sonuç.
 | 4.16d | 15 dk riskli kuralı zararlı; %10 pay kararsız | Yeniden ölçülmedi | Karar (15 dk kuralı kaldırıldı, %10 pay ertelendi) değişmez |
 | 4.16e | Pazar küçüldü; 3 Ara'dan beri V2 rug dalgası; iki ölçüm düzeltmesi | Geçerli | Satılabilen 5x'ler de aynı oranda düştü; V2/V3 seçimleri satılabilir, zarar rug'dan |
 | 4.16f | Adaylar, frenler, "14 hafta zararsız" (düzeltme öncesi) | **Geçersiz** | Düzeltilmiş rakamlar §4.16f sonunda (22 Ara akşam): hiçbir aday zararsız değil |
-| 4.16f | Zarar anatomisi, stop-loss, 276 kural, rug modeli, sağlamlık olasılıkları, para yönetimi, ETH freni, yeniden eğitim karşılaştırması | Şişik veriyle, yeniden ölçülmedi | Bunlara dayanarak karar verilmemeli |
+| 4.16f | Zarar anatomisi, stop-loss, 276 kural, rug modeli, sağlamlık olasılıkları, para yönetimi, ETH freni | Şişik veriyle, yeniden ölçülmedi | Bunlara dayanarak karar verilmemeli |
+| 4.16f | Yeniden eğitim karşılaştırması | **Yeniden ölçüldü (31 Aralık, `PROJE.md` §4.16l)** | Düzeltilmiş sınavda "5x etiketi + ağırlık" ana yöntemde belirgin iyi (geriye bakarak) |
 | 4.17 | BNB bırakıldı | Karar geçerli | O sınavda da satış kontrolü yoktu; düzeltme sonucu ancak kötüleştirir |
 | Denetim 10 Kas | "Elimizde gerçek bir sinyal var" | Kısmen | Satılabilir coinlerde sinyal sadece Eylül sonu – Ekim'de görünüyor |
 
