@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 31 Aralık 2026 (31 Aralık karnesi; belgeler gözden geçirildi, uzun bölümler arşive taşındı; kaçırılan kazananlar, §4.16k; yeniden eğitim düzeltilmiş sınavla, §4.16l). Projenin güncel tek
+Son güncelleme: 31 Aralık 2026 (31 Aralık karnesi; belgeler gözden geçirildi, uzun bölümler arşive taşındı; kaçırılan kazananlar, §4.16k; yeniden eğitim düzeltilmiş sınavla ve "5x + ağırlık" modeli karnede aday, §4.16l). Projenin güncel tek
 özeti: amaç, durum, geçerli bulgular, açık işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda
 okunması gerekmez. Hangi geçmiş sonucun geçerli olduğu **`DENETIM.md`**'de, `veri` dalının içeriği **`docs/VERI.md`**'de.
 
@@ -37,7 +37,8 @@ Alışta satılamayan seçim alınmaz, sonradan satılamayan kısım 0 (`--sella
   sadece Pons'u geri almak kaybettirmiyor (karnenin kendi satırı, gürültü sınırında). Model sıralama gücünü satılamayan coinlere harcıyor.
 - **Yeniden eğitim düzeltilmiş sınavla (§4.16l, 31 Aralık):** "3 saatte 5x etiketi + 14 gün yarı ömürlü ağırlık" modeli ana yöntemde
   16 haftada +$14.437, 7/16 (bugünkü +$7.994, 3/16), 29 Ekim'den +$1.210 (−$294); üç ayrı tohum grubunda aynı. Geriye bakarak, 4 varyantın
-  en iyisi; en iyi işlem hariç 29 Ekim'den yine zarar. Karneye aday olsun mu kullanıcıya soruldu.
+  en iyisi; en iyi işlem hariç 29 Ekim'den yine zarar. Kullanıcı 31 Aralık'ta karnede aday olarak izlenmesini seçti: 7 Ocak
+  karnesinden "Aday model" bölümü (1. ileri hafta 31 Ara haftası). Bot ve karnenin ana modeli değişmedi; bota almak ayrı karar.
 - **Adaylar (§4.16f):** 5 aday karnede ileri haftada izleniyor; 24 Ara haftası (1. hafta) hepsi +76 (kötümser +63). Bota alma ölçütü:
   24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yok.
 - **Tekrarlanabilirlik (§4.16h):** aynı veri aynı sonucu veriyor (3 hata düzeltildi); karnenin modeli 10 tohumun ortalaması (kullanıcı,
@@ -84,7 +85,7 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor: 24 Ara haftası +217 |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir; botun haftalık model indirmesi de (`config.py` `MODEL_URL`, token'sız `raw.githubusercontent.com`) çalışmaz | kullanıcı kararı bekliyor |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil). §4.16k: Eyl-Eki'de %5-10 dilimi iyiydi, 29 Eki'den beri %5-15 dilimi −$3.131 (80 işlemde 2 5x) | ertelendi |
-| §4.16l: "5x etiketi + 14 gün ağırlık" modeli karnede aday olarak ileri haftalarda izlensin mi (geriye bakarak ana yöntem 16 haftada +$14.437, 7/16 ↔ +$7.994, 3/16; 29 Eki'den +$1.210 ↔ −$294; üç tohum grubunda aynı). Bota almak ayrı karar | kullanıcıya soruldu (31 Aralık) |
+| §4.16l: "5x etiketi + 14 gün ağırlık" modeli karnede aday (kullanıcı, 31 Aralık; geriye bakarak ana yöntem 16 haftada +$14.437, 7/16 ↔ +$7.994, 3/16; 29 Eki'den +$1.210 ↔ −$294). Karnenin "Aday model" bölümü; bota almak ayrı karar, ölçütü konuşulmadı | izleniyor: 1. hafta 31 Ara (7 Ocak karnesi) |
 | §4.16k önerisi: Pons seçimleri yan kuralla geri alınsın mı (karne: bütün seçimler + yan kural 16 haftada +$11.452, 5/16 ↔ ana +$7.994, 3/16; 29 Eki'den +$96 ↔ −$294; fark gürültü sınırında) | kullanıcıya soruldu (31 Aralık) |
 | A7: Base zinciri | ertelendi |
 
@@ -157,7 +158,9 @@ Her Perşembe görev `PUSH=1 bash scripts/weekly_exam.sh` çalıştırır (~1 sa
 veri sağlığı (son 14 günün günlük işlem sayısı; birden düşüş = bot kör) → `winner_study` (3 Eylül'den) → `profit_study` (10 Eylül'den
 walk-forward, 5. alıcı, 2x modeli = 10 tohumun ortalaması, en iyi %5) → `scorecard --fetch` → `pool_depth` → `lp_control` → `v4_chain`
 → `sell_check` (V4 botun satış simülasyonuyla, V2/V3/havuzu bilinmeyen transfer testiyle; Pons kontrol edilmez) → karne (ölçülen
-derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Çıktılar `veri` dalı `arastirma/haftalik/` (`docs/VERI.md`).
+derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Aday model (§4.16l): `profit_study`'nin `x5w` modeli aynı
+koşuda eğitilir, Pons dışı en iyi %5'i ana karnenin zincir ölçümlerini yeniden kullanarak ölçülür ("Aday model" bölümü).
+Çıktılar `veri` dalı `arastirma/haftalik/` (`docs/VERI.md`).
 Hafta sınırları ilk seçimden (10 Eylül 00:17 UTC) 7'şer gün.
 
 Ana yöntem tablosu **31 Aralık karnesinden** (10 tohumlu model, satış kontrolü, çıkış havuzdan, kasalı). Yeni model ve tekrarlanabilirlik
@@ -189,6 +192,7 @@ düzeltmeleri geçmiş haftaları da değiştirdi (§4.16h); 23 Aralık denetimi
 **Eğilim (31 Aralık):** son 4 hafta −284 / −455 / +298 / +217 = −$224, dördü de kaldı; son iki haftanın artısı tek coine bağlı (o işlem
 hariç −173 ve −35). 31 Aralık'ta başlayan hafta 7 Ocak karnesinde.
 **Adaylar,** 24 Ara haftası (4 haftalık ölçütün 1. haftası): aday 1-5 hepsi +76, kötümser +63 (4 işlem, frenler basmadı); V2'siz +217.
+Aday model (§4.16l) 7 Ocak karnesinden (1. ileri hafta 31 Ara).
 **Veri sağlığı:** DÜŞÜK işaretli gün yok; Fomo işlemi 25 Aralık'tan beri yarıya indi (günde ~10-12 bin → 5,4-6,5 bin; 29-30 Aralık'ta
 başka kontrat yok, düşüş gerçek). Üçüncü kontrat çifti 30 Aralık akşamı başladı (§0).
 
@@ -361,7 +365,10 @@ Betikler `/mnt/project-files/denetim/etiket/`.
 - **Diğerleri:** 28 gün penceresi kötü; yarı ömür tek başına biraz iyi ama tohum gürültüsü içinde; sadece Pons dışıyla eğitim aynı.
 - **İkinci göz:** 5x etiketi ayrı kodla hesaplandı (26.650 satırda 0 fark); üç ayrı 10 tohumluk grup; büyük kazançlar 5x'ten sonraki Fomo
   satışlarıyla kontrol edildi (çoğunda yüzlerce farklı satıcı). Etiketin ağırlıksız hali ayrıca denenmedi.
-- **Karar kullanıcının (§0):** karnede aday olarak ileri haftalarda izlemek; bota almak ayrı karar. Betikler `/mnt/project-files/denetim/egitim/`.
+- **Karar (kullanıcı, 31 Aralık): karnede aday olarak izleniyor**, 7 Ocak karnesinden "Aday model" bölümü (ana yöntem + kötümser, aynı
+  hafta sınırları). `profit_study.py`'nin `x5w` modeli (etiket `hit5x` = sınavın 5x'i, testi var), `weekly_exam.sh` seçimleri
+  `picks_x5w`, derinliği `pool_depth_x5w`, satış kontrolünü `sellable_x5w` olarak `veri` dalına koyar; bu ölçümün geçmiş seçimleri 31
+  Aralık'ta önceden kondu. Bot, karnenin ana modeli ve diğer adaylar aynı; bota almak ayrı karar. Betikler `/mnt/project-files/denetim/egitim/`.
 
 ## 5. Denenip bırakılanlar (neden)
 
@@ -442,7 +449,7 @@ Ortamı kurma: yukarıda "Araştırma ortamını kurmak". **Botun kaçırdığı
 | Veri | `pons_launches.py` | Bütün Pons lansmanları (token, curve, geliştirici) |
 | Veri | `solana_import.py --chain robinhood` | `veri` dalındaki `robinhood/` günlerini işlem veritabanına yükler (adı eski) |
 | Araştırma (2. adımın temeli) | `winner_study.py` | Fomo 3./5./10./20. alıcı anları + özellikler + sonraki zirve |
-| Araştırma (3. adım) | `profit_study.py` | Modeli işlemin net getirisiyle eğitir; 2x / kâr>0 / getiri modelleri hafta hafta |
+| Araştırma (3. adım) | `profit_study.py` | Modeli işlemin net getirisiyle eğitir; 2x / kâr>0 / getiri modelleri hafta hafta; karnenin 2x modeli ve aday `x5w` modeli (§4.16l) |
 | **Standart sınav** | `scorecard.py` | Kullanıcının test ölçütü: haftalık kasa, sabit tutar, alış gecikmesi, dolar hedefi; her yöntem bununla ölçülür (§4.16) |
 | **Standart sınav** | `pool_depth.py` | Seçimlerin havuz derinliği + ücreti zincirden (§4.16b); `--reuse` eski ölçümü kullanır, sadece yeni seçimler ölçülür |
 | **Standart sınav** | `risk_flags.py` | Botun rug bayrağı (son havuzun hook'u + bugünkü `owner()`) seçimler için → `scorecard.py --risky` (§4.16d) |

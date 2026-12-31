@@ -2,10 +2,11 @@
 (from the price steps of Fomo's own buys) with the reserves of the venue Fomo trades on.
 
   python scripts/pool_depth.py <trades.db> <picks.parquet> <out.parquet> [--top 0.05] [--delay 10] [--probe]
-                               [--reuse <old pool_depth.parquet>]
+                               [--reuse <old pool_depth.parquet>[,more.parquet]]
 
 --reuse: picks (coin, ts) already in an older output are copied from it, only the new ones are measured (the weekly
 exam, scripts/weekly_exam.sh: the walk-forward picks of past days do not change, the event cache is too big to keep).
+Several files comma-separated (missing ones skipped): the first one that has a pick wins.
 
 depth = the venue's quote side in $ (what scorecard.net calls depth: a buy of x $ moves a constant-product price by
 (1 + x / depth)^2), at the blocks scorecard.py trades at: the buy (alert + delay), the 5x (Fomo's 5x buy), 10 min
@@ -291,7 +292,10 @@ def main():
     launches = {t: (c, b) for t, c, b in db.execute("SELECT lower(token), lower(curve), block FROM launches")}
     data_end = db.execute("SELECT MAX(ts) FROM trades").fetchone()[0]
     picks = picks[picks.ts + HOLD + LATER < data_end]
-    old = pd.read_parquet(sys.argv[sys.argv.index("--reuse") + 1]) if "--reuse" in sys.argv else None
+    old = None
+    if "--reuse" in sys.argv:
+        olds = [pd.read_parquet(f) for f in sys.argv[sys.argv.index("--reuse") + 1].split(",") if Path(f).exists()]
+        old = pd.concat(olds, ignore_index=True).drop_duplicates(["coin", "ts"]) if olds else None
     kept, todo_keys = split_reuse(list(zip(picks.coin, picks.ts)), old)
     if old is not None:
         print(f"--reuse: {len(kept)} seçim eski dosyadan, {len(todo_keys)} yeni ölçülecek", flush=True)

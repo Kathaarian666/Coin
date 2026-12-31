@@ -10,6 +10,9 @@ Models, each retrained every day on the days before it (walk-forward, bars from 
 - 2x: the current classifier (two buys at >= 2x the alert price), the baseline; mean of 10 seeds since 28 Dec (§4.16h)
 - kâr>0: classifier, the trade ended in profit after costs
 - getiri: regressor on the trade's return (clipped to [-1, 5] so a few 100x coins do not drive it)
+- x5w: karne candidate since 31 Dec (user, PROJE.md §4.16l): the 2x model's 10 seeds, but the label is the exam's 5x
+  (two buys in a row at >= 5x the alert price, after alert + 10 s, within 3 h; known for every row >= 6 h old) and
+  each row weighs 0.5 ** (age / 14 days) at the day's start
 Per model and bar: alerts per day, 2x share, mean / median net return per trade, the share of profitable trades,
 and each test week alone on a $1000 bankroll (sizes 4 / 2 / 1 %, as in trade_sim).
 """
@@ -31,7 +34,8 @@ DELAY = 30
 STAKE = 20.0
 DAY = 86400
 BARS = (0.15, 0.10, 0.05, 0.02, 0.01)  # 10 %: the pick share question again (PROJE.md §0 B6); 15 %: the V4 candidate (§4.16f)
-MODELS = ("2x", "kâr>0", "getiri")
+MODELS = ("2x", "kâr>0", "getiri", "x5w")
+HALF_LIFE = 14 * DAY  # x5w's sample weight
 SEEDS_2X = range(10)  # the karne's model: mean of 10 seeds (user 28 Dec; one seed moved a week by ~$500, PROJE.md §4.16h)
 
 
@@ -42,9 +46,9 @@ class SeedMean:
     def __init__(self, seeds, **params):
         self.models = [HistGradientBoostingClassifier(**{**params, "random_state": s}) for s in seeds]
 
-    def fit(self, X, y):
+    def fit(self, X, y, sample_weight=None):
         for m in self.models:
-            m.fit(X, y)
+            m.fit(X, y, sample_weight=sample_weight)
         return self
 
     def predict_proba(self, X):
@@ -55,6 +59,18 @@ def leg_value(coins, price, depth):
     value = coins * price
     value *= max(0.0, 1 - value / depth)
     return max(0.0, value - max(trade_sim.FEE_MIN, trade_sim.FEE * value))
+
+
+def hit5x(ts, side, usd, amount, t0, delay=10, hold=3 * 3600):
+    """The exam's 5x (scorecard.path_of) from the alert at t0: two buys in a row at >= 5x the last buy price at t0,
+    both after t0 + delay and at most t0 + hold. Buys with a zero $ or amount are left out (broken rows)."""
+    b = (side == 1) & (usd > 0) & (amount > 0)
+    bts, bpx = ts[b], usd[b] / amount[b]
+    i = np.searchsorted(bts, t0, side="right")
+    if i == 0:
+        return False
+    p = bpx[np.searchsorted(bts, t0 + delay, side="right"):np.searchsorted(bts, t0 + hold, side="right")]
+    return bool(len(p) > 1 and np.any((p[1:] >= 5 * bpx[i - 1]) & (p[:-1] >= 5 * bpx[i - 1])))
 
 
 def outcomes(db, df):
@@ -76,7 +92,8 @@ def outcomes(db, df):
         p_in = px[b & (ts <= t_in)][-1]
         depth = depth_at(px[b], g.usd.values[b], ts[b], t0)
         ev, kind = trade_sim.path_events(ts, px, side, t_in, p_in, p_alert, data_end)
-        out[key] = dict(ts=ts, px=px, t_in=t_in, p_in=p_in, depth=depth, legs=ev["iz"], kind=kind)
+        out[key] = dict(ts=ts, px=px, t_in=t_in, p_in=p_in, depth=depth, legs=ev["iz"], kind=kind,
+                        x5=hit5x(ts, side, g.usd.values, g.amount.values, t0))
     return out
 
 
@@ -115,6 +132,7 @@ def main():
         o["depth"] = o["depth"] if np.isfinite(o["depth"]) else med_depth
     df["ret"] = [trade_return(outs[c], outs[c]["depth"]) for c in df.key]
     df["hit2x"] = [outs[c]["kind"] == "2x" for c in df.key]
+    df["hit5x"] = [outs[c]["x5"] for c in df.key]
     print(f"bütün coinler: işlem başına net getiri ort {df.ret.mean():+.2f}, medyan {df.ret.median():+.2f}, "
           f"kârlı %{100 * (df.ret > 0).mean():.0f}\n", flush=True)
 
@@ -135,6 +153,7 @@ def main():
             "2x": SeedMean(SEEDS_2X, **params).fit(tr[cols], y2x),
             "kâr>0": HistGradientBoostingClassifier(**params).fit(tr[cols], yret > 0),
             "getiri": HistGradientBoostingRegressor(**params).fit(tr[cols], np.clip(yret, -1, 5)),
+            "x5w": SeedMean(SEEDS_2X, **params).fit(tr[cols], tr.hit5x, sample_weight=0.5 ** ((start - tr.ts) / HALF_LIFE)),
         }
         for m, f in fits.items():
             p = f.predict_proba(te[cols])[:, 1] if m != "getiri" else f.predict(te[cols])

@@ -6,7 +6,8 @@
 # Adımlar: araştırma venv'i → veri dalı (kısmi klon, /tmp/veri) → fomo.db (parquet arşivi + robinhood/ günleri, arz,
 # Pons lansmanları) → veri sağlığı (son 14 günün günlük işlem sayısı) → winner_study → profit_study (5. alıcı, 2x
 # modeli, walk-forward, en iyi %5) → botun modeli (paper_export --out, §4.16i) → scorecard --fetch (zincir olayları) → pool_depth (zincirden derinlik + ücret) →
-# karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, likidite kimde, §4.16f; satış kontrolü: §6 kural 11). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
+# karne (başlık, kötümser, --dump; aday: en iyi %15, sadece V4, likidite kimde, §4.16f; satış kontrolü: §6 kural 11;
+# aday model: 5x etiketi + 14 gün ağırlık, profit_study'nin x5w modeli, §4.16l; zincir verisi ana karneninkinden). Çıktılar <çalışma>/ altında; kalıcı olanlar veri dalında arastirma/haftalik/
 # (her hafta üzerine yazılır: seçimler, zincir olayları, derinlik) ve arastirma/haftalik/karne_<gün>.txt.
 # Zincir RPC'si gerekir (rpc.mainnet.chain.robinhood.com / robinhood.drpc.org). veri dalına push en sonda, ayrı:
 #   PUSH=1 bash scripts/weekly_exam.sh
@@ -66,9 +67,13 @@ if [ ! -f picks_top5.parquet ]; then
   log "profit_study (walk-forward, 10 Eylül'den)"
   "$PY" "$REPO/scripts/profit_study.py" fomo.db winners.parquet 2026-09-10 5 | tee profit_study.txt
   cp /tmp/claude-0/data/profit_k5_2x_0.05.parquet picks_top5.parquet
+  rm -f picks_x5w.parquet  # yeni eğitimle birlikte yenilensin (veri doldurulup sınav yeniden çalışınca eskisi kalmasın)
 fi
 if [ ! -f picks_top15.parquet ]; then  # aday (PROJE.md §4.16f): en iyi %15, sadece Pons dışı (zincir işi az olsun)
   "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_2x_0.15.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_top15.parquet')" || true
+fi
+if [ ! -f picks_x5w.parquet ]; then  # aday model (kullanıcı 31 Aralık, PROJE.md §4.16l): 5x etiketi + 14 gün ağırlık, Pons dışı en iyi %5
+  "$PY" -c "import pandas as pd; p = pd.read_parquet('/tmp/claude-0/data/profit_k5_x5w_0.05.parquet'); p[~p.is_pons.astype(bool)].to_parquet('picks_x5w.parquet')" || true
 fi
 
 if [ ! -f bot_model.json ]; then
@@ -84,6 +89,7 @@ if [ ! -f events_top5.jsonl.gz ]; then
 fi
 "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top5.parquet events_top5.jsonl.gz --fetch > /dev/null
 "$PY" "$REPO/scripts/scorecard.py" fomo.db picks_top15.parquet events_top5.jsonl.gz --top 0.15 --fetch > /dev/null || true
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_x5w.parquet events_top5.jsonl.gz --fetch > /dev/null || true
 
 log "havuz derinliği (önceki haftaların ölçümü veri dalından, sadece yeni seçimler ölçülür)"
 R=""
@@ -143,6 +149,20 @@ fi
 SC5="$SC"  # ana karne (bütün seçimler): yeni kontrol çalışmazsa eski dosya
 [ -f sellable_top5.parquet ] && SC5="--sellable sellable_top5.parquet"
 
+log "aday model (5x etiketi + 14 gün ağırlık, §4.16l): derinlik ve satış kontrolü, ana karnenin ölçümleri + önceki haftalar veri dalından"
+for f in pool_depth_x5w sellable_x5w; do
+  if [ -f $f.parquet ]; then cp $f.parquet ${f}_onceki.parquet
+  elif [ -f "$VERI/arastirma/haftalik/$f.parquet" ]; then cp "$VERI/arastirma/haftalik/$f.parquet" ${f}_onceki.parquet
+  fi
+done
+"$PY" "$REPO/scripts/pool_depth.py" fomo.db picks_x5w.parquet pool_depth_x5w.parquet \
+  --reuse pool_depth.parquet,pool_depth_top15.parquet,pool_depth_x5w_onceki.parquet | grep -v -E "^  [0-9]+/|^retry" || true
+KX="--depth pool_depth_x5w.parquet --fees pool_depth_x5w.parquet --v4-fee-floor 0.0148 --only-pons 0 --anchor-from picks_top5.parquet"
+rm -f sellable_x5w.parquet  # eski dosya kalırsa yeni seçimler kontrolsüz "satılabilir" sayılırdı
+"$PY" "$REPO/scripts/scorecard.py" fomo.db picks_x5w.parquet events_top5.jsonl.gz $KX --dump satis_dump_x5w.parquet > /dev/null || true
+"$PY" "$REPO/scripts/sell_check.py" fomo.db satis_dump_x5w.parquet pool_depth_x5w.parquet "$MR" sellable_x5w.parquet \
+  --reuse sellable_top5.parquet,sellable_top15.parquet,sellable_x5w_onceki.parquet || true
+
 log "karne"
 {
   echo "# Haftalık karne $TODAY (scripts/weekly_exam.sh; ölçülen derinlik + havuz ücreti, PROJE.md §4.16b)"
@@ -174,6 +194,14 @@ log "karne"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
   echo; echo "## Aday kural 3 kötümser (ikinci blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC picks_top15.parquet events_top5.jsonl.gz $K15 $KC self=0 --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  echo; echo "## Aday model (31 Aralık, §4.16l): ana yöntem, model 5x etiketi + son 14 güne ağırlık ile eğitilir (ikinci blok; ölçüt aynı)"
+  if [ -f sellable_x5w.parquet ]; then
+    "$PY" "$REPO/scripts/scorecard.py" fomo.db --sellable sellable_x5w.parquet picks_x5w.parquet events_top5.jsonl.gz $KX || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+    echo; echo "## Aday model kötümser: derinlik x0,5, alış 30 sn (ikinci blok)"
+    "$PY" "$REPO/scripts/scorecard.py" fomo.db --sellable sellable_x5w.parquet picks_x5w.parquet events_top5.jsonl.gz $KX --depth-scale 0.5 --delay 30 || echo "  (bu aday bölümü çalışmadı; ana karne etkilenmez)"
+  else
+    echo "  (satış kontrolü çalışmadı: aday model ölçülmedi; ana karne etkilenmez)"
+  fi
   echo; echo "## Karşılaştırma: eski yöntem (bütün seçimler, 5x'te hepsini sat = ilk blok)"
   "$PY" "$REPO/scripts/scorecard.py" fomo.db $SC5 picks_top5.parquet events_top5.jsonl.gz $K
 } | tee "karne_$TODAY.txt"
@@ -183,7 +211,8 @@ if [ "${PUSH:-0}" = 1 ]; then
   H="$VERI/arastirma/haftalik"
   mkdir -p "$H"
   cp picks_top5.parquet events_top5.jsonl.gz pool_depth.parquet "karne_$TODAY.txt" "$H/"
-  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet bot_model.json; do [ -f "$f" ] && cp "$f" "$H/"; done
+  for f in picks_top15.parquet pool_depth_top15.parquet lp_control_top15.parquet sellable_top15.parquet sellable_top5.parquet bot_model.json \
+           picks_x5w.parquet pool_depth_x5w.parquet sellable_x5w.parquet; do [ -f "$f" ] && cp "$f" "$H/"; done
   # arz kalıcı (PROJE.md §4.16h): veri dalındaki değer hiç değişmez, sadece yeni coinler eklenir; sonraki karneler aynısını okur
   "$PY" "$REPO/scripts/supply_keep.py" fomo.db "$VERI/supply.parquet" || true
   git -C "$VERI" add -A arastirma/haftalik supply.parquet
