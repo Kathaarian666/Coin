@@ -1,6 +1,6 @@
 # Fomo Coin Tarayıcı — Proje Belgesi
 
-Son güncelleme: 31 Aralık 2026 (31 Aralık karnesi; belgeler gözden geçirildi, uzun bölümler arşive taşındı). Projenin güncel tek
+Son güncelleme: 31 Aralık 2026 (31 Aralık karnesi; belgeler gözden geçirildi, uzun bölümler arşive taşındı; kaçırılan kazananlar, §4.16k). Projenin güncel tek
 özeti: amaç, durum, geçerli bulgular, açık işler. Eski ayrıntılar **`docs/ARSIV.md`**'de, aynı § numaralarıyla; yeni oturumda
 okunması gerekmez. Hangi geçmiş sonucun geçerli olduğu **`DENETIM.md`**'de, `veri` dalının içeriği **`docs/VERI.md`**'de.
 
@@ -32,6 +32,9 @@ Alışta satılamayan seçim alınmaz, sonradan satılamayan kısım 0 (`--sella
   ana yöntemin yayınlanan kârının ~%80'i). Gerçek kâr sadece 24 Eyl – 28 Eki.
 - **Denenip iyileştirmeyenler (Aralık):** stop-loss, ~300 giriş kuralı, para yönetimi, modeli yeniden eğitmek (§4.16f); "2x ve
   satılabilir" etiketi (§4.16g); satılamayanları sıralamadan önce elemek (§4.16j). Model ve yöntem aynı.
+- **Kaçırılan kazananlar (§4.16k, 31 Aralık):** 29 Ekim'den beri Fomo'da satılabilir 5x yapan 137 coinin 3'ü seçildi; 92'si 5. alıcıdan
+  önce yükselmişti, kalanlar puan sıralamasına dağılmış. Kesimi gevşetmek bugünkü pazarda zararı büyütüyor (%5-15 dilimi −$3.131);
+  sadece Pons'u geri almak kaybettirmiyor (karnenin kendi satırı, gürültü sınırında). Model sıralama gücünü satılamayan coinlere harcıyor.
 - **Adaylar (§4.16f):** 5 aday karnede ileri haftada izleniyor; 24 Ara haftası (1. hafta) hepsi +76 (kötümser +63). Bota alma ölçütü:
   24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yok.
 - **Tekrarlanabilirlik (§4.16h):** aynı veri aynı sonucu veriyor (3 hata düzeltildi); karnenin modeli 10 tohumun ortalaması (kullanıcı,
@@ -77,7 +80,8 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 | Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor: 1. hafta hepsi +76 (kötümser +63; frenler basmadı) |
 | "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor: 24 Ara haftası +217 |
 | Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir; botun haftalık model indirmesi de (`config.py` `MODEL_URL`, token'sız `raw.githubusercontent.com`) çalışmaz | kullanıcı kararı bekliyor |
-| Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
+| Seçim payı %10 (§4.11, §4.16d: kararlı değil). §4.16k: Eyl-Eki'de %5-10 dilimi iyiydi, 29 Eki'den beri %5-15 dilimi −$3.131 (80 işlemde 2 5x) | ertelendi |
+| §4.16k önerileri: (1) yeniden eğitim varyantları (§4.16f b; 22 Aralık'ta şişik sınavla ölçüldü) düzeltilmiş sınavla tekrarlansın mı; (2) Pons seçimleri yan kuralla geri alınsın mı (karne: bütün seçimler + yan kural 16 haftada +$11.452, 5/16 ↔ ana +$7.994, 3/16; 29 Eki'den +$96 ↔ −$294; fark gürültü sınırında) | kullanıcıya soruldu (31 Aralık) |
 | A7: Base zinciri | ertelendi |
 
 ## 1. Amaç ve geçerli kararlar
@@ -115,7 +119,7 @@ Eski adımlar (temizlik, güvenlik, yükseliş kriterleri, simülasyon, bot, can
 
 ## 4. Bulgular
 
-Her satır bölümün sonucudur; ayrıntı `docs/ARSIV.md`'de aynı numarayla. Aşağıda kısa metni duranlar: §4.16c, §4.16e-§4.16j
+Her satır bölümün sonucudur; ayrıntı `docs/ARSIV.md`'de aynı numarayla. Aşağıda kısa metni duranlar: §4.16c, §4.16e-§4.16k
 (tam metinleri arşivde, "tam metin, 31 Aralık").
 **Denetim sütunu (23 Aralık, `DENETIM.md` §3):** "şişik" = satılamayan coinler satılmış sayılarak ölçüldü (22 Aralık öncesi bütün kâr
 rakamları); "geçerli" = bu hatadan etkilenmiyor ya da düzeltilmiş ölçümle aynı sonuç.
@@ -268,6 +272,61 @@ Betikler `/mnt/project-files/denetim/etiket/`.
   "Doğrulanamadı" çıkan seçim bu 16 haftada yok; onları elemek bir şey değiştirmiyor.
 - **Karar:** yöntem değişmedi. Betikler `/mnt/project-files/denetim/onceleme/`.
 
+### 4.16k Hangi kazananları kaçırıyoruz (31 Aralık, kullanıcı: "bir şeyler mi kaçırıyoruz")
+- **Yöntem (geriye dönük; bot, karne, model, adaylar değişmedi):** 10 Eyl – 30 Ara'da Fomo'da alım gören bütün yeni coinler. **Kazanan** =
+  1., 3. ya da 5. Fomo alıcısının fiyatından 3 saat içinde sınavın 5x'i (iki ardışık alım ≥ 5x, 10 sn'den sonra) **ve** 5x'ten sonra
+  en az bir Fomo satışı (satılabilirlik vekili; karnenin 95 Pons dışı 5x seçiminde zincir kontrolüyle %80 aynı). Her kazanan ilk
+  elendiği adıma yazıldı; hafta 5. alıcı anından (yoksa ilk alımdan), en az 24 saat izlenmiş coinler. 10 tohumlu modelin bütün coin
+  puanları yeniden üretildi (karnenin 874 seçimiyle birebir aynı); sayılar ikinci, bağımsız kodla aynı çıktı. Kaçan kazananlar ve
+  gevşetilen dilimler sınavın kendisiyle ölçüldü (zincir olayları, derinlik, satış kontrolü, yan kural, sınırsız kasa).
+
+| Kazananın elendiği adım | 10 Eyl – 28 Eki (7 hafta) | 29 Eki – 30 Ara (9 hafta) |
+|---|---|---|
+| Yeni coin · 5. alıcıya ulaşan | 53.907 · 16.028 | 8.905 · 2.217 |
+| **Kazanan** | **2.374** | **137** |
+| 5. alıcıya hiç ulaşmadı | 23 | 5 |
+| 5. alıcıdan önce yükselmiş (5. alıcının fiyatından 5x yok) | 1.195 (%50) | 92 (%67) |
+| Pons (ana yöntem almıyor): en iyi %5'te / altında | 84 / 770 | 2 / 22 |
+| Pons dışı, en iyi %5'in altında | 269 | 13 |
+| Pons dışı, en iyi %5'te ama alışta satılamaz (zincir) | 4 | 0 |
+| **Seçildi** | **29** | **3** |
+
+| Adımı gevşetmek, 29 Eki – 30 Ara (sınav, yan kural, sınırsız kasa) | Giren coin | Satılabilir 5x | Net |
+|---|---|---|---|
+| Pons dışı, en iyi %5 → %15 | 128 (48'i alışta satılamaz, alınmadı) | 2 | **−$3.131** |
+| Pons dışı, %15'in altı | 1.222 | 11 | ≈ −$38.000 (120 kaybedenlik örneklem: coin başı −$35; 11 kazanan +$4.101) |
+| Pons, en iyi %5 (eski yöntem) | 28 | 2 | +$393 |
+| Pons, %5-15 | 82 | 7 | +$1.332 (19 Kas haftası tek başına +$833) |
+| Pons, %15'in altı | 617 | 14 | ≈ −$11.000 (80 kaybedenlik örneklem: coin başı −$25; 14 kazanan +$3.887) |
+| Kıyas: ana yöntem (Pons dışı, en iyi %5) | 86 (57'si alışta satılamaz, alınmadı) | 3 | −$296 |
+
+- **Zamanlama:** kaçanların çoğu 5. alıcı gelmeden yükselmiş; 29 Ekim'den beri 92'nin 62'si sadece ilk Fomo alımının fiyatından 5x
+  (bu 92 coinde 5. alıcıdaki fiyat ilk alımın medyan 3,3 katı). Daha erken an kazanan oranını artırmıyor: Pons dışı 1. alıcıda %1,0, 3.'de %1,4, 5.'de %1,1
+  (Pons %2,3 / %3,2 / %3,2; Eyl-Eki Pons dışı %3,7 / %5,1 / %5,1).
+- **5. alıcıda yakalanabilir olanlar** (40: 16 Pons dışı, 24 Pons): kaçan 34'ün sınav değeri +$11.011 (13 Pons dışı +$4.830, 21 Pons
+  +$6.181; zincirde kontrol edilen 14'ün hepsi satılabilir). Ama sıralamaya dağılmışlar (13 Pons dışının 11'i %15'in altında); hepsini
+  almak ~2.000 kaybedeni de almak demek.
+- **Kesim:** Eyl-Eki'de %5-15 dilimi iyiydi (417 işlem, 50 5x, +$6.413; 0,90-0,95 tek başına +$5.668). 29 Ekim'den beri her dilim zararda.
+- **Pons:** 29 Ekim'den beri kaybettirmeyen tek gevşetme. Karnenin kendi "bütün seçimler + yan kural" satırı (31 Aralık): 16 haftada
+  +$11.452, 5/16 ↔ ana +$7.994, 3/16; 29 Eki'den +$96 ↔ −$294. Ama kârın çoğu tek hafta (19 Kas) ve fark gürültü sınırında (§6 kural 13).
+  11 Kasım "sadece Pons dışı" kararının dayanağı şişik ölçümdü (`DENETIM.md` §1).
+- **Model neyi sıralıyor:** puanı satılamayan 5x'leri (AUC 0,86 / 0,84) satılabilir 5x'lerden (0,67 / 0,69) çok daha iyi ayırıyor; tek
+  kriter "son 10 dk alım $" satılabilir 5x'leri model kadar ya da daha iyi sıralıyor (0,69 / 0,75). Kaçan Pons dışı kazananlar
+  seçilenlerden yavaş ve küçük (Eyl-Eki medyan: 5. alıcıya 4,6 ↔ 1,4 dk, toplam alım $410 ↔ $1.390), diğer kesim altı coinlerden
+  hızlı ve büyük.
+- **Modelin görmediği — likidite kimde:** 29 Ekim'den beri en iyi %5'teki 86 Pons dışı seçimin 57'si "kontratın kendisi" (28) ya da
+  "ekleyen cüzdanda duran PositionManager pozisyonu" (29) sınıfında, hepsi alışta satılamaz. Satılabilir 5x oranı (V4 havuz dosyaları,
+  ilk likidite ekleyen, 21 Aralık'a kadar) launchpad sınıfında en yüksek: Eyl-Eki %8,5, Kas-Ara %3,4 (PositionManager %3,3 / %0,6,
+  "kontratın kendisi" %7,3 / 0). Sınıflanabilen 11 kaçan Pons dışı kazananın 7'si launchpad.
+- **Tavan:** 29 Ekim'den beri 5. alıcıda satılabilir 5x yapan coin haftada 0-8 (toplam 40). Hiç kaybeden almadan hepsini seçsek bile
+  12 Kas (1) ve 24 Ara (0) haftalarında +$500 imkânsızdı.
+- **Düzeltilmiş sınavla tekrarlanmaya değer (burada yapılmadı):** (1) yeniden eğitim varyantları (§4.16f b: 28 gün pencere, 14 gün yarı
+  ömür, 5x etiketi, sadece Pons dışı eğitim; 22 Aralık sabahı şişik sınavla ölçüldü), çünkü model bugün sıralama gücünü satılamayan
+  coinlere harcıyor; (2) holder kriterleri modeli (§4.12-4.15, şişik), satılamayanı ayırmaya yarayabilir. Pons için yeniden ölçüm
+  gerekmiyor, karne zaten gösteriyor (karar kullanıcının). **Gerekmeyenler:** %10 pay (yukarıdaki dilimler yanıtlıyor), seçim anı / 3.
+  alıcı (taban oran aynı), stop-loss ve giriş kuralları (zararlar uyarısız boşaltma, düzeltmeden etkilenmeyen bulgu), 15 dk kuralı.
+- Betikler, tablolar, coin başı sonuçlar `/mnt/project-files/denetim/kacan/`.
+
 ## 5. Denenip bırakılanlar (neden)
 
 | Deneme | Sonuç |
@@ -325,7 +384,7 @@ Betikler `/mnt/project-files/denetim/etiket/`.
 
 **Proje dosyaları** (`/mnt/project-files/`): `dogrulama/` (22 Aralık bağımsız kontrol: rapor, betikler, seçim başı satılabilirlik),
 `denetim/` (23 Aralık geriye dönük denetim: karneler, betikler, `main_flags.parquet`, `sellable_all.parquet`, `label.parquet`;
-`etiket/` §4.16g, `tekrar/` §4.16h, `bot/` §4.16i, `onceleme/` §4.16j).
+`etiket/` §4.16g, `tekrar/` §4.16h, `bot/` §4.16i, `onceleme/` §4.16j, `kacan/` §4.16k).
 
 **Arşiv:** `veri` dalı, içeriği `docs/VERI.md`. Kökte günlük parquet (1 Eylül – 10 Kasım tam), sonrası `robinhood/<gün>/` (bottan her
 gece, sunucunun `.env`'indeki `VERI_GITHUB_TOKEN` ile; 29 Aralık'ta yenilendi). İşlenmiş dosyalar `arastirma/<gün>/` ve `arastirma/haftalik/`.

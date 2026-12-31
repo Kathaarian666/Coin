@@ -162,7 +162,7 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 5. ~~Karneden karneye kayma (§4)~~ **çözüldü (25 Aralık, `PROJE.md` §4.16h):** 3 hata (kararsız sıralama, "şimdiki" arz, kayan
    lansman zamanı) düzeltildi. Tek tohuma bağlılık için kullanıcı 28 Aralık'ta 10 tohumun ortalamasını seçti: karnede 31 Aralık'tan,
    botta 29 Aralık kurulumundan.
-6. 22 Aralık öncesi §4.16f analizleri düzeltilmiş veriyle tekrarlanmadı.
+6. 22 Aralık öncesi §4.16f analizleri düzeltilmiş veriyle tekrarlanmadı. Hangilerinin tekrarlanmaya değer olduğu: `PROJE.md` §4.16k (31 Aralık).
 7. ~~17-21 Aralık ana yöntem~~ **ölçüldü:** 24 Aralık karnesinde 17 Ara haftası +$341, kaldı (31 Aralık karnesinde yeni modelle +$298;
    `PROJE.md` §4.16c).
 
