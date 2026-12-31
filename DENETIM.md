@@ -28,7 +28,7 @@ Betikler, karneler, seçim başı bayraklar: `/mnt/project-files/denetim/`.
   (−$911) az kaybediyor (yan kural, sınırsız kasa).
 - **Pazarın küçülmesi gerçek:** satılabilen (5x'ten sonra Fomo'da satışı olan) 5x coin haftada 538'den 1-8'e indi. Aralık'ın V2/V3
   zararları da gerçek rug (63 V2/V3 seçimin hepsi satılabilir çıktı).
-- **Ölçüm gürültüsü büyük:** kod değişmeden aynı geçmiş hafta karneden karneye ince haftalarda $60-400 oynuyor (§4).
+- **Ölçüm gürültüsü büyük:** kod değişmeden aynı geçmiş hafta karneden karneye ince haftalarda $60-400 oynuyor (§4; nedeni 25 Aralık'ta bulunup düzeltildi, `PROJE.md` §4.16h).
   Kasım-Aralık'taki haftalık farkların çoğu bu gürültünün içinde.
 - **Bugün gerçek kâr gösteren bir yöntem yok.** Adaylar 24 Aralık'tan itibaren düzeltilmiş sınavla ileri haftada izleniyor.
 
@@ -79,7 +79,7 @@ ya da düzeltilmiş ölçümle aynı sonuç.
 | 4.4b | Son Fomo fiyatından satma sahte kâr | Zaten düzeltilmişti | — |
 | 4.4c | "5x'te hepsini sat" en iyi; haftada ~3,15x | Kural sırası muhtemelen geçerli, çarpanlar şişik | Yerini düzeltilmiş karne aldı |
 | 4.4c, 4.8 | Tuzak/riskli seçimi elemek kârı düşürüyor; "kâr pompala-çek coinlerden" | **Geçersiz yorum** | Düşen kâr büyük ölçüde satılamayan coinlerin sahte kârıydı |
-| 4.7, 4.12-4.15 | Kâğıt test ve haftalık final sınavları (kasa 1,57 → 1,92 → 1,37 → 0,91 → 1,31x) | Şişik | Satış kontrolü yok. Botun `/karne`'si de aynı (`paper.py` satış kontrolü yapmıyor) |
+| 4.7, 4.12-4.15 | Kâğıt test ve haftalık final sınavları (kasa 1,57 → 1,92 → 1,37 → 0,91 → 1,31x) | Şişik | Satış kontrolü yok. Botun `/karne`'si de aynıydı (`paper.py`; 28 Aralık'tan karnenin ölçüsünde, `PROJE.md` §4.16i) |
 | 4.10 | Yan kural (5x'te yarısı, kalanı 10 dk) | Geçerli | Düzeltilmiş: ana yan kural +$8.788 ↔ 5x'te hepsi +$6.059 |
 | 4.11 | 5x'i Fomo'dan izlemek yeterli | Geçerli | Zamanlama, satılabilirlikten bağımsız |
 | 4.16, 4.16b | 8 tam haftanın 7'si geçti | Şişik | Düzeltilmiş ana 5/13, eski 6/14 |
@@ -108,7 +108,7 @@ hariç, satış kontrolü yok):
 | 26 Kas | +295 | +471 | 176 |
 | 3 Ara | −467 | −404 | 63 |
 
-Seçimler karneden karneye birkaç coin değişiyor (veri yeniden kuruluyor; nedeni incelenmedi, `PROJE.md` §0). Haftada 5-15 seçimle tek
+Seçimler karneden karneye birkaç coin değişiyordu (nedeni 25 Aralık'ta bulunup düzeltildi, model 10 tohumun ortalaması oldu: `PROJE.md` §4.16h). Haftada 5-15 seçimle tek
 bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden düşünce +398 → −155). **Kasım-Aralık'ta $200-300'lük farklarla verilen kararlar bu gürültünün içinde.**
 
 ## 5. Ölçüm hataları kronolojisi
@@ -119,10 +119,11 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 | 2 Eki | Arz sadece 20+ işlemli coinlerde | Modele gelecek bilgisi |
 | 4 Eki | Sessiz coini son Fomo fiyatından satma | Sahte kâr (gerçek değer: çekilen likidite = 0) |
 | 11 Kas | Çıkışta satış ücreti düşülmüyordu; derinlik tahmini kaba | Küçük; iki yönde |
-| 12 Kas | "Geçmiş haftaların seçimleri değişmez" varsayımı tutmadı | Gürültü (§4), nedeni açık |
+| 12 Kas | "Geçmiş haftaların seçimleri değişmez" varsayımı tutmadı | Gürültü (§4); nedeni 25 Aralık'ta bulundu (aşağıda) |
 | 17 Ara | Yan havuzdaki tek işlem pozisyonu sıfırlıyordu; V2/V3 havuzları okunmuyordu | Bazı haftalar ±$300 |
 | 22 Ara | Zincir freninde küçük gelecek bilgisi | Sonuç değişmedi |
 | 22 Ara | **Satılamayan coinler satılmış sayılıyordu**; 3 saat çıkış fiyatı son Fomo fiyatlarından | Ana yöntemin geçmiş kârının ~%80'i (§1) |
+| 25 Ara | Kararsız sıralama, her karnede "şimdiki" arz (gelecek bilgisi), kayan lansman zamanı; tek tohumlu model | Aynı geçmiş günün seçimlerinin %6-12'si değişiyordu; düzeltildi, 28 Aralık'tan model 10 tohumun ortalaması (`PROJE.md` §4.16h) |
 
 **Neden 2,5 ay fark edilmedi:**
 - Sınav canlı botla aynı kuralı uygulamıyordu: botun gerçek bildirimi 3 Ekim'den beri satılamayan coini eliyor (`live.py` `sell_gate`;
@@ -153,11 +154,14 @@ bir coin sonucu $300-600 kaydırabiliyor (22 Eki: 7,7x yapan bir coin seçimden 
 2. ~~Model etiketi satılamayan coinleri kazanan sayıyor~~ **denendi (23 Aralık, `PROJE.md` §4.16g):** "2x ve satılabilir" etiketi
    honeypot seçimini azalttı ama satılabilir kazananı artırmadı; düzeltilmiş sınavda daha kötü, model değişmedi.
 3. Zincirde satılabilir görünüp Fomo'da kimsenin satmadığı coinler (§2): gerçekte satılabilir miydi.
-4. Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor → bottaki karne de şişikti (28 Aralık'ta düzeltildi, `PROJE.md` §4.16i).
+4. ~~Botun `/karne`'si (`paper.py`) satış kontrolü yapmıyor~~ **düzeltildi (28 Aralık, `PROJE.md` §4.16i):** `/karne` artık karnenin
+   ölçüsüyle (`exam.py`, `picks.py`); eski şişik görünüm `/karne eskiolcu`. Sunucuya 29 Aralık'ta kuruldu.
 5. ~~Karneden karneye kayma (§4)~~ **çözüldü (25 Aralık, `PROJE.md` §4.16h):** 3 hata (kararsız sıralama, "şimdiki" arz, kayan
-   lansman zamanı) düzeltildi. Kalan: tek tohuma bağlılık (5 tohum ortalaması önerisi kullanıcıda).
+   lansman zamanı) düzeltildi. Tek tohuma bağlılık için kullanıcı 28 Aralık'ta 10 tohumun ortalamasını seçti: karnede 31 Aralık'tan,
+   botta 29 Aralık kurulumundan.
 6. 22 Aralık öncesi §4.16f analizleri düzeltilmiş veriyle tekrarlanmadı.
-7. 17-21 Aralık ana yöntem: seçim dosyası 15 Aralık'ta bitiyor; 24 Aralık karnesinde çıkacak.
+7. ~~17-21 Aralık ana yöntem~~ **ölçüldü:** 24 Aralık karnesinde 17 Ara haftası +$341, kaldı (31 Aralık karnesinde yeni modelle +$298;
+   `PROJE.md` §4.16c).
 
 ## 8. Dosyalar (`/mnt/project-files/denetim/`)
 

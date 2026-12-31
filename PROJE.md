@@ -40,7 +40,11 @@ kasa 2x" hedefi kalktı.) Yanında gösterilenler: en iyi işlem hariç kâr; k�
   kontrollü; bota alma ölçütü 4 ileri hafta, kötümser dahil zarar haftası yok.
 - **Bot (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun", §4.16i):** karnenin modeli, seçim eşiği ve ölçüsü bota taşındı
   (satış kontrolü, gerçek çıkış fiyatı, masraf, derinlik). Adaylar ve iki fren botta yazılı ama **kapalı** (`/yontem`), `/canli` kapalı.
-  Model her Perşembe sınavından sonra kendiliğinden yenilenir. Sunucuya **29 Aralık'ta kuruldu** (kullanıcı bildirdi).
+  Model her Perşembe sınavından sonra kendiliğinden yenilenir; ilk yenisi 31 Aralık sınavıyla `veri` dalına kondu (29 Aralık
+  akşamına kadarki veri; bot yükledi mi §0). Sunucuya **29 Aralık'ta kuruldu**, `/model` "10 tohumun ortalaması" gösteriyor
+  (kullanıcı); 31 Aralık'ta üçüncü kontrat çifti için yeniden güncellendi.
+- **Gece veri gönderimi:** `VERI_GITHUB_TOKEN` **29 Aralık'ta yenilendi** (kullanıcı; sunucuda `~/Coin/.env`). 30 ve 31 Aralık
+  gönderimleri `veri` dalına geldi. Yeni token'ın bitiş tarihi kayıtlı değil.
 - **Haftalık görev:** Perşembe 08:53 İstanbul, `trig_01FWthyECauW2xYUgpiRz1u5` → `PUSH=1 bash scripts/weekly_exam.sh` → §4.16c
   tablosu ve bu bölüm güncellenir. Aynı görev botun modelini de `veri` dalına koyar (`bot_model.json`).
 
@@ -52,7 +56,7 @@ Açık işlerin tek listesi §0'dadır.
   `events_top5.jsonl.gz` zincir olayları). Kısmi klon (dal 3,7 GB, tamamını çekme):
   `git fetch --depth 1 --filter=blob:none origin veri` + `git sparse-checkout set --no-cone '/arastirma/' '/*.parquet' '/robinhood/' '/bnb/'`.
 - İşlem veritabanı (`fomo.db`) depoda yok: parquet arşiv (`veri` kökü) **10 Kasım sonuna kadar tam** (11 Kasım: 3 Ekim – 10 Kasım
-  zincirden yeniden indirildi), sonrası `robinhood/<gün>/` (bot 10 Kasım'dan beri yeni kontratı da görüyor). En kolayı
+  zincirden yeniden indirildi), sonrası `robinhood/<gün>/` (bot 10 Kasım'dan beri ikinci kontrat çiftini, 31 Aralık'tan beri üçüncüyü de görüyor, §0). En kolayı
   `bash scripts/weekly_exam.sh` (fomo.db'yi kurar: `data_import` + `solana_import --chain robinhood` + `fomo_supply` +
   `pons_launches`, ~8 dk; ardından sınavın tamamı). `winner_study.py` ~7 GB RAM ister.
 - Karneyi yeniden üretmek: `python scripts/scorecard.py fomo.db picks_top5.parquet events_top5.jsonl.gz`
@@ -71,10 +75,10 @@ işin satırı silinir, sonucu ilgili bölüme yazılır. Kodda geçen eski numa
 |---|---|
 | **Fomo'nun üçüncü kontrat çifti (31 Aralık'ta bulundu):** entry `0x6c25a7852f18089e111f155902075dd2ef48a9c8`, executor `0xf07fdbfe5bef606287f24f24a47d4e55a246a1ec`; aynı olay, aynı ayaklar. 30 Aralık ~22:00 UTC'den beri **alımların ~yarısı** burada, satış yok (satışlar eski çiftte). Kod düzeldi (31 Aralık, kullanıcı "ok"): `fomo.py` + `fomo_download.py`, gerçek veride 418 / 418 işlem doğru okundu. Sunucu 31 Aralık'ta güncellendi (kullanıcı). 30 Aralık'ın eksiği dolduruldu (329 alım; dosyadaki 5.728 kaydın hepsi zincirde de var; `robinhood_fill.py`). **Kalan:** (1) 31 Aralık'ın kurulumdan önceki eksiği: 1 Ocak'taki gece gönderiminden sonra `robinhood_fill.py <veri> 2026-12-31` + `veri` dalına push, 7 Ocak sınavından önce (köke parquet **koyma**: `solana_import` son bloktan öncesini atlar); (2) `sell_check.py` / `exam.py` transfer testi yeni executor'ı denemiyor (satışlar eski çiftte olduğu için şimdilik doğru) | **1 Ocak'ta bitirilecek** |
 | Haftada +$500 hedefi bu küçülen pazarda gerçekçi mi (§4.16e) | **kullanıcıyla konuşulacak** |
-| Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir | izleniyor: 1. hafta zararsız (+76, kötümser +63) |
-| Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor (haftalık karnede) |
-| "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor (haftalık karnede) |
-| Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir | kullanıcı kararı bekliyor |
+| Aday "Pons dışı + sadece V4 + en iyi %15" (§4.16f): 24 Aralık'tan 4 ileri hafta, kötümser dahil hiç zarar haftası yoksa bota alınması önerilir. Not: hedef 22 Aralık'ta "zararı en aza indir" oldu (§4.16f); bu ölçüt değişsin mi konuşulmadı | izleniyor: 1. hafta zararsız (+76, kötümser +63) |
+| Aday 2 ("kontratın kendisi" likiditeli coinlere $25), aday 2 + pazar freni, aday 2 + iki fren ve aday 3 (bu coinler alınmaz), §4.16f: aynı ölçütle | izleniyor: 1. hafta hepsi +76 (kötümser +63; frenler basmadı) |
+| "V2'siz" aday kuralı (`scorecard.py --no-v2`): ileri haftalarda izle; bota eklemek ayrı karar (düzeltilmiş: 29 Eki'den beri −167, ana −910) | izleniyor: 24 Ara haftası +217 |
+| Depo herkese açık (sunucu IP'si ve strateji içinde): gizli yapılsın mı. Gizli olursa sunucunun güncelleme ve veri gönderimi için token ayarı gerekir; botun haftalık model indirmesi de (`config.py` `MODEL_URL`, token'sız `raw.githubusercontent.com`) çalışmaz | kullanıcı kararı bekliyor |
 | Botun yeni sürümü (§4.16i, 29 Aralık'ta kuruldu): 31 Aralık sınavı `bot_model.json`'ı `veri` dalına koydu; bot yükledi mi (`/model`), `/karne` ve `/durum` makul mü | kullanıcı Telegram'dan bakacak |
 | Seçim payı %10 (§4.11, §4.16d: kararlı değil) | ertelendi |
 | A7: Base zinciri | ertelendi |
@@ -104,8 +108,8 @@ Eski adımlar (temizlik, güvenlik, yükseliş kriterleri, simülasyon, bot, can
 
 - 5. Fomo alıcısına ulaşan her yeni coin 20 kriterle puanlanır; önceki 2 günün puanlarına göre en iyi %5 (Pons dışında %15'e kadar,
   adaylar için) seçim olur. Para harcanmaz. Pons seçimleri izlenir ama bildirilmez.
-- Model karneninki (10 tohum, 27 Aralık'a kadarki veri): depoda `paper_model.json`, yenisi her Perşembe `veri` dalından kendiliğinden
-  yüklenir (`model_update.py`; `/canli` açıkken sorar). Holder modeli (`paper_model_h.json`) 4 Kasım'da kaldı, sadece kıyas.
+- Model karneninki (10 tohum): depoda `paper_model.json` (27 Aralık'a kadarki veri), yenisi her Perşembe `veri` dalından kendiliğinden
+  yüklenir (`model_update.py`, 6 saatte bir bakar; `/canli` açıkken sorar). İlk yenisi 31 Aralık'ta kondu (29 Aralık akşamına kadarki veri). Holder modeli (`paper_model_h.json`) 4 Kasım'da kaldı, sadece kıyas.
 - `/karne`: Perşembe karnesinin ölçüsüyle bütün yöntemler, normal + kötümser (`picks.py`, `exam.py`, §4.16i); geçmişi kurulum
   gününden başlar. Eski şişik ölçü `/karne eskiolcu`. `/yontem`: gerçek bildirimin yöntemi (varsayılan ana). `/canli` kapalı.
 - Kör bot alarmı (`watchdog.py`): 30 dk işlem yoksa ya da işlem sayısı birden düşerse Telegram'a yazar.
@@ -148,7 +152,9 @@ Her Perşembe görev `PUSH=1 bash scripts/weekly_exam.sh` çalıştırır (~1 sa
 `lp_control.py` → `v4_chain.py` → `sell_check.py` (satış kontrolü: aday seçimleri, sonra ana karnenin bütün Pons dışı seçimleri;
 V4 botun simülasyonuyla, V2/V3/havuzu bilinmeyen transfer testiyle, 24 Aralık'tan; Pons kontrol edilmez) → karne (başlık varyantı: ölçülen derinlik + havuz ücreti, V4 taban %1,48; kötümser: derinlik ×0,5, 30 sn). Kalıcı dosyalar
 `veri` dalında `arastirma/haftalik/` (seçimler, zincir olayları, derinlik; her hafta üzerine yazılır) + `karne_<gün>.txt`.
-Geçmiş haftaların seçimleri karneden karneye biraz değişiyor (ince haftalarda $60-400; nedeni incelenmedi, §0).
+Geçmiş haftaların seçimleri karneden karneye değişiyordu (ince haftalarda $60-400): nedeni bulundu ve düzeltildi, model 10 tohumun
+ortalaması oldu (§4.16h, 31 Aralık karnesinden). Aynı veri artık aynı seçimi veriyor; geçmiş bir günün verisi sonradan değişirse
+(ör. 30 Aralık'ın doldurulan alımları) o günün seçimleri yine değişebilir.
 
 Hafta sınırları ilk seçimden (10 Eylül 00:17 UTC) 7'şer gün; haftalık eski notlar ve 23 Aralık öncesi tablo arşivde.
 **24 Aralık'tan itibaren karne satış kontrollü** (`--sellable`, §4.16f): yeni haftalar doğrudan karnenin ana bloğundan yazılır.
@@ -256,9 +262,11 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   piyasa geneli rug oranı ölçülemiyor (havuz çekilince Fomo işlemi sadece duruyor). Fren alınmayan seçimleri kâğıt üzerinde izlemeli,
   yoksa bir kez basınca açılmıyor.
 - **Karar (kullanıcı, 22 Aralık, "her ikisi"):** (a) adaylar karnede; **bota alma ölçütü: 24 Aralık'tan 4 ileri hafta, kötümser dahil
-  hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz. (b) Model zaman sırasıyla yeniden eğitilip yan yana ölçüldü:
+  hiç zarar haftası yok**; o zamana kadar bota / canlıya dokunulmaz (28 Aralık: adaylar botta yazılı ama kapalı, §4.16i). (b) Model zaman sırasıyla yeniden eğitilip yan yana ölçüldü:
   28 gün penceresi, 14 gün yarı ömür, 5x etiketi, sadece Pons dışı — hiçbiri seçimi iyileştirmedi (şişik sınavla) → **model değiştirilmedi**.
   Satılabilirliği hesaba katan etiket 23 Aralık'ta denendi, iyileştirmedi (§4.16g).
+- **Hedef yumuşadı (kullanıcı, 22 Aralık, aynı gün sonra):** zarar tamamen önlenemiyor, en aza indirilsin. Para yönetimi ve frenler
+  (aday 4-5) bunun için denendi. Bota alma ölçütü yine "hiç zarar haftası yok"; değişsin mi konuşulmadı (§0).
 
 ### 4.16g "2x ve satılabilir" etiketi (23 Aralık, kullanıcı "ok")
 - **Etiket:** 2x (iki ardışık alım) **ve** 2x anından sonra en az bir Fomo satışı; ikisi de eğitim günü başlamadan bilinen (sızıntı yok).
@@ -330,7 +338,8 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
   iki grubunun farklı 60'ar işlemi −$90 ↔ +$3.087). Bu gürültü seçim sınırından geliyor, tohumla tamamen gitmiyor.
 - **Sonuç:** "29 Ekim'den beri zarar" her tohumda geçerli. Eylül-Ekim kârının büyüklüğü ve tek tek haftalar ±$1-2 bin belirsiz;
   yöntem karşılaştırmalarında bundan küçük fark gürültü. **Karar (kullanıcı, 28 Aralık): karnenin 2x modeli 10 tohumun ortalaması**
-  (`profit_study.SeedMean`; aynı veride testteki 10 tohum seçimiyle birebir aynı). Diğer modeller ve botun modeli değişmedi. Betikler ve
+  (`profit_study.SeedMean`; aynı veride testteki 10 tohum seçimiyle birebir aynı). Diğer modeller değişmedi; bot aynı gün 10 tohumlu
+  modele geçti (§4.16i). İlk karne 31 Aralık: 10 Eyl'den 16 hafta +$7.994, 3/16 (§4.16c). Betikler ve
   karneler `/mnt/project-files/denetim/tekrar/`.
 
 ### 4.16i Bot karneyle aynı ölçüde (28 Aralık, kullanıcı: "her şeyi düzeltelim, hazır olsun")
@@ -406,7 +415,7 @@ rakamları, zarar anatomisi, stop-loss, sağlamlık, para yönetimi, frenler): `
 `denetim/` (23 Aralık geriye dönük denetim: karneler, betikler, `main_flags.parquet`, `sellable_all.parquet`, `label.parquet`;
 `etiket/` §4.16g, `tekrar/` §4.16h, `bot/` §4.16i).
 
-**Arşiv:** `veri` dalı. Kökte günlük parquet (1 Eylül – 10 Kasım tam), sonrası `robinhood/<gün>/` (bottan her gece). İşlenmiş dosyalar
+**Arşiv:** `veri` dalı. Kökte günlük parquet (1 Eylül – 10 Kasım tam), sonrası `robinhood/<gün>/` (bottan her gece, sunucunun `.env`'indeki `VERI_GITHUB_TOKEN` ile; 29 Aralık'ta yenilendi). İşlenmiş dosyalar
 `arastirma/<gün>/` ve `arastirma/haftalik/` (içerik `arastirma/README.md`). `solana/` ve `bnb/` eski, artık büyümüyor.
 Ortamı kurma: yukarıda "Araştırma ortamını kurmak". Elle yeni gün: `fomo_download.py <gün> yeni.db` → `data_merge.py yeni.db fomo.db`
 → `data_export.py fomo.db <veri klasörü>` → veri dalına commit/push.
